@@ -187,7 +187,7 @@ Models.
   `MHPreferencesUI` products.
 - `Widgets` intentionally stay off direct MHPlatform package adoption.
 - This repository intentionally tracks MHPlatform with the 1.x semver range
-  `1.23.0..<2.0.0`.
+  `1.24.0..<2.0.0`.
 - App, watch, and widget UI use only the `MHDesign` product from MHUI 2.6 or
   later; the `MHUI` product is not linked.
 - The app opts into MHPlatform's consent-managed ads and exposes privacy
@@ -245,6 +245,7 @@ The app fetches the shared
 [MHAppConfig document](https://github.com/muhiro12/MHAppConfig/blob/main/incomes/app.json)
 through its HTTPS Raw URL in `IncomesRemoteUpdateConfiguration`. The common
 envelope validates the app identity and selects `features.remoteUpdate`.
+The update feature requires an explicit `schemaVersion` of `1`.
 The policy preserves the existing minimum version of `5.0`, with an empty
 `scheduledRequirements` list until a future release decision is made.
 
@@ -295,7 +296,7 @@ The old `.config.json` remains compatible with already-distributed app versions.
 It is not fetched by this integration and must not be replaced with the new wire
 format. Forks must configure their own endpoint, Store ID, and app identity.
 
-Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.23.0/Designs/Architecture/remote-update.md)
+Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/remote-update.md)
 for deployment, plan changes, postponement, and explicit cancellation.
 
 ### In-app announcements
@@ -306,7 +307,7 @@ successful startup or foreground fetch delivers them. The first active title
 appears above the workspace. Tap it to read all active notices in publication
 order. Subscribers and free users see the same feed.
 
-Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.23.0/Designs/Architecture/announcements.md)
+Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md)
 for localized plain text, stable IDs, optional UTC start/end times, and app
 version bounds. Validate the document with `mh-validate-remote-config
 --announcements` before publication. For a subscription price notice, supply
