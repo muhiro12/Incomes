@@ -4,6 +4,19 @@ import SwiftData
 import Testing
 
 struct ItemExportOperationsTests {
+    @Test(arguments: [
+        ("2025-12-31T18:30:00Z", "Asia/Kathmandu", "2026-01-01_00-15-00+0545"),
+        ("2026-11-01T05:30:00Z", "UTC", "2026-11-01_05-30-00+0000"),
+        ("2026-11-01T05:30:00Z", "America/New_York", "2026-11-01_01-30-00-0400"),
+        ("2026-11-01T06:30:00Z", "America/New_York", "2026-11-01_01-30-00-0500"),
+        ("2026-11-23T05:05:09Z", "Asia/Tokyo", "2026-11-23_14-05-09+0900")
+    ])
+    func filename_uses_local_time_and_offset(instant: String, zone: String, timestamp: String) throws {
+        let timeZone = try #require(TimeZone(identifier: zone))
+        let stem = ItemExportOperations.filenameStem(exportedAt: isoDate(instant), timeZone: timeZone)
+        #expect(stem == "Incomes-Export-" + timestamp)
+    }
+
     @Test
     func empty_store_has_no_date_bounds() {
         let overview = ItemExportOperations.overview(items: [])

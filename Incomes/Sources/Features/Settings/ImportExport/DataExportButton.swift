@@ -18,6 +18,7 @@ struct DataExportButton: View {
     private var logging
 
     @State private var document: IncomesFileDocument?
+    @State private var defaultFilename: String?
     @State private var isExporting = false
     @State private var isPreparing = false
     @State private var hasExportError = false
@@ -111,10 +112,6 @@ private extension DataExportButton {
         )
     }
 
-    var defaultFilename: String {
-        "Incomes " + Date.now.formatted(.iso8601.year().month().day())
-    }
-
     func prepareExport() {
         let preparation = ItemExportOperations.prepareFile(items: items)
         hasAdjustedPriorities = preparation.adjustedPriorityCount > .zero
@@ -136,12 +133,14 @@ private extension DataExportButton {
             )
         )
         isPreparing = true
+        let exportedAt = Date.now
         preparationTask = Task {
             let result = await Task.detached(priority: .userInitiated) {
                 Result {
                     try ItemExportOperations.incomesFileData(
                         fileItems: fileItems,
                         currencyCode: code,
+                        exportedAt: exportedAt,
                         ledgers: fileLedgers
                     )
                 }
@@ -156,13 +155,18 @@ private extension DataExportButton {
                 exportErrorMessage = (error as? ItemExportError)?.localizedDescription
                 hasExportError = true
             case .success(let data):
-                document = .init(data: data)
-                if hasAdjustedPriorities || hasUnresolvedOrder {
-                    isConfirmingPriorities = true
-                } else {
-                    isExporting = true
-                }
+                presentExport(data: data, exportedAt: exportedAt)
             }
+        }
+    }
+
+    func presentExport(data: Data, exportedAt: Date) {
+        document = .init(data: data)
+        defaultFilename = ItemExportOperations.filenameStem(exportedAt: exportedAt)
+        if hasAdjustedPriorities || hasUnresolvedOrder {
+            isConfirmingPriorities = true
+        } else {
+            isExporting = true
         }
     }
 }

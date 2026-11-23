@@ -5,6 +5,11 @@ container/encoding revision in `formatVersion`. The current supported pair is
 format 1 with schema 2.0.0. The file identifier and extension remain
 `com.muhiro12.Incomes.data` and `.incomes`.
 
+Settings and the export App Intent suggest filenames such as
+`Incomes-Export-2026-11-23_14-05-09+0900.incomes`. The timestamp shows the
+local date, 24-hour time, and numeric UTC offset at export. Users can rename
+the file. Import checks the file contents regardless of its suggested name.
+
 The reader also accepts released 6.0 files through a narrow header adapter.
 It maps that payload to format 1 / schema 2.0.0 without retaining the old
 independent versioning policy or V2/V3 payload readers. Earlier development V2

@@ -18,8 +18,10 @@ later changes do not modify that file, and exporting never changes items, tags,
 balances, or notifications. The file is written only to a destination chosen in
 the system exporter; cancelling saves nothing.
 
-The default file name is `Incomes yyyy-MM-dd.incomes`. The file contains
-financial records, so the screen asks the person to keep it private.
+The suggested file name includes the local time and UTC offset, for example
+`Incomes-Export-2026-11-23_14-05-09+0900.incomes`. You can rename the file
+when saving it. The file contains financial records, so the screen asks the
+person to keep it private.
 
 This version supports files up to 32 MiB. A larger export is refused with an
 error rather than writing a file the app cannot reopen; existing data is kept.
