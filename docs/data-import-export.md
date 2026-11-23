@@ -19,9 +19,9 @@ balances, or notifications. The file is written only to a destination chosen in
 the system exporter; cancelling saves nothing.
 
 The suggested file name includes the local time and UTC offset, for example
-`Incomes-Export-2026-11-23_14-05-09+0900.incomes`. You can rename the file
-when saving it. The file contains financial records, so the screen asks the
-person to keep it private.
+`Incomes-Export-2026-11-23_14-05-09+0900.incomes`. If you rename the saved
+file, keep the `.incomes` extension so you can select it for import. The file
+contains financial records, so the screen asks the person to keep it private.
 
 This version supports files up to 32 MiB. A larger export is refused with an
 error rather than writing a file the app cannot reopen; existing data is kept.
