@@ -18,15 +18,11 @@ a new storage schema.
 
 ## Purpose
 
-Export and import move a person's financial records in and out of Incomes as
-one portable file. The primary use is recovery: restoring after a mistake, a
-failed device, or a device change, without depending on iCloud. Later uses,
-such as handing a ledger to another person, giving records to an AI assistant,
-or exporting a selected period or category, must fit the same file without a
-second format.
-
-Export and import use one format in both directions, the Incomes file. There is
-no separate spreadsheet export.
+Export gives people their financial records in one JSON file for use in tools
+they choose, including analysis software and AI assistants. Incomes can also
+read that file to transfer records between devices or restore them after a
+mistake or device failure without relying on iCloud. Before a merge or
+replacement, the app offers to export the current records for recovery.
 
 ## Relationship to other mechanisms
 
@@ -195,6 +191,12 @@ SwiftData schema. A change affecting both may advance both.
 Only explicitly supported pairs are readable. Unknown future format or schema
 versions are rejected before item decoding and mutation. Support is not the
 Cartesian product of every historical format and storage schema.
+
+Encourage prompt import for device transfers. A file's age does not determine
+whether Incomes can read it. Before retiring a released reader, review the
+recovery workflows that rely on it, the versions still able to write the
+format, and how users with only an exported copy could recover their records.
+Review on-device store migration support separately.
 
 From this baseline, freeze each published payload and its fixture. Retain
 historical Foundation value readers for supported pairs and convert into the

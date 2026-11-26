@@ -16675,40 +16675,6 @@
         }
       }
     },
-    "The file can restore all items in Incomes. Keep it private; it includes your financial records." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file can restore all items in Incomes. Keep it private; it includes your financial records."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El archivo permite restaurar todos los elementos en Incomes. Guárdalo en privado: contiene tus registros financieros."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier permet de restaurer tous les éléments dans Incomes. Gardez-le privé : il contient vos données financières."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このファイルでIncomesのすべての項目を復元できます。家計の記録が含まれるため、他人に見られないよう管理してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此文件可在 Incomes 中恢复所有项目。文件包含你的财务记录，请妥善保管。"
-          }
-        }
-      }
-    },
     "The file could not be imported. Your data has not changed." : {
       "localizations" : {
         "en" : {
@@ -18926,6 +18892,40 @@
         }
       }
     },
+    "Use your financial records in other apps or transfer them to another device. Only share the file with people and apps you trust." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use your financial records in other apps or transfer them to another device. Only share the file with people and apps you trust."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tus registros financieros en otras apps o transfiérelos a otro dispositivo. Comparte el archivo solo con personas y apps de confianza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez vos données financières dans d’autres apps ou transférez-les sur un autre appareil. Partagez le fichier uniquement avec des personnes et des apps de confiance."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支の記録をほかのアプリで活用したり、別の端末に移したりできます。ファイルには家計の記録が含まれるため、共有先は信頼できる相手やアプリに限ってください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以在其他 App 中使用财务记录，也可以将记录转移到另一台设备。请仅与信任的人或 App 共享此文件。"
+          }
+        }
+      }
+    },
     "Uses the on-device model behind Apple Intelligence. Check generated text against your items." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19195,6 +19195,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomes 确认需要更新时，仍会暂停编辑。此设置仅保存在本设备上，不会更改 iCloud 同步设置。"
+          }
+        }
+      }
+    },
+    "When moving to another device, import the file soon after export. Future versions of Incomes may not support older file formats." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When moving to another device, import the file soon after export. Future versions of Incomes may not support older file formats."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cambiar de dispositivo, importa el archivo poco después de exportarlo. Es posible que las futuras versiones de Incomes no admitan formatos de archivo antiguos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lors d’un transfert vers un autre appareil, importez le fichier peu après l’exportation. Les futures versions d’Incomes pourraient ne plus prendre en charge les anciens formats de fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種変更の際は、書き出したファイルを早めに新しい端末で読み込んでください。今後のバージョンのIncomesでは、古い形式のファイルを読み込めない場合があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转移到其他设备时，请在导出后尽快导入文件。未来版本的 Incomes 可能不支持旧的文件格式。"
           }
         }
       }

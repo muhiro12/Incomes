@@ -1,10 +1,10 @@
 # Data import and export
 
-Settings > Manage items > Export data writes all saved Items and additional
-account names to one Incomes file, including empty accounts. Settings > Manage
-items > Import data reads such a file and, after a
-review, restores or merges its items. The file is the only portable format:
-it restores data without iCloud and can be kept outside the device.
+Use **Settings > Manage items > Export data** to take your financial records
+into another tool, such as an app that can analyze JSON. One Incomes file
+contains all saved Items and additional account names, including empty accounts.
+You can also use **Import data** to transfer records to another device or
+restore them after a mistake, without iCloud.
 
 The architecture, versioning rules, and extension rules are described in
 [Data import and export](../Designs/Architecture/data-import-export.md).
@@ -21,12 +21,16 @@ the system exporter; cancelling saves nothing.
 The suggested file name includes the local time and UTC offset, for example
 `Incomes-Export-2026-11-23_14-05-09+0900.incomes`. If you rename the saved
 file, keep the `.incomes` extension so you can select it for import. The file
-contains financial records, so the screen asks the person to keep it private.
+contains financial records. Share it only with people and tools you trust.
 
 This version supports files up to 32 MiB. A larger export is refused with an
 error rather than writing a file the app cannot reopen; existing data is kept.
 
 ## Import
+
+For a device transfer, import the file soon after exporting it. Future
+versions of Incomes may not support older file formats. A supported file can
+still be imported regardless of when it was exported.
 
 The person chooses a file in the system picker. Incomes reads and validates the
 whole file before showing anything, then compares it with the saved items.
@@ -35,7 +39,7 @@ whole file before showing anything, then compares it with the saved items.
 - With no saved items and iCloud sync off, every item is imported directly.
 - Otherwise the person chooses **Merge** or **Replace**. The screen recommends
   exporting the current data first and offers that export in place.
-  - Merge keeps every saved item. Items only in the file are added and can be
+  - Merge keeps saved items by default. Items only in the file are added and can be
     excluded one by one. Saved and file items that share a day and description
     but differ are shown together, and the person keeps the current items,
     uses the file's items, or keeps both.
@@ -55,7 +59,8 @@ Export, viewing, and account selection remain available after Premium expires.
 Importing changes to additional accounts requires Premium; importing a legacy
 file into the default account remains available under ordinary app rules.
 
-When import adds or removes Items, affected account balances are recalculated.
+Import keeps the saved balances of imported Items by default. You can choose
+recalculation when reviewing differences.
 If saved items
 have changed while the person
 is reviewing, the import stops and the review is shown again. A failed import
@@ -71,8 +76,8 @@ Import refuses, without changing data, a file that:
 
 - is larger than 32 MiB;
 - is not an Incomes file, or is damaged;
-- was written by a newer version of Incomes, or covers a selection this
-  version cannot interpret;
+- uses a file format or schema this version of Incomes cannot read, or
+  covers a selection it cannot interpret;
 - contains an invalid date, amount, or repeat identifier; or
 - would produce a balance the store cannot keep exactly.
 
@@ -83,8 +88,9 @@ The file is UTF-8 JSON with sorted keys, and its type
 
 | Key | Meaning |
 | --- | --- |
-| `format` | Always `com.muhiro12.Incomes.data`. |
-| `schemaVersion` | Portable file version, currently `3.0.0`. |
+| `fileType` | `com.muhiro12.Incomes.data`. |
+| `formatVersion` | File format, currently `1`. |
+| `schemaVersion` | Schema used to write the records, currently `2.0.0`. |
 | `exportedAt` | ISO 8601 UTC time of the export. |
 | `selection` | Covered account IDs and any additional record filters. |
 | `settings.currencyCode` | Currency setting at export time, when set. |
@@ -101,16 +107,16 @@ Each item has these keys:
 | `category` | Stored category name, or empty when absent. |
 | `priority` | Display priority among items on the same day. |
 | `repeatID` | Repeat-series identifier, kept on import. |
-| `balance` | Optional running balance for readers; never imported. |
+| `balance` | Optional saved running balance, retained by default on import. |
 
 Derived year, month, and description tags are represented by their underlying
 fields. Debug tags, unused tags, identifiers local to the store, subscription
 and iCloud settings, and diagnostics are not written.
 
-The earlier development payload `2.0.0` remains readable within the canonical
-format identifier and refers only to the default account. File import and export
-are new in 6.0; neither payload was shipped in 5.12. Files using the former
-`com.muhiro12.incomes.data` development spelling are not supported.
+Current Incomes versions also read files exported by Incomes 6.0. That release
+used a `format` field and declared schema `3.0.0`. Incomes 6.0 cannot read
+files written with the current header. Earlier development formats are
+unsupported.
 Account names can change and need not be unique; portable identities keep
 same-name accounts separate during export and restoration. The file version
 can change without adding fields to the SwiftData store.

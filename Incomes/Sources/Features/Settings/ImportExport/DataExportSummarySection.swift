@@ -17,7 +17,12 @@ struct DataExportSummarySection: View {
         } header: {
             Text("Contents")
         } footer: {
-            Text("The file can restore all items in Incomes. Keep it private; it includes your financial records.")
+            Text(
+                """
+                Use your financial records in other apps or transfer them to another device. \
+                Only share the file with people and apps you trust.
+                """
+            )
         }
     }
 }

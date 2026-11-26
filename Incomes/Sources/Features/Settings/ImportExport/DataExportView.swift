@@ -15,6 +15,13 @@ struct DataExportView: View {
                 if overview.totalCount == 0 {
                     Text("No items to export.")
                 }
+            } footer: {
+                Text(
+                    """
+                    When moving to another device, import the file soon after export. \
+                    Future versions of Incomes may not support older file formats.
+                    """
+                )
             }
         }
         .navigationTitle("Export data")
