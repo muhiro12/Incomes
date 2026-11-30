@@ -32,8 +32,7 @@ struct MainNavigationView: View {
         }
     }
 
-    // Scene storage lives as long as the scene session, so a closed window
-    // starts again from today's month while a relaunched scene keeps its place.
+    // Keep the scene's last place as a fallback for launches without current-month items.
     @SceneStorage("MainNavigation.restorableRoute")
     private var restorableRouteURL: URL?
 
