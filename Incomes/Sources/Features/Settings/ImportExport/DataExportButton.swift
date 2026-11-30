@@ -4,10 +4,6 @@ import SwiftUI
 
 /// Captures every item, writes an Incomes file, and lets the person choose where to save it.
 struct DataExportButton: View {
-    @Query(.allLedgerItems())
-    private var items: [Item]
-    @Query(.tags(.typeIs(.ledger)))
-    private var ledgerTags: [Tag]
     @Environment(\.modelContext)
     private var context
     @AppStorage(\.currencyCode, default: "")
@@ -29,6 +25,8 @@ struct DataExportButton: View {
     @State private var hasUnresolvedOrder = false
 
     let title: LocalizedStringKey
+    let items: [Item]
+    let hasAdditionalLedgers: Bool
 
     var body: some View {
         Button {
@@ -42,7 +40,7 @@ struct DataExportButton: View {
                 }
             }
         }
-        .disabled((items.isEmpty && ledgerTags.isEmpty) || isPreparing || isExporting || isConfirmingPriorities)
+        .disabled((items.isEmpty && !hasAdditionalLedgers) || isPreparing || isExporting || isConfirmingPriorities)
         .confirmationDialog(
             "Review export priorities",
             isPresented: $isConfirmingPriorities,

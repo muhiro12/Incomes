@@ -2,11 +2,15 @@ import SwiftUI
 
 struct DataExportSummarySection: View {
     let overview: ItemExportOverview
+    let additionalLedgerCount: Int
 
     var body: some View {
         Section {
             LabeledContent("Items") {
                 Text(overview.totalCount, format: .number)
+            }
+            LabeledContent("Additional ledger names") {
+                Text(additionalLedgerCount, format: .number)
             }
             if let firstDate = overview.firstDate,
                let lastDate = overview.lastDate {
@@ -15,7 +19,7 @@ struct DataExportSummarySection: View {
                 }
             }
         } header: {
-            Text("Contents")
+            Text("All ledgers")
         } footer: {
             Text(
                 """

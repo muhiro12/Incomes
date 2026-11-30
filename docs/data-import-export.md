@@ -11,8 +11,10 @@ The architecture, versioning rules, and extension rules are described in
 
 ## Export
 
-The screen shows the number of items and the period they cover. Export is
-disabled only when there are neither Items nor additional accounts. Records are
+The screen summarizes all ledgers. It shows the item count, the number of
+additional ledger names, and the period covered by the items. You can export
+empty additional ledgers even when the item count is zero. Export is disabled
+when there are neither items nor additional ledgers. Records are
 captured when Export is pressed;
 later changes do not modify that file, and exporting never changes items, tags,
 balances, or notifications. The file is written only to a destination chosen in

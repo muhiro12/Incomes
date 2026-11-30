@@ -1,9 +1,15 @@
+import SwiftData
 import SwiftUI
 
 struct DataImportExportFirstSection: View {
+    @Query(.allLedgerItems())
+    private var items: [Item]
+    @Query(.tags(.typeIs(.ledger)))
+    private var ledgerTags: [Tag]
+
     var body: some View {
         Section {
-            DataExportButton(title: "Export current data")
+            DataExportButton(title: "Export current data", items: items, hasAdditionalLedgers: !ledgerTags.isEmpty)
         } header: {
             Text("Before importing")
         } footer: {
