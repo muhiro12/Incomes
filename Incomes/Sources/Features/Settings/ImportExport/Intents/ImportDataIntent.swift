@@ -88,7 +88,8 @@ private extension ImportDataIntent {
             }
             var messages = [DataImportIntentSupport.summary(
                 result: ItemImportOperations.result(difference: difference, policy: policy.policy),
-                balanceReview: review
+                balanceReview: review,
+                ledgerNameMatchNotice: difference.ledgerNameMatchNotice
             )]
             if recalculatesBalances {
                 messages.append(String(localized: """

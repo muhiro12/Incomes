@@ -230,6 +230,11 @@ private extension DataImportView {
     @ViewBuilder
     func ledgerChangesSection(difference: ItemImportDifference, model: DataImportModel) -> some View {
         @Bindable var model = model
+        if let notice = difference.ledgerNameMatchNotice {
+            Section {
+                Text(verbatim: notice)
+            }
+        }
         if !difference.ledgerChanges.isEmpty {
             Section("Ledgers") {
                 ForEach(difference.ledgerChanges) { change in

@@ -27,7 +27,8 @@ struct PreviewDataImportIntent: AppIntent {
             )
             return try DataImportIntentSupport.summary(
                 result: ItemImportOperations.result(difference: difference, policy: policy.policy),
-                balanceReview: ItemImportOperations.balanceReview(difference: difference, policy: policy.policy)
+                balanceReview: ItemImportOperations.balanceReview(difference: difference, policy: policy.policy),
+                ledgerNameMatchNotice: difference.ledgerNameMatchNotice
             )
         }
         return .result(value: summary)

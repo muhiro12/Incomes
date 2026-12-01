@@ -5136,6 +5136,40 @@
       "extractionState" : "manual",
       "comment" : "MHLogConsoleView supplies this title from MHPlatform. Keep this dependency-owned key mapped to the app’s Log Console wording."
     },
+    "Existing ledgers matched by name: %@. Replace can remove items from these ledgers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing ledgers matched by name: %@. Replace can remove items from these ledgers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libros existentes identificados por nombre: %@. Reemplazar puede eliminar movimientos de estos libros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registres existants associés par leur nom : %@. Le remplacement peut supprimer des opérations de ces registres."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前で照合した既存の帳簿は「%@」です。「置き換え」を選ぶと、これらの帳簿の明細が削除されることがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按名称匹配到的现有账簿：%@。选择替换可能会删除这些账簿中的明细。"
+          }
+        }
+      }
+    },
     "File currency: %@. Current currency: %@. Amounts are not converted. Changing the app currency also changes how existing amounts are displayed." : {
       "localizations" : {
         "en" : {

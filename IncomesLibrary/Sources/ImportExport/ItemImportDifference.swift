@@ -40,6 +40,8 @@ public struct ItemImportDifference: Equatable, Sendable {
     /// Complete review snapshot, including matched identities and recurrence.
     let reviewedStoreItems: [StoreItem]
     public let ledgerChanges: [LedgerChange]
+    /// Existing destination ledgers selected by a unique name when the file reference did not match.
+    public let ledgersMatchedByName: [IncomesFileLedger]
 
     init(
         matchedCount: Int,
@@ -48,7 +50,8 @@ public struct ItemImportDifference: Equatable, Sendable {
         storeOnlyItems: [StoreItem],
         storeItemCount: Int,
         reviewedStoreItems: [StoreItem],
-        ledgerChanges: [LedgerChange] = []
+        ledgerChanges: [LedgerChange] = [],
+        ledgersMatchedByName: [IncomesFileLedger] = []
     ) {
         self.matchedCount = matchedCount
         self.changeGroups = changeGroups
@@ -57,6 +60,7 @@ public struct ItemImportDifference: Equatable, Sendable {
         self.storeItemCount = storeItemCount
         self.reviewedStoreItems = reviewedStoreItems
         self.ledgerChanges = ledgerChanges
+        self.ledgersMatchedByName = ledgersMatchedByName
     }
 }
 

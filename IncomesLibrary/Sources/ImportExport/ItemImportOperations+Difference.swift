@@ -7,7 +7,7 @@ public extension ItemImportOperations {
         contents: IncomesFileContents,
         context: ModelContext
     ) throws -> ItemImportDifference {
-        let contents = try resolvingLedgers(in: contents, context: context)
+        let (contents, nameMatches) = try resolvingLedgers(in: contents, context: context)
         let items = try context.fetch(FetchDescriptor<Item>.allLedgerItems()).filter { item in
             contents.selectionLedgerIdentifiers.contains(item.ledgerIdentifier)
         }
@@ -40,7 +40,8 @@ public extension ItemImportOperations {
             storeOnlyItems: difference.storeOnlyItems,
             storeItemCount: difference.storeItemCount,
             reviewedStoreItems: difference.reviewedStoreItems,
-            ledgerChanges: changes
+            ledgerChanges: changes,
+            ledgersMatchedByName: nameMatches
         )
     }
 }

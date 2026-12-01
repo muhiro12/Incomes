@@ -122,6 +122,9 @@ Current Incomes versions also read files exported by Incomes 6.0. That release
 used a `format` field and declared schema `3.0.0`. Incomes 6.0 cannot read
 files written with the current header. Earlier development formats are
 unsupported.
-Account names can change and need not be unique; portable identities keep
-same-name accounts separate during export and restoration. The file version
+Accounts with the same name stay distinct when restored to an empty store.
+When importing into an existing store, Incomes first looks for a matching
+ledger reference. If it finds none, it can match a unique name on both sides.
+The review names those existing ledgers: choosing Replace can remove their
+items. Ambiguous name matches stop the import. The file version
 can change without adding fields to the SwiftData store.
