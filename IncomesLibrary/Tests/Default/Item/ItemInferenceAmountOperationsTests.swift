@@ -31,6 +31,13 @@ struct ItemInferenceAmountOperationsTests {
         ("1234.55", "Paid 1,234.56"),
         ("999", "Paid 100"),
         ("3", "支払額 3万円"),
+        ("3", "支出 3 万円"),
+        ("3", "支出 3\n万円"),
+        ("500", "支払額 1万 500円"),
+        ("500", "支払額 1万500円"),
+        ("500", "支出は千500円"),
+        ("500", "丸十500円"),
+        ("500", "支払額 １万　５００円"),
         ("-100", "Refund -100"),
         ("-100", "Paid 100"),
         ("100", "Refund -100"),
@@ -46,6 +53,16 @@ struct ItemInferenceAmountOperationsTests {
                 expression: expression, sourceText: source, locale: .init(identifier: "en_US")
             )
         }
+    }
+
+    @available(iOS 26.0, *)
+    @Test(arguments: [
+        "合計 1万円、送料 500円", "交通費 500 千葉駅まで", "丸十 500円", "予算1万\n500円"
+    ])
+    func ordinary_amounts_remain_available_beside_a_scaled_amount(source: String) throws {
+        #expect(try ItemInferenceAmountOperations.amount(
+            expression: "500", sourceText: source, locale: .init(identifier: "ja_JP")
+        ) == 500)
     }
 
     @available(iOS 26.0, *)

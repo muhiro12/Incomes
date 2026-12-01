@@ -2,6 +2,7 @@ import Foundation
 
 /// Reads a complete source number without passing through a generated floating-point value.
 public enum ItemInferenceAmountOperations {
+    private static let magnitudeUnits = "十百千万億兆"
     private static let maximumExpressionLength = 80
 
     /// Returns nil for an absent expression and requires one exact source-backed numeric value.
@@ -72,12 +73,42 @@ private extension ItemInferenceAmountOperations {
             guard let range = Range(match.range, in: sourceText) else {
                 return nil
             }
-            // A bare digit from a scaled amount must not turn 3万円 into 3.
-            if range.upperBound < sourceText.endIndex,
-               "十百千万億兆".contains(sourceText[range.upperBound]) {
+            // Either side may be a fragment of a scaled amount, as in 1万500円 or 3 万円.
+            if followsMagnitude(sourceText[..<range.lowerBound]) || precedesMagnitude(sourceText[range.upperBound...]) {
                 return nil
             }
             return String(sourceText[range])
         }
+    }
+
+    static func followsMagnitude(_ prefix: Substring) -> Bool {
+        let preceding = prefix.reversed().drop { $0.isWhitespace && !$0.isNewline }
+        guard let unit = preceding.first, magnitudeUnits.contains(unit) else {
+            return false
+        }
+        // A separated trailing unit belongs to the number before it, not to a shop name ending in 十.
+        if prefix.last?.isWhitespace == true {
+            let previous = preceding.dropFirst().first
+            return previous == nil || previous?.isNumber == true || previous?.isWhitespace == true
+        }
+        return true
+    }
+
+    static func precedesMagnitude(_ suffix: Substring) -> Bool {
+        let remainder = suffix.drop(while: \.isWhitespace)
+        guard let unit = remainder.first, magnitudeUnits.contains(unit) else {
+            return false
+        }
+        guard suffix.first?.isWhitespace == true else {
+            return true
+        }
+        // After a space, 万 in 万円 is a number word, whereas 千 in 千葉駅 is part of the place name.
+        var isNumberWord = true
+        let range = remainder.startIndex..<remainder.endIndex
+        remainder.enumerateSubstrings(in: range, options: .byWords) { word, _, _, stop in
+            isNumberWord = word?.allSatisfy(\.isNumber) ?? true
+            stop = true
+        }
+        return isNumberWord
     }
 }

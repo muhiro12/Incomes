@@ -39,6 +39,10 @@ grouping separators from the source when the model drops them. Competing source
 interpretations are rejected. Verbatim copied currency affixes can be removed
 without currency conversion; Japanese scaled amounts such as `3万円`, negative
 values, numeric prefixes and unsupported precision remain rejected.
+A digit fragment directly after a Japanese magnitude character can be part of
+a larger amount. For example, neither `支出は千500円` nor `丸十500円` provides
+enough evidence for a 500-yen suggestion. A space after the merchant name in
+`丸十 500円` makes the amount eligible.
 
 When direction is unspecified, an unusable expression leaves a zero-valued draft
 with the existing review state. Only a source-backed zero is known independently
