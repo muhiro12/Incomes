@@ -37,18 +37,11 @@ struct DataImportConfirmSection: View {
                     }
                 }
             }
-            .disabled(isApplying || isEmpty || !canApply)
+            .disabled(isApplying || !plannedResult.hasChanges || !canApply)
         } header: {
             Text("Summary")
         } footer: {
             if !canApply { Text(LedgerError.premiumRequired.localizedDescription) }
         }
-    }
-}
-
-private extension DataImportConfirmSection {
-    var isEmpty: Bool {
-        plannedResult.addedCount == .zero && plannedResult.removedCount == .zero
-            && plannedResult.changedLedgerCount == .zero
     }
 }

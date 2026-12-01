@@ -315,9 +315,12 @@ Keeping every exported balance therefore does not guarantee the same final
 displayed balance for that group. This is separate from the explicit
 recalculation choice.
 
-When the file's currency differs from the current setting, the confirmation
-offers to adopt it. The option is on by default for an empty store and off
-otherwise.
+Both export adapters resolve System to the currency at export time. A missing
+code remains unknown. Import compares effective codes, preserves System on a
+match, and requires confirmation to keep the current setting on a mismatch or
+unknown unit. Only a different currency exposed in Settings may be adopted.
+Adoption affects every ledger and never converts amounts. The reviewed currency
+includes both the saved selection and the effective code for stale-review checks.
 
 ### Store changes after review
 

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct DataImportChangeGroupSection: View {
+    let fileCode: String?
+    let currentCode: String
     let group: ItemImportDifference.ChangeGroup
     @Binding var resolution: ItemImportMergeDecisions.Resolution
 
@@ -16,10 +18,20 @@ struct DataImportChangeGroupSection: View {
             }
             .pickerStyle(.segmented)
             ForEach(Array(group.storeItems.enumerated()), id: \.offset) { _, storeItem in
-                DataImportItemRow(item: storeItem.item, source: "Current", showsPriority: showsPriority)
+                DataImportItemRow(
+                    item: storeItem.item,
+                    currencyCode: currentCode,
+                    source: "Current",
+                    showsPriority: showsPriority
+                )
             }
             ForEach(Array(group.fileItems.enumerated()), id: \.offset) { _, item in
-                DataImportItemRow(item: item, source: "In file", showsPriority: showsPriority)
+                DataImportItemRow(
+                    item: item,
+                    currencyCode: fileCode,
+                    source: "In file",
+                    showsPriority: showsPriority
+                )
             }
         } header: {
             Text(verbatim: headerText)

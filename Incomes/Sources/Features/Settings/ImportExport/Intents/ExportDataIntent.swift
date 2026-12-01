@@ -19,7 +19,7 @@ struct ExportDataIntent: AppIntent {
         let ledgers = try IncomesIntentError.perform {
             try ItemExportOperations.fileLedgers(context: context)
         }
-        let code = IncomesCurrencyPreference.preferredCurrencyCode()
+        let code = IncomesCurrencyPreference.fileCurrency().effectiveCode
         if let message = DataExportPriorityNotice.message(for: preparation) {
             try await requestConfirmation(dialog: .init("\(message)"))
         }

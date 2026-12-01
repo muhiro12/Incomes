@@ -18,12 +18,12 @@ final class DataImportModel {
     private(set) var isApplying = false
     private(set) var result: ItemImportResult?
     private(set) var isCloudSyncEnabled = false
-    private(set) var currentCurrencyCode = ""
+    private(set) var currency = IncomesCurrencyPreference.fileCurrency()
 
     var errorMessage: String?
     var policyChoice = PolicyChoice.merge
     var decisions = ItemImportMergeDecisions()
-    var adoptsFileCurrency = false
+    var currencyChoice = IncomesFileCurrency.Choice.undecided
     var recalculatesBalances = false
 }
 
@@ -66,6 +66,10 @@ extension DataImportModel {
         recalculatesBalances ? .recalculate : .preserveSavedBalances
     }
 
+    var canApplyCurrency: Bool {
+        currency.allowsImport(fileCode: contents?.currencyCode, choice: currencyChoice)
+    }
+
     var canApplyBalances: Bool {
         guard case .success(let review) = balanceReview else {
             return false
@@ -73,23 +77,12 @@ extension DataImportModel {
         return !recalculatesBalances || review.canRecalculate
     }
 
-    /// Currency recorded in the file when it differs from the current setting.
-    var differingFileCurrencyCode: String? {
-        guard let fileCode = contents?.currencyCode,
-              fileCode != currentCurrencyCode else {
-            return nil
-        }
-        return fileCode
-    }
-
     func read(
         _ selection: Result<URL, any Error>,
         context: ModelContext,
-        currentCurrencyCode: String,
         logger: MHLogger
     ) async {
         reset()
-        self.currentCurrencyCode = currentCurrencyCode
         isReading = true
         defer {
             isReading = false
@@ -103,7 +96,7 @@ extension DataImportModel {
             self.contents = contents
             self.difference = difference
             isCloudSyncEnabled = Self.isCloudSyncEnabled(context: context)
-            adoptsFileCurrency = difference.isStoreEmpty && differingFileCurrencyCode != nil
+            currency = IncomesCurrencyPreference.fileCurrency()
             logger.notice(
                 "data_import.reviewed",
                 metadata: IncomesLogging.metadata(
@@ -127,13 +120,13 @@ extension DataImportModel {
     /// Applies the reviewed difference; returns true on success.
     func apply(
         context: ModelContext,
-        didSave: @MainActor () -> Void,
         refreshNotificationSchedule: @escaping IncomesMutationWorkflow.NotificationScheduleRefresher,
         logger: MHLogger
     ) async -> Bool {
         guard !isReading, !isApplying,
               let contents,
-              let difference else {
+              let difference,
+              canApplyCurrency else {
             return false
         }
         isApplying = true
@@ -147,10 +140,10 @@ extension DataImportModel {
                     difference: difference,
                     policy: policy,
                     balancePolicy: balancePolicy,
-                    reviewedCurrencyCode: currentCurrencyCode
+                    currency: currency,
+                    currencyChoice: currencyChoice
                 ),
                 context: context,
-                didSave: didSave,
                 refreshNotificationSchedule: refreshNotificationSchedule,
                 logger: logger
             )
@@ -195,20 +188,8 @@ extension DataImportModel {
         errorMessage = nil
         policyChoice = .merge
         decisions = .init()
-        adoptsFileCurrency = false
+        currencyChoice = .undecided
         recalculatesBalances = false
-    }
-
-    /// A currency change needs a fresh choice before import can replace that setting.
-    func validateCurrencyForApply(_ currencyCode: String) -> Bool {
-        guard currencyCode == currentCurrencyCode else {
-            currentCurrencyCode = currencyCode
-            adoptsFileCurrency = false
-            recalculatesBalances = false
-            errorMessage = Self.message(for: ItemImportError.storeChangedSinceReview)
-            return false
-        }
-        return true
     }
 }
 
@@ -248,7 +229,8 @@ private extension DataImportModel {
         do {
             difference = try ItemImportOperations.difference(contents: contents, context: context)
             decisions = .init()
-            adoptsFileCurrency = false
+            currency = IncomesCurrencyPreference.fileCurrency()
+            currencyChoice = .undecided
             recalculatesBalances = false
         } catch {
             errorMessage = Self.message(for: error)

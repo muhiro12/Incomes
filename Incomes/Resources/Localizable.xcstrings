@@ -2686,6 +2686,40 @@
         }
       }
     },
+    "Cancel import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel import"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar importación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l’importation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みを中止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消导入"
+          }
+        }
+      }
+    },
     "Capture or enter text to apply suggestions." : {
       "localizations" : {
         "en" : {
@@ -3226,6 +3260,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择年份以查看每月摘要和项目。"
+          }
+        }
+      }
+    },
+    "Choose an option" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una opción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une option"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択してください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择"
           }
         }
       }
@@ -5068,6 +5136,74 @@
       "extractionState" : "manual",
       "comment" : "MHLogConsoleView supplies this title from MHPlatform. Keep this dependency-owned key mapped to the app’s Log Console wording."
     },
+    "File currency: %@. Current currency: %@. Amounts are not converted. Changing the app currency also changes how existing amounts are displayed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File currency: %@. Current currency: %@. Amounts are not converted. Changing the app currency also changes how existing amounts are displayed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda del archivo: %1$@. Moneda actual: %2$@. Los importes no se convierten. Cambiar la moneda de la app también cambia cómo se muestran los importes existentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise du fichier : %1$@. Devise actuelle : %2$@. Les montants ne sont pas convertis. Changer la devise de l’app modifie aussi l’affichage des montants existants."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの通貨は%1$@、現在の通貨は%2$@です。金額は換算されません。アプリの通貨を変更すると、既存の明細の表示通貨も変わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件货币为 %1$@，当前货币为 %2$@。金额不会换算。更改 App 货币也会改变已有金额的显示单位。"
+          }
+        }
+      }
+    },
+    "Import currency" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import currency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda de importación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise d’importation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み時の通貨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入货币"
+          }
+        }
+      }
+    },
     "Item Content" : {
       "localizations" : {
         "en" : {
@@ -5098,6 +5234,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "条目内容"
+          }
+        }
+      }
+    },
+    "Keep the current currency" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current currency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener la moneda actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver la devise actuelle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の通貨を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留当前货币"
           }
         }
       }
@@ -16368,6 +16538,40 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统"
+          }
+        }
+      }
+    },
     "Tag" : {
       "localizations" : {
         "en" : {
@@ -16739,6 +16943,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法导入该文件。你的数据未发生更改。"
+          }
+        }
+      }
+    },
+    "The file does not specify a currency. Import its amounts using %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file does not specify a currency. Import its amounts using %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no especifica una moneda. ¿Importar los importes usando %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne précise pas de devise. Importer ses montants en %@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルに通貨が記録されていません。%@ として金額を読み込みますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件未指定货币。要以 %@ 导入金额吗？"
           }
         }
       }
@@ -17725,6 +17963,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此分类无法重命名。"
+          }
+        }
+      }
+    },
+    "This file has no selectable currency. Turn off Use Currency from File to keep your current setting." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has no selectable currency. Turn off Use Currency from File to keep your current setting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no contiene una moneda seleccionable. Desactiva la opción de usar la moneda del archivo para conservar el ajuste actual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient aucune devise sélectionnable. Désactivez l’utilisation de la devise du fichier pour conserver votre réglage actuel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには設定で選べる通貨がありません。現在の設定で読み込むには、ファイルの通貨を使うオプションをオフにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件没有可选用的货币。关闭使用文件货币的选项即可保留当前设置。"
           }
         }
       }
@@ -18718,6 +18990,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 %@ 作为货币"
+          }
+        }
+      }
+    },
+    "Use %@ for all ledgers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ for all ledgers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@ en todos los libros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser %@ pour tous les registres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての帳簿で %@ を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有账簿使用 %@"
           }
         }
       }

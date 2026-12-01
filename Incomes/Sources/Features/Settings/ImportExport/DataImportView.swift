@@ -9,14 +9,9 @@ struct DataImportView: View {
     private var notificationService
     @Environment(MHLoggingBootstrap.self)
     private var logging
-    @Environment(\.locale)
-    private var locale
 
     @AppStorage(\.isSubscribeOn)
     private var isSubscribeOn
-
-    @AppStorage(\.currencyCode, default: "")
-    private var currencyCode: String
 
     @State private var model: DataImportModel = .init()
     @State private var isChoosingFile = false
@@ -61,7 +56,6 @@ struct DataImportView: View {
                 await model.read(
                     selection,
                     context: context,
-                    currentCurrencyCode: resolvedCurrencyCode,
                     logger: logger
                 )
             }
@@ -120,10 +114,6 @@ private extension DataImportView {
         )
     }
 
-    var resolvedCurrencyCode: String {
-        currencyCode.isEmpty ? (locale.currency?.identifier ?? "") : currencyCode
-    }
-
     var refreshNotificationSchedule: IncomesMutationWorkflow.NotificationScheduleRefresher {
         {
             await IncomesMutationWorkflow.refreshNotificationSchedule(
@@ -168,13 +158,19 @@ private extension DataImportView {
                 case .merge:
                     mergeSections(difference: difference, model: model)
                 case .replace:
-                    DataImportReplaceSection(difference: difference)
+                    DataImportReplaceSection(
+                        fileCode: contents.currencyCode,
+                        currentCode: model.currency.effectiveCode,
+                        difference: difference
+                    )
                 }
             }
-            if let fileCurrencyCode = model.differingFileCurrencyCode {
+            if model.currency.requiresConfirmation(fileCode: contents.currencyCode) {
                 DataImportCurrencySection(
-                    fileCurrencyCode: fileCurrencyCode,
-                    adoptsFileCurrency: $model.adoptsFileCurrency
+                    fileCode: contents.currencyCode,
+                    currency: model.currency,
+                    choice: $model.currencyChoice,
+                    cancel: model.reset
                 )
             }
             balanceSection(model: model)
@@ -196,7 +192,7 @@ private extension DataImportView {
             ) {
                 confirm()
             }
-            .disabled(!model.canApplyBalances)
+            .disabled(!model.canApplyBalances || !model.canApplyCurrency)
         }
     }
 
@@ -259,6 +255,8 @@ private extension DataImportView {
     ) -> some View {
         ForEach(difference.changeGroups) { group in
             DataImportChangeGroupSection(
+                fileCode: model.contents?.currencyCode,
+                currentCode: model.currency.effectiveCode,
                 group: group,
                 resolution: .init(
                     get: {
@@ -272,6 +270,7 @@ private extension DataImportView {
         }
         if !difference.additions.isEmpty {
             DataImportAdditionsSection(
+                fileCode: model.contents?.currencyCode,
                 additions: difference.additions,
                 isIncluded: model.isAdditionIncluded(at:),
                 setIncluded: model.setAddition(at:isIncluded:)
@@ -288,18 +287,9 @@ private extension DataImportView {
     }
 
     func apply() {
-        guard model.validateCurrencyForApply(resolvedCurrencyCode) else {
-            return
-        }
-        let fileCurrencyCode = model.adoptsFileCurrency ? model.differingFileCurrencyCode : nil
         Task {
             _ = await model.apply(
                 context: context,
-                didSave: {
-                    if let fileCurrencyCode {
-                        currencyCode = fileCurrencyCode
-                    }
-                },
                 refreshNotificationSchedule: refreshNotificationSchedule,
                 logger: logger
             )

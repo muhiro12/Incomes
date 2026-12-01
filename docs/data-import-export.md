@@ -51,8 +51,11 @@ whole file before showing anything, then compares it with the saved items.
 - The summary shows how many Items are added, removed, unchanged, and kept,
   together with account names that will be created or changed. Merge keeps an
   existing account name unless the person explicitly selects the file's name.
-- When the file's currency differs from the current setting, the person can
-  adopt it. The option is on by default only for an empty store.
+- Export records the effective currency code, including the regional currency
+  for System when available. A matching file leaves the current setting intact.
+  If the code differs or is missing, explicitly choose to keep the current
+  currency or cancel. A supported, different code can also be adopted for all
+  ledgers after import succeeds. Existing and imported amounts are never converted.
 - With iCloud sync on, a warning explains that the import also changes other
   devices, and that changes not yet received from them may duplicate or
   reappear.
@@ -95,7 +98,7 @@ The file is UTF-8 JSON with sorted keys, and its type
 | `schemaVersion` | Schema used to write the records, currently `2.0.0`. |
 | `exportedAt` | ISO 8601 UTC time of the export. |
 | `selection` | Covered account IDs and any additional record filters. |
-| `settings.currencyCode` | Currency setting at export time, when set. |
+| `settings.currencyCode` | Effective currency code at export time, when available. |
 | `ledgers` | Additional account identities and names, including empty accounts. |
 | `items` | Items with their owning account IDs, in deterministic order. |
 

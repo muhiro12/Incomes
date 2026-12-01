@@ -6,10 +6,6 @@ import SwiftUI
 struct DataExportButton: View {
     @Environment(\.modelContext)
     private var context
-    @AppStorage(\.currencyCode, default: "")
-    private var currencyCode: String
-    @Environment(\.locale)
-    private var locale
     @Environment(MHLoggingBootstrap.self)
     private var logging
 
@@ -123,7 +119,7 @@ private extension DataExportButton {
             hasExportError = true
             return
         }
-        let code = currencyCode.isEmpty ? (locale.currency?.identifier ?? "") : currencyCode
+        let code = IncomesCurrencyPreference.fileCurrency().effectiveCode
         logger.notice(
             "data_export.requested",
             metadata: IncomesLogging.metadata(

@@ -18,7 +18,7 @@ struct DataImportFileSection: View {
                     Text((firstDate..<lastDate).formatted(.interval.year().month().day()))
                 }
             }
-            if let currencyCode = contents.currencyCode {
+            if let currencyCode = IncomesFileCurrency.displayCode(contents.currencyCode) {
                 LabeledContent("Currency") {
                     Text(currencyCode)
                 }
