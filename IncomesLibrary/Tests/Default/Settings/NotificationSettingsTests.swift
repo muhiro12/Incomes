@@ -14,7 +14,7 @@ struct NotificationSettingsTests {
     func rawValue_round_trips_settings_values() throws {
         var original = NotificationSettings()
         original.isEnabled = false
-        original.thresholdAmount = 1_234
+        original.thresholdAmount = 1_234.56
         original.daysBeforeDueDate = 5
         original.notifyTime = try #require(
             Calendar.current.date(

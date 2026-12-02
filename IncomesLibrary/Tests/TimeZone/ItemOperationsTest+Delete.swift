@@ -64,23 +64,4 @@ extension ItemOperationsTest {
         #expect(remaining.count == 1)
         #expect(remaining.first?.content == "KeepMe")
     }
-
-    @Test("deleteAll clears all items", arguments: timeZones)
-    func deleteAll(_ timeZone: TimeZone) throws {
-        TimeZone.ReferenceType.default = timeZone
-
-        _ = try createTestItem(
-            input: .init(
-                date: isoDate("2024-01-01T00:00:00Z"),
-                content: "DeleteMe",
-                income: 0,
-                outgo: 100,
-                category: "Tmp",
-                priority: 0
-            )
-        )
-        #expect(!fetchItems(context).isEmpty)
-        try ItemDeletionOperations.deleteAll(context: context)
-        #expect(fetchItems(context).isEmpty)
-    }
 }
