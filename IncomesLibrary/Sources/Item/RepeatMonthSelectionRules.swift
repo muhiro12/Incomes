@@ -60,6 +60,21 @@ enum RepeatMonthSelectionRules {
         return normalized
     }
 
+    /// Returns offsets for the additional items, in chronological order.
+    static func additionalMonthOffsets(
+        _ selections: Set<RepeatMonthSelection>,
+        baseDate: Date,
+        calendar: Calendar
+    ) -> [Int] {
+        let base = baseSelection(baseDate: baseDate, calendar: calendar)
+        return normalized(selections, baseDate: baseDate, calendar: calendar)
+            .subtracting([base])
+            .map { selection in
+                monthOffset(from: baseDate, to: selection, calendar: calendar)
+            }
+            .sorted()
+    }
+
     /// Returns the month offset from `baseDate` to `selection`.
     static func monthOffset(
         from baseDate: Date,
