@@ -78,13 +78,17 @@ enum IncomesLogging {
     }
 
     nonisolated static func errorMetadata(
-        _ error: any Error
+        _ error: any Error,
+        context: [String: String] = [:]
     ) -> [String: String] {
         let errorValue = error as NSError
-        return metadata(
+        let details = metadata(
             ("error_type", String(describing: type(of: error))),
             ("error_domain", errorValue.domain),
             ("error_code", String(errorValue.code))
         )
+        return context.merging(details) { current, _ in
+            current
+        }
     }
 }

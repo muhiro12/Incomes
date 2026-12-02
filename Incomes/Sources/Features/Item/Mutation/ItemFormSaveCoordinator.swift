@@ -95,9 +95,7 @@ enum ItemFormSaveCoordinator {
         } catch {
             dependencies.logger.error(
                 "item_save.failed",
-                metadata: metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }

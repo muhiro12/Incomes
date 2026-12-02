@@ -113,11 +113,7 @@ private extension IncomesApp {
             )
             startupLogger.error(
                 "preferences.migration_failed",
-                metadata: failureMetadata.merging(
-                    IncomesLogging.errorMetadata(error)
-                ) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: failureMetadata)
             )
         }
     }

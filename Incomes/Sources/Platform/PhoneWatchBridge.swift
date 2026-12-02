@@ -119,11 +119,7 @@ final class PhoneWatchBridge: NSObject {
             let activationMetadata = IncomesLogging.metadata(
                 ("activated", IncomesLogging.bool(state == .activated))
             )
-            let failureMetadata = activationMetadata.merging(
-                IncomesLogging.errorMetadata(error)
-            ) { current, _ in
-                current
-            }
+            let failureMetadata = IncomesLogging.errorMetadata(error, context: activationMetadata)
             logger?.error(
                 "watch_sync.activation_failed",
                 metadata: failureMetadata
@@ -339,7 +335,7 @@ nonisolated extension PhoneWatchBridge: WCSessionDelegate {
     ) {
         logger?.error(
             "watch_sync.item_fetch_failed",
-            metadata: failureMetadata(metadata, error: error)
+            metadata: IncomesLogging.errorMetadata(error, context: metadata)
         )
         replyHandler(
             phoneWatchFailedReplyData(
@@ -359,15 +355,6 @@ nonisolated extension PhoneWatchBridge: WCSessionDelegate {
                 ("item_count", IncomesLogging.count(itemCount))
             )
         ) { current, _ in
-            current
-        }
-    }
-
-    private func failureMetadata(
-        _ metadata: [String: String],
-        error: any Error
-    ) -> [String: String] {
-        metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
             current
         }
     }

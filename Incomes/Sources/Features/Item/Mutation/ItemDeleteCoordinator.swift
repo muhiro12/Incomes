@@ -49,7 +49,7 @@ enum ItemDeleteCoordinator {
         } catch {
             logger.error(
                 "item_delete.failed",
-                metadata: failureMetadata(metadata, error: error)
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }
@@ -114,14 +114,5 @@ private extension ItemDeleteCoordinator {
         IncomesLogging.metadata(
             ("item_count", IncomesLogging.count(items.count))
         )
-    }
-
-    static func failureMetadata(
-        _ metadata: [String: String],
-        error: any Error
-    ) -> [String: String] {
-        metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-            current
-        }
     }
 }
