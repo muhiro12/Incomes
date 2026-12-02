@@ -45,7 +45,7 @@ def main():
                 result["reviewStatus"] = review_status(candidate)
                 result["fieldsNeedingCorrection"] = [
                     field for field, expected in case["expected"].items()
-                    if candidate.get(field) != expected
+                    if type(candidate.get(field)) is not type(expected) or candidate[field] != expected
                 ]
                 result["exactMatch"] = not result["fieldsNeedingCorrection"]
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired,

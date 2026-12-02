@@ -51,7 +51,7 @@ def fields_needing_correction(candidate, expected):
         differences.append("normalization")
     for field, value in expected.items():
         actual = candidate.get(field)
-        if field in ("income", "outgo"):
+        if field in ("income", "outgo") and isinstance(actual, str):
             try:
                 amount = Decimal(actual)
                 matches = amount.is_finite() and amount == Decimal(value)
