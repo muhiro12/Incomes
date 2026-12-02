@@ -34,6 +34,9 @@ struct DatabaseMigratorTests {
         #expect(fileManager.fileExists(atPath: sandbox.currentURL.path))
         #expect(fileManager.fileExists(atPath: sandbox.currentShmURL.path))
         #expect(fileManager.fileExists(atPath: sandbox.currentWalURL.path))
+        #expect(!fileManager.fileExists(atPath: sandbox.legacyURL.path))
+        #expect(!fileManager.fileExists(atPath: sandbox.legacyShmURL.path))
+        #expect(!fileManager.fileExists(atPath: sandbox.legacyWalURL.path))
     }
 
     @Test
@@ -63,28 +66,6 @@ struct DatabaseMigratorTests {
         #expect(try Data(contentsOf: sandbox.currentShmURL) == staleData)
         #expect(try Data(contentsOf: sandbox.legacyURL) == legacyData)
         #expect(try Data(contentsOf: sandbox.legacyWalURL) == legacyData)
-    }
-
-    @Test
-    func migrateSQLiteFilesIfNeeded_removes_legacy_files_after_successful_copy() throws {
-        let fileManager: FileManager = .default
-        let sandbox = try makeSandbox(fileManager: fileManager)
-
-        #expect(fileManager.createFile(atPath: sandbox.legacyURL.path, contents: Data()))
-        #expect(fileManager.createFile(atPath: sandbox.legacyShmURL.path, contents: Data()))
-        #expect(fileManager.createFile(atPath: sandbox.legacyWalURL.path, contents: Data()))
-
-        try DatabaseMigrator.migrateSQLiteFilesIfNeeded(
-            fileManager: fileManager,
-            legacyURL: sandbox.legacyURL,
-            currentURL: sandbox.currentURL,
-            validateMigration: noOpValidation
-        )
-
-        #expect(fileManager.fileExists(atPath: sandbox.currentURL.path))
-        #expect(!fileManager.fileExists(atPath: sandbox.legacyURL.path))
-        #expect(!fileManager.fileExists(atPath: sandbox.legacyShmURL.path))
-        #expect(!fileManager.fileExists(atPath: sandbox.legacyWalURL.path))
     }
 
     @Test
