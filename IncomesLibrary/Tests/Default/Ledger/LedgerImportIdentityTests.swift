@@ -25,6 +25,7 @@ struct LedgerImportIdentityTests {
         #expect(try exportedContents(context).ledgers.first?.id == reference)
         let review = try ItemImportOperations.difference(contents: contents, context: context)
         #expect(review.additions.isEmpty && review.storeOnlyItems.isEmpty)
+        #expect(review.ledgersMatchedByName.isEmpty)
         #expect(review.ledgerChanges.first?.id == ledger.id)
         #expect(review.ledgerChanges.first?.current?.name == "Renamed")
         #expect(review.ledgerChanges.first?.incoming.name == "Original")
@@ -45,6 +46,7 @@ struct LedgerImportIdentityTests {
         try destination.save()
         #expect(sourceLedger.id != destinationLedger.id)
         let difference = try ItemImportOperations.difference(contents: contents, context: destination)
+        #expect(difference.ledgersMatchedByName == [.init(id: destinationLedger.id, name: "Business")])
         #expect(difference.storeItemCount == 1)
         _ = try ItemImportOperations.applyAndSaveWithOutcome(
             contents: contents, reviewed: difference, policy: .replace, context: destination

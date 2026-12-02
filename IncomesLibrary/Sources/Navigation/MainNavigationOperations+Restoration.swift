@@ -1,6 +1,30 @@
 import Foundation
+import SwiftData
 
 public extension MainNavigationOperations {
+    /// Opens the local month when it has items in this ledger. Otherwise, resumes
+    /// the saved scene selection if its year still exists.
+    static func initialSelection(
+        context: ModelContext,
+        restoredRoute: IncomesRoute?,
+        date: Date = .now,
+        ledgerIdentifier: LedgerIdentifier = .default
+    ) throws -> MainNavigationSelection {
+        let today = try loadState(context: context, date: date, ledgerIdentifier: ledgerIdentifier)
+        guard today.yearMonthTag == nil,
+              let restoredRoute,
+              isRestorable(restoredRoute),
+              case let .destination(yearTagID, selectedTag) = try execute(
+                route: restoredRoute,
+                context: context,
+                ledgerIdentifier: ledgerIdentifier
+              ),
+              let yearTagID else {
+            return .init(yearTagID: today.yearTag?.persistentModelID, selectedTag: today.yearMonthTag)
+        }
+        return .init(yearTagID: yearTagID, selectedTag: selectedTag)
+    }
+
     /// Returns the semantic route that describes the current main selection,
     /// or `nil` when no year is selected and today's default applies.
     ///

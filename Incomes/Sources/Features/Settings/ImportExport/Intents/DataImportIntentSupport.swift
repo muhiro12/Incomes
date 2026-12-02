@@ -24,11 +24,18 @@ enum DataImportIntentSupport {
         return contents
     }
 
-    static func summary(result: ItemImportResult, balanceReview: ItemImportBalanceReview) -> String {
+    static func summary(
+        result: ItemImportResult,
+        balanceReview: ItemImportBalanceReview,
+        ledgerNameMatchNotice: String?
+    ) -> String {
         var lines = [String(localized: """
             Import: add \(result.addedCount), remove \(result.removedCount), keep \(result.unchangedCount), \
             ledger changes \(result.changedLedgerCount).
             """)]
+        if let ledgerNameMatchNotice {
+            lines.append(ledgerNameMatchNotice)
+        }
         if balanceReview.hasDifferences {
             lines.append(String(localized: """
                 Saved balances differ from recalculation using the recorded income and expenses.

@@ -10,13 +10,21 @@ enum DataImportCoordinator {
         let difference: ItemImportDifference
         let policy: ItemImportPolicy
         let balancePolicy: ItemImportBalancePolicy
-        var reviewedCurrencyCode: String?
+        let currency: IncomesFileCurrency
+        let currencyChoice: IncomesFileCurrency.Choice
+    }
+
+    struct CurrencyChoiceError: LocalizedError {
+        var errorDescription: String? {
+            String(localized: """
+                This file has no selectable currency. Turn off Use Currency from File to keep your current setting.
+                """)
+        }
     }
 
     static func apply(
         _ request: Request,
         context: ModelContext,
-        didSave: @MainActor () -> Void,
         refreshNotificationSchedule: @escaping IncomesMutationWorkflow.NotificationScheduleRefresher,
         logger: MHLogger
     ) async throws -> ItemImportResult {
@@ -32,7 +40,7 @@ enum DataImportCoordinator {
                 policy: request.policy
             )
             try LedgerMutationAccess.requireEditing(identifiers)
-            try validateCurrency(for: request)
+            let currencyToAdopt = try validatedCurrency(for: request)
             // Keep typed validation errors intact so the screen can refresh a stale review.
             let mutation = try ItemImportOperations.applyAndSaveWithOutcome(
                 contents: request.contents,
@@ -41,7 +49,9 @@ enum DataImportCoordinator {
                 context: context,
                 balancePolicy: request.balancePolicy
             )
-            didSave()
+            if mutation.value.hasChanges, let currencyToAdopt {
+                MHPreferenceStore().set(currencyToAdopt, for: \.currencyCode)
+            }
             await performFollowUps(
                 for: mutation,
                 refreshNotificationSchedule: refreshNotificationSchedule,
@@ -73,11 +83,15 @@ enum DataImportCoordinator {
 }
 
 private extension DataImportCoordinator {
-    static func validateCurrency(for request: Request) throws {
-        if let reviewed = request.reviewedCurrencyCode,
-           (MHPreferenceStore().string(for: \.currencyCode) ?? "") != reviewed {
+    static func validatedCurrency(for request: Request) throws -> String? {
+        guard request.currency == IncomesCurrencyPreference.fileCurrency() else {
             throw ItemImportError.storeChangedSinceReview
         }
+        let fileCode = request.contents.currencyCode
+        guard request.currency.allowsImport(fileCode: fileCode, choice: request.currencyChoice) else {
+            throw CurrencyChoiceError()
+        }
+        return request.currencyChoice == .useFile ? request.currency.adoptionCode(fileCode: fileCode) : nil
     }
 
     static func performFollowUps(

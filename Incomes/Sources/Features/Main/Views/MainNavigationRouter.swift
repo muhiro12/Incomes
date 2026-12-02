@@ -37,7 +37,7 @@ final class MainNavigationRouter {
     var fullScreenRoute: MainNavigationFullScreenRoute?
     var settingsDestination: SettingsNavigationDestination?
 
-    @ObservationIgnored private var hasAppliedIncomingRoute = false
+    @ObservationIgnored private var needsInitialSelection = true
 
     var yearSelection: Tag.ID? {
         get {
@@ -58,34 +58,20 @@ final class MainNavigationRouter {
         self.ledgerIdentifier = ledgerIdentifier
     }
 
-    /// Selects today's year and month, then the selection the scene restored.
-    /// An incoming route from a link, widget, notification, or intent always
-    /// wins, whichever arrives first.
+    /// Initializes each router once so reappearing views keep the user's selection.
     func loadInitialState(
         restoredRoute: IncomesRoute?,
         context: ModelContext
     ) throws {
-        guard !hasAppliedIncomingRoute else {
+        guard needsInitialSelection else {
             return
         }
-        try loadState(context: context)
-        guard let restoredRoute,
-              case let .destination(yearTagID, selectedTag) = try MainNavigationOperations.execute(
-                route: restoredRoute,
-                context: context,
-                ledgerIdentifier: ledgerIdentifier
-              ),
-              let yearTagID else {
-            // A deleted year keeps today's default instead of an empty selection.
-            return
-        }
-        selection = .init(yearTagID: yearTagID, selectedTag: selectedTag)
-    }
-
-    func loadState(context: ModelContext) throws {
-        let state = try MainNavigationOperations.loadState(context: context, ledgerIdentifier: ledgerIdentifier)
-        selection = .init(yearTagID: state.yearTag?.persistentModelID, selectedTag: state.yearMonthTag)
-        dismissItemDetail()
+        selection = try MainNavigationOperations.initialSelection(
+            context: context,
+            restoredRoute: restoredRoute,
+            ledgerIdentifier: ledgerIdentifier
+        )
+        needsInitialSelection = false
     }
 
     func handleIncomingRoute(
@@ -99,7 +85,7 @@ final class MainNavigationRouter {
             route: route,
             context: context
         )
-        hasAppliedIncomingRoute = true
+        needsInitialSelection = false
     }
 
     func navigate(

@@ -48,7 +48,7 @@ and widgets.
   `MHPreferencesUI` products.
 - `Widgets` intentionally stay off direct MHPlatform package adoption.
 - This repository intentionally uses the MHPlatform 1.x semver range
-  `1.20.0..<2.0.0` for consent-managed ads, retained verified purchase
+  `1.24.0..<2.0.0` for consent-managed ads, retained verified purchase
   identifiers, and shared configuration and update processing.
 - Native ad placements choose `MHNativeAdLayout.compact` or `.media`. The ad
   view takes the proposed row width and its natural height; the app owns the
@@ -89,7 +89,7 @@ and widgets.
 ## MHDesign Adoption
 
 - `Incomes`, `Watch`, and `Widgets` adopt only the `MHDesign` product from
-  MHUI 2.4 or later.
+  MHUI 2.6 or later.
 - The app keeps native SwiftUI containers and its existing presentation styles.
   Package updates do not opt the app into the full MHUI theme or chrome.
 - Every surface reads `MHDesignMetrics.standard`, the shared eight-point

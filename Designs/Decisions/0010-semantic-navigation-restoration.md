@@ -6,9 +6,10 @@
 ## Context
 
 Incomes opens on today's year and month. When the system ends a suspended
-scene, a person returning to the app should see the year or month they were
-reviewing. Links, widgets, notifications, and App Intents also open specific
-destinations, and those explicit requests must not lose to stale state.
+scene and the current month has no items, a person returning to the app
+can resume the year or month they were reviewing. Links, widgets,
+notifications, and App Intents also open specific destinations. These explicit
+requests take precedence over the stored selection.
 
 `NavigationSplitView` column geometry and internal view state change with size
 classes and OS releases, so they are poor candidates for persistence.
@@ -27,19 +28,17 @@ Restore the semantic selection, not view internals.
 
 Launch order:
 
-1. Select today's year and month.
-2. Apply the restored route when the scene has one. A deleted year keeps
-   today's default; a deleted month falls back to its year.
-3. An incoming route always wins. If it arrives before the initial state, the
-   default and the restored route are skipped; if it arrives later, it replaces
-   them.
+1. An incoming link, widget, notification, or App Intent takes precedence,
+   whether it arrives before or after initialization.
+2. On ordinary launch, open the current local month if it contains items in
+   the selected ledger.
+3. Otherwise, apply the stored selection if its year still exists. A deleted
+   month falls back to its year. With no usable selection, show the current
+   year if available or the empty selection.
 
-`@SceneStorage` follows the system's scene lifecycle. The stored selection
-lives as long as the scene session: on iPhone it survives background
-termination and relaunch, including a quit from the app switcher, while a
-scene the system destroys, such as a closed iPad or Mac window, starts again
-from today's month. Incomes adds no separate persistence or expiry on top of
-that lifecycle.
+Initialization runs once per navigation router. Returning to an active scene
+preserves the month being reviewed. On relaunch, the system may provide a
+selection from `@SceneStorage`. A newly created scene has no saved selection.
 
 ## Consequences
 
@@ -48,5 +47,5 @@ that lifecycle.
 - A stored route that a future version no longer restores is ignored.
 - Compact and regular layouts both restore the same semantic selection.
 - `MainNavigationOperations.restorableRoute(yearTag:selectedTag:)`,
-  `restorationURL(for:)`, and `restorableRoute(from:)` are the only entry
-  points for restorable state.
+  `restorationURL(for:)`, and `restorableRoute(from:)` convert between the
+  scene selection, its restorable route, and its stored URL.

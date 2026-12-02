@@ -7,6 +7,16 @@ public enum ItemExportOperations {
     /// File name extension of an Incomes file.
     public static let fileExtension = "incomes"
 
+    /// Suggested name without the extension, using local time at the instant of export.
+    public static func filenameStem(exportedAt: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd_HH-mm-ssZ"
+        return "Incomes-Export-" + formatter.string(from: exportedAt)
+    }
+
     /// Returns the full data extent using the same day convention as Item.localDate.
     public static func overview(
         items: [Item],

@@ -3,6 +3,7 @@ import SwiftUI
 /// One file or store item shown for review.
 struct DataImportItemRow: View {
     let item: IncomesFileItem
+    let currencyCode: String?
     var source: LocalizedStringKey?
     var showsPriority = false
 
@@ -12,10 +13,10 @@ struct DataImportItemRow: View {
             Spacer()
             VStack(alignment: .trailing) {
                 if item.income != .zero {
-                    Text(item.income.asCurrency)
+                    Text(verbatim: amountText(item.income))
                 }
                 if item.outgo != .zero || item.income == .zero {
-                    Text(item.outgo.asMinusCurrency)
+                    Text(verbatim: amountText(-item.outgo))
                 }
             }
             .monospacedDigit()
@@ -53,5 +54,14 @@ private extension DataImportItemRow {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    func amountText(_ value: Decimal) -> String {
+        let precision = 1...AmountPrecision.maximumSignificantDigits
+        let amount = value.formatted(.number.precision(.significantDigits(precision)))
+        guard let currencyCode = IncomesFileCurrency.displayCode(currencyCode) else {
+            return amount
+        }
+        return "\(amount) \(currencyCode)"
     }
 }

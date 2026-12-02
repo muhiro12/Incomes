@@ -33,12 +33,15 @@ struct ImportDataIntent: AppIntent {
     func perform() async throws -> some ReturnsValue<String> {
         let contents = try await DataImportIntentSupport.contents(of: file)
         let context = modelContainer.mainContext
-        let preferences = MHPreferenceStore()
-        let currencyCode = preferences.string(for: \.currencyCode) ?? ""
+        let currency = IncomesCurrencyPreference.fileCurrency()
         let difference = try IncomesIntentError.perform {
             try ItemImportOperations.difference(contents: contents, context: context)
         }
-        let summary = try confirmationSummary(contents: contents, difference: difference)
+        let planned = ItemImportOperations.result(difference: difference, policy: policy.policy)
+        guard planned.hasChanges else {
+            return .result(value: String(localized: "Imported \(planned.addedCount) items."))
+        }
+        let summary = try confirmationSummary(contents: contents, difference: difference, currency: currency)
         try await requestConfirmation(dialog: .init("\(summary)"))
         try Task.checkCancellation()
         let logger = IncomesIntentLoggingSupport.appIntentLogger(logging: logging, source: #fileID)
@@ -49,14 +52,10 @@ struct ImportDataIntent: AppIntent {
                     difference: difference,
                     policy: policy.policy,
                     balancePolicy: recalculatesBalances ? .recalculate : .preserveSavedBalances,
-                    reviewedCurrencyCode: currencyCode
+                    currency: currency,
+                    currencyChoice: adoptsFileCurrency ? .useFile : .keepCurrent
                 ),
                 context: context,
-                didSave: {
-                    if adoptsFileCurrency, let code = contents.currencyCode {
-                        preferences.set(code, for: \.currencyCode)
-                    }
-                },
                 refreshNotificationSchedule: {
                     await IncomesMutationWorkflow.refreshNotificationSchedule(notificationService: notificationService)
                 },
@@ -73,7 +72,11 @@ struct ImportDataIntent: AppIntent {
 
 private extension ImportDataIntent {
     @MainActor
-    func confirmationSummary(contents: IncomesFileContents, difference: ItemImportDifference) throws -> String {
+    func confirmationSummary(
+        contents: IncomesFileContents,
+        difference: ItemImportDifference,
+        currency: IncomesFileCurrency
+    ) throws -> String {
         try IncomesIntentError.perform {
             let identifiers = ItemImportOperations.mutatedLedgerIdentifiers(
                 difference: difference, policy: policy.policy
@@ -85,7 +88,8 @@ private extension ImportDataIntent {
             }
             var messages = [DataImportIntentSupport.summary(
                 result: ItemImportOperations.result(difference: difference, policy: policy.policy),
-                balanceReview: review
+                balanceReview: review,
+                ledgerNameMatchNotice: difference.ledgerNameMatchNotice
             )]
             if recalculatesBalances {
                 messages.append(String(localized: """
@@ -94,10 +98,27 @@ private extension ImportDataIntent {
             } else {
                 messages.append(String(localized: "Saved balances are kept unless you choose recalculation."))
             }
-            if adoptsFileCurrency, let code = contents.currencyCode {
-                messages.append(String(localized: "Use currency from file: \(code)."))
+            if let notice = try currencyNotice(contents: contents, currency: currency) {
+                messages.append(notice)
             }
             return messages.joined(separator: "\n")
         }
+    }
+
+    func currencyNotice(contents: IncomesFileContents, currency: IncomesFileCurrency) throws -> String? {
+        guard currency.requiresConfirmation(fileCode: contents.currencyCode) else {
+            return nil
+        }
+        let notice = currency.importNotice(fileCode: contents.currencyCode)
+        let choice: String
+        if adoptsFileCurrency {
+            guard let code = currency.adoptionCode(fileCode: contents.currencyCode) else {
+                throw DataImportCoordinator.CurrencyChoiceError()
+            }
+            choice = String(localized: "Use \(code) for all ledgers")
+        } else {
+            choice = String(localized: "Keep the current currency")
+        }
+        return [notice, choice].joined(separator: "\n")
     }
 }

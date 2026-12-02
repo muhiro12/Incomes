@@ -5,6 +5,22 @@ import Testing
 struct IncomesFileFixtureTests {
     private let fixtureDirectory = "Fixtures/IncomesFile-1-Schema-2.0.0"
 
+    @Test(arguments: ["Incomes 2026-11-23", "Incomes-Export-2026-11-23_14-05-09+0900", "Household"])
+    func reads_the_same_export_under_each_filename(stem: String) throws {
+        let manager = FileManager.default
+        let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer {
+            try? manager.removeItem(at: directory)
+        }
+        let url = directory.appendingPathComponent(stem).appendingPathExtension(ItemExportOperations.fileExtension)
+        let data = try fixtureData()
+        try data.write(to: url)
+        let contents = try ItemImportOperations.read(at: url)
+        let expected = try ItemImportOperations.read(data: data)
+        #expect(contents == expected)
+    }
+
     @Test
     func current_fixture_keeps_its_values() throws {
         let contents = try ItemImportOperations.read(data: fixtureData())

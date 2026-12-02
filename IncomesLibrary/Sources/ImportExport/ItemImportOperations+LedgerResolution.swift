@@ -6,9 +6,10 @@ extension ItemImportOperations {
     static func resolvingLedgers(
         in contents: IncomesFileContents,
         context: ModelContext
-    ) throws -> IncomesFileContents {
+    ) throws -> (contents: IncomesFileContents, nameMatches: [IncomesFileLedger]) {
         let tags = try context.fetch(.tags(.typeIs(.ledger)))
         let incomingNames = Dictionary(grouping: contents.ledgers, by: \.name)
+        var nameMatches: [IncomesFileLedger] = []
         var mapping: [LedgerIdentifier: LedgerIdentifier] = [.default: .default]
         let ledgers = try contents.ledgers.map { incoming -> IncomesFileLedger in
             let name = try LedgerOperations.validatedName(incoming.name)
@@ -29,6 +30,7 @@ extension ItemImportOperations {
                         throw LedgerError.duplicateIdentifier
                     }
                     identifier = value
+                    nameMatches.append(.init(id: value, name: name))
                 }
             }
             mapping[incoming.id] = identifier
@@ -37,19 +39,30 @@ extension ItemImportOperations {
         guard Set(ledgers.map(\.id)).count == ledgers.count else {
             throw LedgerError.duplicateIdentifier
         }
-        return .init(
+        let resolved = try applyingLedgerMapping(mapping, ledgers: ledgers, to: contents)
+        return (resolved, nameMatches.sorted { $0.name < $1.name })
+    }
+}
+
+private extension ItemImportOperations {
+    static func applyingLedgerMapping(
+        _ mapping: [LedgerIdentifier: LedgerIdentifier],
+        ledgers: [IncomesFileLedger],
+        to contents: IncomesFileContents
+    ) throws -> IncomesFileContents {
+        try .init(
             formatVersion: contents.formatVersion,
             schemaVersion: contents.schemaVersion,
             exportedAt: contents.exportedAt,
             currencyCode: contents.currencyCode,
-            items: try contents.items.map { item in
+            items: contents.items.map { item in
                 guard let identifier = mapping[item.ledgerIdentifier] else {
                     throw LedgerError.invalidIdentifier
                 }
                 return item.assigning(to: identifier)
             },
             ledgers: ledgers,
-            selectionLedgerIdentifiers: try Set(contents.selectionLedgerIdentifiers.map { identifier in
+            selectionLedgerIdentifiers: Set(contents.selectionLedgerIdentifiers.map { identifier in
                 guard let resolved = mapping[identifier] else {
                     throw LedgerError.invalidIdentifier
                 }
@@ -57,9 +70,7 @@ extension ItemImportOperations {
             })
         )
     }
-}
 
-private extension ItemImportOperations {
     static func matchesLedgerReference(_ reference: LedgerIdentifier, tag: Tag) -> Bool {
         guard let identifier = LedgerTagStorage.identifier(for: tag) else {
             return false

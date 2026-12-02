@@ -22,11 +22,10 @@ identified these dependencies on the legacy file or its property-list syntax:
 | Consumer | Required adaptation |
 | --- | --- |
 | `ci_scripts/tasks/check_environment.sh` | Discover exactly one configuration and validate the SwiftLint package structurally. |
-| `ci_scripts/lib/swiftlint_evidence.py` | Read the package requirement in either format and hash the actual configuration. |
+| SwiftLint binary selection (now `ci_scripts/lib/swiftlint_binary.py`) | Read the package requirement in either format. |
 | `ci_scripts/tasks/check_mhplatform_boundaries.sh` | Replace property-list text extraction with structural package and target checks. |
-| `ci_scripts/tasks/check_push_verification.py` | Bind lint evidence to the single configuration in its source commit. |
-| `ci_scripts/tests/test_rules_evidence.py` | Retain legacy coverage and add JSON provenance coverage. |
-| `ci_scripts/tests/test_push_verification.py` | Retain historical receipts and test JSON configuration hashes. |
+| `ci_scripts/tests/test_repository_rules.py` | Cover SwiftLint selection for both project formats. |
+| Retired [push verification pilot](push-verification-pilot.md) | Bind lint evidence to the configuration in the source commit. |
 | `Designs/Overviews/incomes-architecture-conformance-audit.md` | Update current configuration references after conversion. |
 
 Bundle-level references in shared schemes, SwiftLint resolution, and Xcode Cloud
@@ -158,13 +157,9 @@ unchanged. At the time of this migration run, Issue #400 remained open while the
 implementation was unpublished. The deferred release checks are not a current
 completion gate.
 
-The earlier app build and library-test results are migration-run observations,
-not a publication receipt for subsequent tooling commits. Prepare current-source
-evidence through the [push verification pilot](push-verification-pilot.md) before
-any separately authorized push. Shared verification-skill modernization was
-handled separately after this run. Incomes continues to use its repository-owned
-evidence adapter and matcher, while other adopters may delegate to the shared
-helpers.
+The app build and library-test results above apply to the migration revision.
+For subsequent changes, follow the current
+[build and test guidance](../../README.md#build-and-test).
 
 ## Xcode 27.2 RC requalification on October 20, 2026
 

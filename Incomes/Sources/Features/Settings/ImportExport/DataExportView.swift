@@ -4,17 +4,26 @@ import SwiftUI
 struct DataExportView: View {
     @Query(.allLedgerItems())
     private var items: [Item]
+    @Query(.tags(.typeIs(.ledger)))
+    private var ledgerTags: [Tag]
 
     var body: some View {
         let overview = ItemExportOperations.overview(items: items)
 
         Form {
-            DataExportSummarySection(overview: overview)
+            DataExportSummarySection(overview: overview, additionalLedgerCount: ledgerTags.count)
             Section {
-                DataExportButton(title: "Export")
-                if overview.totalCount == 0 {
+                DataExportButton(title: "Export", items: items, hasAdditionalLedgers: !ledgerTags.isEmpty)
+                if items.isEmpty, ledgerTags.isEmpty {
                     Text("No items to export.")
                 }
+            } footer: {
+                Text(
+                    """
+                    When moving to another device, import the file soon after export. \
+                    Future versions of Incomes may not support older file formats.
+                    """
+                )
             }
         }
         .navigationTitle("Export data")

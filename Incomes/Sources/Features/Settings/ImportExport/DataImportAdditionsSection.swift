@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DataImportAdditionsSection: View {
+    let fileCode: String?
     let additions: [IncomesFileItem]
     let isIncluded: (Int) -> Bool
     let setIncluded: (Int, Bool) -> Void
@@ -18,7 +19,7 @@ struct DataImportAdditionsSection: View {
                         }
                     )
                 ) {
-                    DataImportItemRow(item: item)
+                    DataImportItemRow(item: item, currencyCode: fileCode)
                 }
             }
         } header: {

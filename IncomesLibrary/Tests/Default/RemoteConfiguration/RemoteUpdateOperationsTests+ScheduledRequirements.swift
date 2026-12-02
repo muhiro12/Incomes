@@ -4,6 +4,12 @@ import MHPlatformCore
 import Testing
 
 extension RemoteUpdateOperationsTests {
+    enum UpdatePayload: CaseIterable {
+        case valid
+        case invalidPlan
+        case missingSchemaVersion
+    }
+
     @Test
     func unpublishedFuturePlanDoesNotWeakenTheActiveMinimum() async throws {
         let fixture = try makeFixture(
@@ -72,8 +78,8 @@ extension RemoteUpdateOperationsTests {
         #expect(await nextLaunch.provider.fetchCount == 0)
     }
 
-    @Test(arguments: [false, true])
-    func updateSectionControlsMutationsDespiteUnrelatedPayload(invalidPlan: Bool) async throws {
+    @Test(arguments: UpdatePayload.allCases)
+    func updateSectionControlsMutationsDespiteUnrelatedPayload(payload: UpdatePayload) async throws {
         let url = try #require(Bundle.module.url(
             forResource: "incomes",
             withExtension: "json",
@@ -84,14 +90,19 @@ extension RemoteUpdateOperationsTests {
         var features = try #require(document["features"] as? [String: Any])
         features["futureFeature"] = false
         var update = try #require(features["remoteUpdate"] as? [String: Any])
-        if invalidPlan {
+        switch payload {
+        case .valid:
+            break
+        case .invalidPlan:
             update["scheduledRequirements"] = NSNull()
+        case .missingSchemaVersion:
+            update.removeValue(forKey: "schemaVersion")
         }
         features["remoteUpdate"] = update
         document["features"] = features
         let fixture = try makeFixture(configurationData: JSONSerialization.data(withJSONObject: document))
         let preparation = try await fixture.operations.prepare()
-        if invalidPlan {
+        if payload != .valid {
             #expect(preparation?.refreshError != nil)
             await expectBlocked(fixture.operations, error: .policyUnavailable)
             #expect(fixture.operations.decision == .unavailable)

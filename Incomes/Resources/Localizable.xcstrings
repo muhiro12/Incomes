@@ -576,6 +576,40 @@
         }
       }
     },
+    "Additional ledger names" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional ledger names"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombres de libros adicionales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noms des registres supplémentaires"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加した帳簿の名前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他账簿的名称"
+          }
+        }
+      }
+    },
     "Adds items from the file and keeps your items. You decide how to handle items that differ on the same day." : {
       "localizations" : {
         "en" : {
@@ -1019,6 +1053,40 @@
         }
       }
     },
+    "All ledgers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ledgers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los libros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les registres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての帳簿"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有账簿"
+          }
+        }
+      }
+    },
     "All ledgers use the same iCloud account." : {
       "localizations" : {
         "en" : {
@@ -1287,6 +1355,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设备上的语言模型将请求转换为搜索条件。模型可能误解请求，请核对条件。已保存的收支仅供读取，不会被更改。"
+          }
+        }
+      }
+    },
+    "Announcements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announcements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonces"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公告"
           }
         }
       }
@@ -2584,6 +2686,40 @@
         }
       }
     },
+    "Cancel import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel import"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar importación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l’importation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込みを中止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消导入"
+          }
+        }
+      }
+    },
     "Capture or enter text to apply suggestions." : {
       "localizations" : {
         "en" : {
@@ -3128,6 +3264,40 @@
         }
       }
     },
+    "Choose an option" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an option"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una opción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une option"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択してください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择"
+          }
+        }
+      }
+    },
     "Choose an unused tag from the sidebar to review and clean up." : {
       "localizations" : {
         "en" : {
@@ -3508,40 +3678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Content"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contenido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contenu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内容"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内容"
-          }
-        }
-      }
-    },
-    "Contents" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contents"
           }
         },
         "es" : {
@@ -5000,6 +5136,108 @@
       "extractionState" : "manual",
       "comment" : "MHLogConsoleView supplies this title from MHPlatform. Keep this dependency-owned key mapped to the app’s Log Console wording."
     },
+    "Existing ledgers matched by name: %@. Replace can remove items from these ledgers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existing ledgers matched by name: %@. Replace can remove items from these ledgers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libros existentes identificados por nombre: %@. Reemplazar puede eliminar movimientos de estos libros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registres existants associés par leur nom : %@. Le remplacement peut supprimer des opérations de ces registres."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前で照合した既存の帳簿は「%@」です。「置き換え」を選ぶと、これらの帳簿の明細が削除されることがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按名称匹配到的现有账簿：%@。选择替换可能会删除这些账簿中的明细。"
+          }
+        }
+      }
+    },
+    "File currency: %@. Current currency: %@. Amounts are not converted. Changing the app currency also changes how existing amounts are displayed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File currency: %@. Current currency: %@. Amounts are not converted. Changing the app currency also changes how existing amounts are displayed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda del archivo: %1$@. Moneda actual: %2$@. Los importes no se convierten. Cambiar la moneda de la app también cambia cómo se muestran los importes existentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise du fichier : %1$@. Devise actuelle : %2$@. Les montants ne sont pas convertis. Changer la devise de l’app modifie aussi l’affichage des montants existants."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの通貨は%1$@、現在の通貨は%2$@です。金額は換算されません。アプリの通貨を変更すると、既存の明細の表示通貨も変わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件货币为 %1$@，当前货币为 %2$@。金额不会换算。更改 App 货币也会改变已有金额的显示单位。"
+          }
+        }
+      }
+    },
+    "Import currency" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import currency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moneda de importación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devise d’importation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み時の通貨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入货币"
+          }
+        }
+      }
+    },
     "Item Content" : {
       "localizations" : {
         "en" : {
@@ -5030,6 +5268,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "条目内容"
+          }
+        }
+      }
+    },
+    "Keep the current currency" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current currency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener la moneda actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver la devise actuelle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の通貨を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留当前货币"
           }
         }
       }
@@ -16300,6 +16572,40 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统"
+          }
+        }
+      }
+    },
     "Tag" : {
       "localizations" : {
         "en" : {
@@ -16641,40 +16947,6 @@
         }
       }
     },
-    "The file can restore all items in Incomes. Keep it private; it includes your financial records." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file can restore all items in Incomes. Keep it private; it includes your financial records."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El archivo permite restaurar todos los elementos en Incomes. Guárdalo en privado: contiene tus registros financieros."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce fichier permet de restaurer tous les éléments dans Incomes. Gardez-le privé : il contient vos données financières."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このファイルでIncomesのすべての項目を復元できます。家計の記録が含まれるため、他人に見られないよう管理してください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此文件可在 Incomes 中恢复所有项目。文件包含你的财务记录，请妥善保管。"
-          }
-        }
-      }
-    },
     "The file could not be imported. Your data has not changed." : {
       "localizations" : {
         "en" : {
@@ -16705,6 +16977,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法导入该文件。你的数据未发生更改。"
+          }
+        }
+      }
+    },
+    "The file does not specify a currency. Import its amounts using %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file does not specify a currency. Import its amounts using %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no especifica una moneda. ¿Importar los importes usando %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne précise pas de devise. Importer ses montants en %@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルに通貨が記録されていません。%@ として金額を読み込みますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件未指定货币。要以 %@ 导入金额吗？"
           }
         }
       }
@@ -17691,6 +17997,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此分类无法重命名。"
+          }
+        }
+      }
+    },
+    "This file has no selectable currency. Turn off Use Currency from File to keep your current setting." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has no selectable currency. Turn off Use Currency from File to keep your current setting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no contiene una moneda seleccionable. Desactiva la opción de usar la moneda del archivo para conservar el ajuste actual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne contient aucune devise sélectionnable. Désactivez l’utilisation de la devise du fichier pour conserver votre réglage actuel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには設定で選べる通貨がありません。現在の設定で読み込むには、ファイルの通貨を使うオプションをオフにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件没有可选用的货币。关闭使用文件货币的选项即可保留当前设置。"
           }
         }
       }
@@ -18688,6 +19028,40 @@
         }
       }
     },
+    "Use %@ for all ledgers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ for all ledgers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar %@ en todos los libros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser %@ pour tous les registres"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての帳簿で %@ を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有账簿使用 %@"
+          }
+        }
+      }
+    },
     "Use Currency from File" : {
       "localizations" : {
         "en" : {
@@ -18888,6 +19262,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在打开项目之前，可先用标签或金额区间缩小结果范围。"
+          }
+        }
+      }
+    },
+    "Use your financial records in other apps or transfer them to another device. Only share the file with people and apps you trust." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use your financial records in other apps or transfer them to another device. Only share the file with people and apps you trust."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tus registros financieros en otras apps o transfiérelos a otro dispositivo. Comparte el archivo solo con personas y apps de confianza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez vos données financières dans d’autres apps ou transférez-les sur un autre appareil. Partagez le fichier uniquement avec des personnes et des apps de confiance."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支の記録をほかのアプリで活用したり、別の端末に移したりできます。ファイルには家計の記録が含まれるため、共有先は信頼できる相手やアプリに限ってください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以在其他 App 中使用财务记录，也可以将记录转移到另一台设备。请仅与信任的人或 App 共享此文件。"
           }
         }
       }
@@ -19161,6 +19569,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomes 确认需要更新时，仍会暂停编辑。此设置仅保存在本设备上，不会更改 iCloud 同步设置。"
+          }
+        }
+      }
+    },
+    "When moving to another device, import the file soon after export. Future versions of Incomes may not support older file formats." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When moving to another device, import the file soon after export. Future versions of Incomes may not support older file formats."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cambiar de dispositivo, importa el archivo poco después de exportarlo. Es posible que las futuras versiones de Incomes no admitan formatos de archivo antiguos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lors d’un transfert vers un autre appareil, importez le fichier peu après l’exportation. Les futures versions d’Incomes pourraient ne plus prendre en charge les anciens formats de fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種変更の際は、書き出したファイルを早めに新しい端末で読み込んでください。今後のバージョンのIncomesでは、古い形式のファイルを読み込めない場合があります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转移到其他设备时，请在导出后尽快导入文件。未来版本的 Incomes 可能不支持旧的文件格式。"
           }
         }
       }

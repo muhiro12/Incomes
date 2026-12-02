@@ -9,6 +9,11 @@ public struct ItemImportResult: Equatable, Sendable {
     /// Ledger names created or explicitly replaced from the reviewed file.
     public let changedLedgerCount: Int
 
+    /// Whether applying this plan changes any ledger metadata or items.
+    public var hasChanges: Bool {
+        addedCount > .zero || removedCount > .zero || changedLedgerCount > .zero
+    }
+
     public init(addedCount: Int, removedCount: Int, unchangedCount: Int, changedLedgerCount: Int = 0) {
         self.addedCount = addedCount
         self.removedCount = removedCount

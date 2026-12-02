@@ -1,10 +1,9 @@
 # Privacy Policy
 
-Effective October 20, 2026.
+Effective December 2, 2026.
 
 Incomes is a personal budget app provided by Hiromu Nakano. This policy
-describes Incomes 5.12 and 6.0. Version-specific advertising controls are
-described below.
+describes how Incomes handles your information.
 
 ## Information stored by Incomes
 
@@ -33,16 +32,16 @@ or generated summaries to a developer-operated AI service.
 ## Advertising and privacy messaging SDKs
 
 The iOS app integrates the Google Mobile Ads SDK and the Google User Messaging
-Platform (UMP) SDK. In Incomes 6.0, when a premium subscription is inactive, the
+Platform (UMP) SDK. When a premium subscription is inactive, the
 app checks the UMP consent status and presents any required privacy message
 before requesting ads. The advertising SDK starts only when UMP permits ad
-requests. When UMP requires a privacy-options entry point, Incomes 6.0 provides
+requests. When UMP requires a privacy-options entry point, Incomes provides
 one in Settings so users can review or change their choices.
 
 Incomes 5.12 initializes the advertising SDK during app startup and presents
 native ads when a premium subscription is inactive. That version does not
 provide the consent-message workflow or in-app privacy-options entry point
-described for Incomes 6.0.
+described above.
 
 According to Google's SDK documentation and the privacy manifests bundled with
 the current SDKs, Google may process information such as IP-derived coarse
@@ -65,10 +64,13 @@ state needed to determine whether premium features are active.
 
 ## Remote configuration and product website
 
-At startup, Incomes downloads a small JSON file from `raw.githubusercontent.com`
-that contains the minimum supported app version. The request does not include
-budget records or other app content. GitHub may receive standard network request
-information, such as an IP address, under the
+At startup, Incomes downloads a configuration file from `raw.githubusercontent.com`
+to check the minimum supported app version. Starting with Incomes 6.4, the app
+also reads announcements from the same file. The app selects which announcements
+to show on your device based on the date, app version, and language preferences.
+The request does not include your ledgers, transactions, or other app content.
+GitHub may receive standard network request information, such as an IP address,
+under the
 [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 GitHub Pages also hosts this privacy policy and the Incomes product page.

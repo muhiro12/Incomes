@@ -19,31 +19,34 @@ struct ContentView {
 
 extension ContentView: View {
     var body: some View {
-        LedgerWorkspaceView()
-            .safeAreaInset(edge: .top) {
-                if remoteConfigurationService.scheduledUpdates.isEnabled {
-                    RemoteUpdateStatusView(
-                        decision: remoteConfigurationService.scheduledUpdates.decision,
-                        isLoading: remoteConfigurationService.isLoading,
-                        retry: retryUpdateCheck,
-                        openStore: openAppStore
-                    )
+        VStack(spacing: .zero) {
+            RemoteAnnouncementBanner(store: remoteConfigurationService.announcements)
+            LedgerWorkspaceView()
+                .safeAreaInset(edge: .top) {
+                    if let decision = remoteConfigurationService.scheduledUpdates.evaluatedDecision {
+                        RemoteUpdateStatusView(
+                            decision: decision,
+                            isLoading: remoteConfigurationService.isLoading,
+                            retry: retryUpdateCheck,
+                            openStore: openAppStore
+                        )
+                    }
                 }
+        }
+        .alert(
+            "Invalid Link",
+            isPresented: invalidDeepLinkAlertBinding,
+            presenting: routePipeline.lastParseFailureURL
+        ) { _ in
+            Button("OK", role: .cancel) {
+                routePipeline.clearLastParseFailure()
             }
-            .alert(
-                "Invalid Link",
-                isPresented: invalidDeepLinkAlertBinding,
-                presenting: routePipeline.lastParseFailureURL
-            ) { _ in
-                Button("OK", role: .cancel) {
-                    routePipeline.clearLastParseFailure()
-                }
-            } message: { invalidURL in
-                Text("Incomes could not open \(invalidURL.absoluteString)")
-            }
-            .onChange(of: appRuntime.premiumStatus, initial: true) {
-                syncSubscriptionStateIfNeeded()
-            }
+        } message: { invalidURL in
+            Text("Incomes could not open \(invalidURL.absoluteString)")
+        }
+        .onChange(of: appRuntime.premiumStatus, initial: true) {
+            syncSubscriptionStateIfNeeded()
+        }
     }
 }
 

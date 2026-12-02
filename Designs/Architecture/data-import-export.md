@@ -5,6 +5,11 @@ container/encoding revision in `formatVersion`. The current supported pair is
 format 1 with schema 2.0.0. The file identifier and extension remain
 `com.muhiro12.Incomes.data` and `.incomes`.
 
+Settings and the export App Intent suggest filenames such as
+`Incomes-Export-2026-11-23_14-05-09+0900.incomes`. The timestamp shows the
+local date, 24-hour time, and numeric UTC offset at export. Users can rename
+the file. Import checks the file contents regardless of its suggested name.
+
 The reader also accepts released 6.0 files through a narrow header adapter.
 It maps that payload to format 1 / schema 2.0.0 without retaining the old
 independent versioning policy or V2/V3 payload readers. Earlier development V2
@@ -13,15 +18,11 @@ a new storage schema.
 
 ## Purpose
 
-Export and import move a person's financial records in and out of Incomes as
-one portable file. The primary use is recovery: restoring after a mistake, a
-failed device, or a device change, without depending on iCloud. Later uses,
-such as handing a ledger to another person, giving records to an AI assistant,
-or exporting a selected period or category, must fit the same file without a
-second format.
-
-Export and import use one format in both directions, the Incomes file. There is
-no separate spreadsheet export.
+Export gives people their financial records in one JSON file for use in tools
+they choose, including analysis software and AI assistants. Incomes can also
+read that file to transfer records between devices or restore them after a
+mistake or device failure without relying on iCloud. Before a merge or
+replacement, the app offers to export the current records for recovery.
 
 ## Relationship to other mechanisms
 
@@ -191,6 +192,12 @@ Only explicitly supported pairs are readable. Unknown future format or schema
 versions are rejected before item decoding and mutation. Support is not the
 Cartesian product of every historical format and storage schema.
 
+Encourage prompt import for device transfers. A file's age does not determine
+whether Incomes can read it. Before retiring a released reader, review the
+recovery workflows that rely on it, the versions still able to write the
+format, and how users with only an exported copy could recover their records.
+Review on-device store migration support separately.
+
 From this baseline, freeze each published payload and its fixture. Retain
 historical Foundation value readers for supported pairs and convert into the
 current import candidate. A temporary database or execution of
@@ -308,9 +315,12 @@ Keeping every exported balance therefore does not guarantee the same final
 displayed balance for that group. This is separate from the explicit
 recalculation choice.
 
-When the file's currency differs from the current setting, the confirmation
-offers to adopt it. The option is on by default for an empty store and off
-otherwise.
+Both export adapters resolve System to the currency at export time. A missing
+code remains unknown. Import compares effective codes, preserves System on a
+match, and requires confirmation to keep the current setting on a mismatch or
+unknown unit. Only a different currency exposed in Settings may be adopted.
+Adoption affects every ledger and never converts amounts. The reviewed currency
+includes both the saved selection and the effective code for stale-review checks.
 
 ### Store changes after review
 

@@ -214,6 +214,7 @@ struct ItemImportApplyTests {
             context: context
         )
         #expect(result.value == .init(addedCount: 0, removedCount: 0, unchangedCount: 1))
+        #expect(!result.value.hasChanges)
         #expect(result.outcome.followUpHints.isEmpty)
     }
 

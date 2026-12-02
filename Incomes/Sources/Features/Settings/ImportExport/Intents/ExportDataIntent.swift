@@ -19,17 +19,19 @@ struct ExportDataIntent: AppIntent {
         let ledgers = try IncomesIntentError.perform {
             try ItemExportOperations.fileLedgers(context: context)
         }
-        let code = IncomesCurrencyPreference.preferredCurrencyCode()
+        let code = IncomesCurrencyPreference.fileCurrency().effectiveCode
         if let message = DataExportPriorityNotice.message(for: preparation) {
             try await requestConfirmation(dialog: .init("\(message)"))
         }
         try Task.checkCancellation()
+        let exportedAt = Date.now
         let data: Data
         do {
             data = try await Task.detached(priority: .userInitiated) {
                 try ItemExportOperations.incomesFileData(
                     fileItems: preparation.items,
                     currencyCode: code,
+                    exportedAt: exportedAt,
                     ledgers: ledgers
                 )
             }.value
@@ -37,9 +39,10 @@ struct ExportDataIntent: AppIntent {
             throw IncomesIntentError(error)
         }
         try Task.checkCancellation()
+        let stem = ItemExportOperations.filenameStem(exportedAt: exportedAt)
         return .result(value: IntentFile(
             data: data,
-            filename: "Incomes " + Date.now.formatted(.iso8601.year().month().day()) + ".incomes",
+            filename: stem + "." + ItemExportOperations.fileExtension,
             type: .incomesData
         ))
     }

@@ -19,3 +19,15 @@ struct DataImportLedgerLabel: View {
         Text(verbatim: title).font(.caption).foregroundStyle(.secondary).textCase(nil)
     }
 }
+
+extension ItemImportDifference {
+    var ledgerNameMatchNotice: String? {
+        guard !ledgersMatchedByName.isEmpty else {
+            return nil
+        }
+        let names = ledgersMatchedByName.map(\.name).formatted(.list(type: .and))
+        return String(localized: """
+            Existing ledgers matched by name: \(names). Replace can remove items from these ledgers.
+            """)
+    }
+}

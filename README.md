@@ -187,8 +187,8 @@ Models.
   `MHPreferencesUI` products.
 - `Widgets` intentionally stay off direct MHPlatform package adoption.
 - This repository intentionally tracks MHPlatform with the 1.x semver range
-  `1.20.0..<2.0.0`.
-- App, watch, and widget UI use only the `MHDesign` product from MHUI 2.4 or
+  `1.24.0..<2.0.0`.
+- App, watch, and widget UI use only the `MHDesign` product from MHUI 2.6 or
   later; the `MHUI` product is not linked.
 - The app opts into MHPlatform's consent-managed ads and exposes privacy
   options in Settings when required by the SDK. Startup cleanup preserves the
@@ -201,7 +201,7 @@ Models.
   replace application-specific message configuration.
 - The standard update controller uses `MHRemoteConfig` through the existing
   umbrellas to fetch and validate the shared MHAppConfig document. Update policy
-  owns only `features.remoteUpdate`; no publisher renewal job is needed.
+  owns only `features.remoteUpdate`. The same fetch supplies in-app announcements.
 - Ledger migration retains its existing numeric-string comparison through
   `MHAppVersionComparison`; adopting typed remote-update versions does not
   change migration ordering.
@@ -245,6 +245,7 @@ The app fetches the shared
 [MHAppConfig document](https://github.com/muhiro12/MHAppConfig/blob/main/incomes/app.json)
 through its HTTPS Raw URL in `IncomesRemoteUpdateConfiguration`. The common
 envelope validates the app identity and selects `features.remoteUpdate`.
+The update feature requires an explicit `schemaVersion` of `1`.
 The policy preserves the existing minimum version of `5.0`, with an empty
 `scheduledRequirements` list until a future release decision is made.
 
@@ -295,9 +296,29 @@ The old `.config.json` remains compatible with already-distributed app versions.
 It is not fetched by this integration and must not be replaced with the new wire
 format. Forks must configure their own endpoint, Store ID, and app identity.
 
-Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.20.0/Designs/Architecture/remote-update.md)
-for deployment, plan changes, postponement, and explicit cancellation. This
-integration targets 1.20 or later for the first shared-configuration app release.
+Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/remote-update.md)
+for deployment, plan changes, postponement, and explicit cancellation.
+
+### In-app announcements
+
+After a compatible app release, publish localized notices under
+`features.announcements` in the existing Incomes configuration. The next
+successful startup or foreground fetch delivers them. The first active title
+appears above the workspace. Tap it to read all active notices in publication
+order. Subscribers and free users see the same feed.
+
+Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md)
+for localized plain text, stable IDs, optional UTC start/end times, and app
+version bounds. Validate the document with `mh-validate-remote-config
+--announcements` before publication. For a subscription price notice, supply
+the confirmed effective date and terms for the intended audience. Language
+selection is independent of the customer's App Store storefront.
+
+A valid empty feed, a missing section, or an invalid section clears the
+display. On a network failure the app can show its last observation for up to
+24 hours in the same process. It checks publication windows while the app is
+open, at minute granularity. Notice publication is independent of the update
+policy revision, StoreKit pricing, and permission to edit records.
 
 ## Build and Test
 
@@ -328,9 +349,6 @@ post-clone CI setup.
 - `bash ci_scripts/tasks/check_repository_rules.sh` runs SwiftLint plus the
   repository-specific static architecture checks that are not naturally covered
   by the Xcode-native integration.
-- The [push verification pilot](Designs/Architecture/push-verification-pilot.md)
-  records actual verification evidence and compares it with the exact outgoing
-  branch updates. Its hook is local setup, and required checks remain explicit.
 - Release UI smoke auditing uses live Simulator evidence. Use the
   [release UI smoke audit guide](Designs/Architecture/release-ui-smoke-audit.md)
   when a release or UI-sensitive change needs live Simulator evidence.
@@ -379,6 +397,10 @@ active integration's tool inventory:
 - Runtime or UI-sensitive changes: add a targeted run and runtime-log review,
   with Preview, live UI, or screenshot evidence appropriate to the change.
 
+Before pushing, review the results of the applicable checks and inspect the
+outgoing commits and their destination. A standard clone supports this workflow
+without a Git hook, a private receipt, or a manual receipt comparison.
+
 Runtime and UI checks require signed App Group entitlements at launch. Do not
 disable signing for these checks; `CODE_SIGNING_ALLOWED=NO` is limited to
 compile-only builds. Library tests, surface builds, and runtime/UI evidence
@@ -389,11 +411,8 @@ Markdown follows the [markdownlint rules](https://github.com/DavidAnson/markdown
 
 Helper scripts may write disposable cache data under `.build/ci/shared/`.
 
-The rules receipt accepts the complete `bash ci_scripts/tasks/check_repository_rules.sh`
-execution, including a source-bound SwiftLint record with its actual artifact,
-version, binary hash, configuration, and full tracked Swift file scope. SwiftLint
-is selected only from the configured project's registered package artifacts;
-other repositories' global DerivedData are not fallback inputs. An explicit
+The lint and format scripts run the project's registered SwiftLint binary on
+tracked Swift files and non-ignored untracked Swift files. An explicit
 `CI_SWIFTLINT_BIN` must match an artifact in those configured package roots.
 Missing resolution or tool mismatches are incomplete verification, not a reason
 to install another linter. Boundary searches likewise distinguish no matches
