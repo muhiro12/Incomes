@@ -3,22 +3,19 @@ import Foundation
 import Testing
 
 struct IncomesRouteURLBuilderTests {
-    @Test
-    func build_custom_scheme_url_for_month() {
-        let route = IncomesRoute.month(year: 2_026, month: 4)
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://month/2026-04"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_item() {
-        let route = IncomesRoute.item("item-id")
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://item?id=item-id"
-        )
+    @Test(arguments: [
+        (IncomesRoute.month(year: 2_026, month: 4), "incomes://month/2026-04"),
+        (.item("item-id"), "incomes://item?id=item-id"),
+        (.yearlyDuplication, "incomes://yearly-duplication"),
+        (.duplicateTags, "incomes://duplicate-tags"),
+        (.orphanTags, "incomes://orphan-tags"),
+        (.settingsSubscription, "incomes://settings/subscription"),
+        (.settingsLicense, "incomes://settings/license"),
+        (.settingsDebug, "incomes://settings/debug"),
+        (.yearSummary(2_026), "incomes://year-summary/2026")
+    ])
+    func custom_scheme_uses_the_published_url(route: IncomesRoute, expected: String) {
+        #expect(IncomesRouteURLBuilder.customSchemeURL(for: route)?.absoluteString == expected)
     }
 
     @Test
@@ -71,68 +68,5 @@ struct IncomesRouteURLBuilderTests {
 
         #expect(url.absoluteString == "https://example.com/search?q=gas")
         #expect(route == .search(query: "gas"))
-    }
-
-    @Test
-    func build_custom_scheme_url_for_yearly_duplication() {
-        let route = IncomesRoute.yearlyDuplication
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://yearly-duplication"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_duplicate_tags() {
-        let route = IncomesRoute.duplicateTags
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://duplicate-tags"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_orphan_tags() {
-        let route = IncomesRoute.orphanTags
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://orphan-tags"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_settings_subscription() {
-        let route = IncomesRoute.settingsSubscription
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://settings/subscription"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_settings_license() {
-        let route = IncomesRoute.settingsLicense
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://settings/license"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_settings_debug() {
-        let route = IncomesRoute.settingsDebug
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://settings/debug"
-        )
-    }
-
-    @Test
-    func build_custom_scheme_url_for_year_summary() {
-        let route = IncomesRoute.yearSummary(2_026)
-        let url = IncomesRouteURLBuilder.customSchemeURL(for: route)
-        #expect(
-            url?.absoluteString == "incomes://year-summary/2026"
-        )
     }
 }
