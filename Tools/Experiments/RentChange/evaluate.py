@@ -42,14 +42,14 @@ def main():
                 )
                 candidate = json.loads(response.stdout)
                 result["candidate"] = candidate
+                result["reviewStatus"] = review_status(candidate)
                 result["fieldsNeedingCorrection"] = [
                     field for field, expected in case["expected"].items()
                     if candidate.get(field) != expected
                 ]
                 result["exactMatch"] = not result["fieldsNeedingCorrection"]
-                result["reviewStatus"] = review_status(candidate)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired,
-                    json.JSONDecodeError, ValueError, TypeError) as error:
+                    ValueError, TypeError) as error:
                 result["error"] = str(error)
                 if isinstance(error, subprocess.CalledProcessError):
                     result["diagnostics"] = error.stderr or error.stdout
