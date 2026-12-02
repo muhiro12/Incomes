@@ -17,4 +17,15 @@ struct ItemPredicateTest {
     init() {
         context = testContext
     }
+
+    func insertItem(_ content: String, at localDate: String) throws {
+        try createItem(
+            context: context,
+            input: .init(date: shiftedDate(localDate), content: content, income: 1, outgo: 0, category: "Test")
+        )
+    }
+
+    func contents(matching predicate: ItemPredicate) throws -> [String] {
+        try context.fetch(.items(predicate)).map(\.content)
+    }
 }
