@@ -22,9 +22,10 @@ update checks remain in the canonical save path.
 
 ## Copy and share content
 
-**Copy or Share Content** is available from Item details and the list context
-menu. It presents selectable plaintext with explicit Copy Content and native
-Share Content actions. The preview and both actions use the same representation.
+**Copy Content…** opens a text review from Item details and the list context
+menu. The clipboard symbol distinguishes it from the adjacent Duplicate action.
+The user can copy the reviewed text or share it through the system share sheet.
+The preview and both actions use the same representation.
 
 The text contains the Item's calendar day, literal multiline content, income,
 outgo, nonempty category, and the configured currency code when one is set.

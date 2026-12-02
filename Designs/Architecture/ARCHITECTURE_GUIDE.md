@@ -222,7 +222,9 @@ Current shared sync contract and snapshot services:
 
 See
 [0005-adapter-failure-surfacing-contract.md](../Decisions/0005-adapter-failure-surfacing-contract.md)
-for the repository-level contract.
+for the repository-level contract. The
+[June 2026 conformance audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/incomes-architecture-conformance-audit.md#corrected-drift)
+records the Watch sync failure that prompted the typed reply.
 
 ## SwiftData Boundary
 

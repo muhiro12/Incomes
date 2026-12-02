@@ -134,7 +134,9 @@ saves the item. The inference intent is hidden from Shortcuts discovery. See
 - Delete a selected duplicate tag manually.
 - Expose duplicate-resolution through a hidden App Intent.
 - Item updates and deletions clean up unused classification tags. Empty ledger
-  tags persist so a book remains available after its last item is removed.
+  tags persist so a book remains available after its last item is removed. The
+  [March 2026 tag audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/tag-phase1-audit.md)
+  documents the earlier orphan-tag behavior.
 
 ### 10. Settings, subscription, and monetization
 
