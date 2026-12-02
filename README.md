@@ -357,29 +357,12 @@ SwiftLint is resolved from the `SimplyDanny/SwiftLintPlugins` package declared
 in `Incomes.xcodeproj`. The repository scripts do not require a separately
 installed `swiftlint` binary on your `PATH`.
 
-Before running retained script checks, diagnose the local prerequisites:
-
-```sh
-bash ci_scripts/tasks/check_environment.sh --profile rules
-```
-
-After Swift edits, run the explicit autofix step:
+After Swift edits, run the formatter and then the repository checks.
+Both commands check their prerequisites automatically.
 
 ```sh
 bash ci_scripts/tasks/format_swift.sh
-```
-
-Then run the retained repository rule checks:
-
-```sh
 bash ci_scripts/tasks/check_repository_rules.sh
-```
-
-If you prefer to run the SwiftLint steps directly:
-
-```sh
-bash ci_scripts/tasks/format_swift.sh
-bash ci_scripts/tasks/lint_swift.sh
 ```
 
 Choose verification by the changed boundary and resolve actions from the
