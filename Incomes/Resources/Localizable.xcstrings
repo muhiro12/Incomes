@@ -3230,40 +3230,6 @@
         }
       }
     },
-    "Choose a year to review monthly summaries and items." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a year to review monthly summaries and items."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un año para revisar los resúmenes mensuales y los elementos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez une année pour consulter les résumés mensuels et les éléments."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月次サマリーと項目を確認するには、年を選んでください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择年份以查看每月摘要和项目。"
-          }
-        }
-      }
-    },
     "Choose an option" : {
       "localizations" : {
         "en" : {
