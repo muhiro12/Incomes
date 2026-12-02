@@ -106,44 +106,8 @@ struct YearlyDuplicationView: View {
                 .incomesSheetPresentation()
             }
         }
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: {
-                    errorMessage != nil
-                },
-                set: { isPresented in
-                    if !isPresented {
-                        errorMessage = nil
-                    }
-                }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
-        .alert(
-            "Completed",
-            isPresented: Binding(
-                get: {
-                    resultMessage != nil
-                },
-                set: { isPresented in
-                    if !isPresented {
-                        resultMessage = nil
-                    }
-                }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                resultMessage = nil
-            }
-        } message: {
-            Text(resultMessage ?? "")
-        }
+        .messageAlert($errorMessage)
+        .messageAlert($resultMessage, title: Text("Completed"))
     }
 
     init(ledgerIdentifier: LedgerIdentifier = .default) {

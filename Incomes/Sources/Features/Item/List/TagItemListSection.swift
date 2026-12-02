@@ -61,7 +61,7 @@ extension TagItemListSection: View {
         } header: {
             Text(yearString.dateValueWithoutLocale(.yyyy)?.stringValue(.yyyy) ?? "")
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             Text("Delete"),
             isPresented: $isDialogPresented

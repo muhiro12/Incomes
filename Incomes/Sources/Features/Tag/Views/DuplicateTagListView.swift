@@ -78,16 +78,7 @@ extension DuplicateTagListView {
             Text(resolveDialogMessage)
         }
         .navigationTitle("Duplicate Tags")
-        .alert("Unable to Organize Tags", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage, title: Text("Unable to Organize Tags"))
         .toolbar {
             ToolbarItem {
                 CloseButton()

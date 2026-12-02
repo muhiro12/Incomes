@@ -62,20 +62,7 @@ struct OrphanTagView: View {
             Text("Are you sure you want to delete this orphan tag? This action cannot be undone.")
         }
         .navigationTitle(tag.displayName)
-        .alert("Unable to Organize Tags", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                }
-            }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage, title: Text("Unable to Organize Tags"))
         .toolbar {
             ToolbarItem {
                 Button(role: .destructive) {
