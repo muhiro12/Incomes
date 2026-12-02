@@ -11,27 +11,19 @@ import Testing
 
 struct NotificationSettingsTests {
     @Test
-    func rawValue_round_trips_settings_values() throws {
-        var original = NotificationSettings()
-        original.isEnabled = false
-        original.thresholdAmount = 1_234.56
-        original.daysBeforeDueDate = 5
-        original.notifyTime = try #require(
-            Calendar.current.date(
-                bySettingHour: 7,
-                minute: 15,
-                second: 0,
-                of: shiftedDate("2024-01-01T00:00:00Z")
-            )
-        )
-
-        let encoded = original.rawValue
-        let decoded = try #require(NotificationSettings(rawValue: encoded))
-
-        #expect(decoded.isEnabled == original.isEnabled)
-        #expect(decoded.thresholdAmount == original.thresholdAmount)
-        #expect(decoded.daysBeforeDueDate == original.daysBeforeDueDate)
-        #expect(abs(decoded.notifyTime.timeIntervalSince1970 - original.notifyTime.timeIntervalSince1970) < 0.001)
+    func rawValue_preserves_released_notification_settings() throws {
+        let stored = """
+        {"X7z8Lm4Q":false,"F3d2Tg9P":1234.56,"Q8w6Er7Y":5,"L2m9Tk1Z":7200.125}
+        """
+        let settings = try #require(NotificationSettings(rawValue: stored))
+        let roundTrip = try #require(NotificationSettings(rawValue: settings.rawValue))
+        let expectedAmount = Decimal(123_456) / 100
+        for value in [settings, roundTrip] {
+            #expect(!value.isEnabled)
+            #expect(value.thresholdAmount == expectedAmount)
+            #expect(value.daysBeforeDueDate == 5)
+            #expect(value.notifyTime == Date(timeIntervalSinceReferenceDate: 7_200.125))
+        }
     }
 
     @Test
