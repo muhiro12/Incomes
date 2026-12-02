@@ -126,13 +126,12 @@ saves the item. The inference intent is hidden from Shortcuts discovery. See
 
 ### 9. Tag maintenance
 
-- Detect duplicate tags across year, month, content, and category types.
-- Show duplicate groups in a dedicated maintenance flow.
-- Inspect items attached to each duplicate tag variant.
-- Merge duplicate tags by reattaching child tag items to a chosen parent.
-- Resolve all duplicate tags of a given type from the list screen.
-- Delete a selected duplicate tag manually.
-- Expose duplicate-resolution through a hidden App Intent.
+- Review duplicate year, month, content, and category tags, inspect their items,
+  and merge a group or resolve all groups of a selected type. Unused
+  classification tags can also be deleted individually.
+- Same-name independent books appear in a separate Ledger section. Confirming
+  a merge there combines their items and balances. The hidden
+  duplicate-resolution App Intent handles classification tags only.
 - Item updates and deletions clean up unused classification tags. Empty ledger
   tags persist so a book remains available after its last item is removed. The
   [March 2026 tag audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/tag-phase1-audit.md)
@@ -208,7 +207,7 @@ and development tools. See [Diagnostic boundaries](../Architecture/sample-data-p
 - On launch, activate `WatchConnectivity` and request recent items from the
   phone.
 - Sync a trimmed snapshot for the previous, current, and next month only.
-- Replace local watch data for those months during sync.
+- A successful sync replaces the local Watch mirror with that snapshot.
 - Show the upcoming day of items on the main watch screen.
 - Show a manual reload action.
 - Show a Settings entry point.
