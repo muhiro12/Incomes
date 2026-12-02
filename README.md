@@ -21,8 +21,7 @@ their plan current across iPhone, Apple Watch, and widgets.
 
 The app uses SwiftUI and stores data with SwiftData in a shared app
 group container, optionally syncs through CloudKit, and layers on StoreKit 2
-subscriptions, Google Mobile Ads, and App Intents powered by Apple Foundation
-Models.
+subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
 
 [Download on the App Store](https://apps.apple.com/app/id1584472982)
 
@@ -42,154 +41,40 @@ Models.
 
 ## Feature highlights
 
-### Capture and inference
+- Plan recurring income and outgo, preview future balances, search past
+  items, and set reminders for upcoming payments. Independent books keep
+  their own items and balances. See [Independent ledgers](Designs/Architecture/independent-ledgers.md).
+- Enter an item by hand or review a draft from text or a receipt. On supported
+  devices, Apple Intelligence also generates monthly summaries. See
+  [Item input and content sharing](Designs/Architecture/item-input-and-sharing.md).
+- Open a book, create items, check a balance, or preview an import from
+  Shortcuts. Existing shortcuts use the default book when no ledger is supplied.
+- Export and restore items with a review of the changes before import. See the
+  [file guide](docs/data-import-export.md).
+- Premium users can choose iCloud sync. That choice survives a subscription
+  lapse. The app applies it with saved Premium access at the next launch. See
+  [Subscription and iCloud](Designs/Architecture/subscription-and-icloud.md).
 
-- Use Input Assistance to interpret typed or pasted text with on-device AI and
-  prefill the ordinary editable form; creating the Item remains explicit.
-  Copy or share one saved Item as readable text for use elsewhere. See
-  [Item input and content sharing](Designs/Architecture/item-input-and-sharing.md)
-  for the retained journeys and retirement of the 6.2 Markdown template.
-- Capture receipts through the photo library or camera, then run on-device
-  VisionKit text recognition to assemble a transcript.
-- Use Apple Foundation Models to infer the date, amounts, and category that
-  pre-populate the item form or App Intent output, respecting the user’s
-  locale.
-
-### Logging and organisation
-
-- Create and edit items with repeat tracking, categorisation, and automatic tag
-  management to keep yearly and monthly views tidy.
-- Seed preview or debug databases with realistic sample data to explore the UI
-  without real transactions.
-
-### Insights and search
-
-- Drill into periods or categories using search targets and tag summaries backed
-  by SwiftData queries and chart-ready aggregates.
-- Prepare a monthly summary when opening a month using the on-device model
-  behind Apple Intelligence. Calculated fallback text is identified separately,
-  and generated prose never changes saved amounts or balances.
-- Generative features require iOS 26 or later, a compatible device, and Apple
-  Intelligence ready in a supported language. Their App Intent adapters remain
-  undiscoverable while the system experience is qualified.
-
-### Debug
-
-- Open Settings > Advanced > Debug to inspect local logs and saved data without
-  changing financial records or Premium access.
-- Open the log console from Debug on the startup-error screen when the database
-  cannot be opened. This entry does not require a model container.
-- Export logs explicitly after reviewing them. Sample insertion, TipKit test
-  controls, and other development tools are available only in DEBUG builds.
-- See [Diagnostic Boundaries](Designs/Architecture/sample-data-profiles.md#diagnostic-boundaries)
-  for available operations and release disclosure expectations.
-
-### Notifications and schedules
-
-- Configure notification rules, register reminders, and deliver badge-aware
-  updates with the notification service and planner.
-- Trigger test alerts and refresh badge counts to keep multiple devices in
-  sync.
-
-### Cross-device experiences
-
-- Share data through a single SwiftData store located in the app group
-  container, with legacy SQLite migration for existing users.
-- Sync recent transactions to watchOS by replying to WatchConnectivity requests
-  with trimmed JSON payloads and recalculating balances after import.
-
-### Premium, sync, and remote configuration
-
-- Open the StoreKit 2 paywall to manage premium subscriptions, automatically
-  toggle iCloud sync, and start Google Mobile Ads placements.
-- Fetch shared app configuration from MHAppConfig at startup and foreground
-  entry, and check update requirements before phone data mutations.
-
-### App Intents and shortcuts
-
-- Offer App Intents for listing, opening, creating, and renaming ledgers,
-  checking saved balances, and previewing an import. Paid mutations use the
-  same Monthly Plan entitlement as the app.
-- Scope item creation, queries, display, and yearly duplication to an optional
-  ledger; omitting it preserves the default book used by existing Shortcuts.
-- Keep backup execution, ownership recovery, and AI adapters
-  undiscoverable while their system experience is qualified; see
-  [the exposure follow-up](https://github.com/muhiro12/Incomes/issues/410).
-
-## Architecture and technologies
-
-- **SwiftData + App Group** – the host app owns writes and migration in the
-  store rooted at `group.com.muhiro12.Incomes`; widgets open it read-only.
-  Watch uses an isolated in-memory store populated by phone snapshots. Update
-  `AppGroup.id` when using your own bundle identifiers.
-- **Database migration** – `DatabaseMigrator` moves legacy SQLite files into the
-  shared container on first launch so long-time users keep their history.
-- **WatchConnectivity bridge** – `PhoneWatchBridge` answers watch requests with
-  typed `WatchSyncReply` payloads, while `PhoneSyncClient` manages activation
-  and message replies on watchOS.
-- **Development data** – normal DEBUG builds use a separate persistent
-  `Incomes-Development.sqlite` store without iCloud sync. The first creation
-  seeds the standard sample profile; later launches preserve edits and empty
-  states. See [Sample Data Profiles](Designs/Architecture/sample-data-profiles.md)
-  for disabling seeding and testing an empty store. Release keeps its existing
-  store, migration, and sync behavior.
-- **Preview infrastructure** – `IncomesSampleData` provisions an in-memory
-  store, a named sample-data profile, and mock services so SwiftUI previews
-  remain functional. See
-  [Sample Data Profiles](Designs/Architecture/sample-data-profiles.md).
-- **Subscription and iCloud** – Premium consumers observe resolved access in
-  the current session. The saved iCloud choice survives a lapse; production
-  startup enables sync only when both that choice and last resolved access are
-  on. Settings identifies the current container's configuration, which remains
-  unchanged until the next launch. See
-  [Subscription and iCloud](Designs/Architecture/subscription-and-icloud.md)
-  for the StoreKit verification and live-transition boundaries.
+See the [product overview](Designs/Overviews/incomes-current-overview.md) for
+the feature inventory across the app, Watch, widgets, and App Intents.
 
 ## Architecture records
 
 - [Product and design principles](Designs/Overviews/incomes-product-principles.md)
-  explain the budget-planning purpose and durable model tradeoffs
+  explain the budget-planning purpose and model tradeoffs
   ([日本語](Designs/Overviews/incomes-product-principles.ja.md)).
-
-- `IncomesLibrary` is the app's behavioral source of truth. It owns the product
-  rules that should remain correct regardless of whether the user reaches them
-  through iOS, iPadOS, watchOS, widgets, App Intents, or Shortcuts.
-- Thin targets in this repository are responsibility-thin, not line-count-thin.
-  `Incomes`, `Watch`, `Widgets`, and App Intents may still own SwiftUI shells,
-  lifecycle wiring, routing, and framework adapters, but reusable finance rules
-  and shared sync contracts belong in `IncomesLibrary`.
-- `IncomesLibrary` owns the shared SwiftData model, mutation/query services,
-  widget snapshot builders, and cross-target sync types such as
-  `WatchSyncReply`.
-- `Incomes`, `Watch`, `Widgets`, and App Intents consume those shared APIs and
-  remain the place for Apple-specific integration work such as notifications,
-  WatchConnectivity, WidgetKit, StoreKit, ads, and Foundation Models.
-- When `IncomesLibrary` is correctly tested, destructive product-behavior
-  regressions should be caught there; target-local failures should usually be
-  limited to presentation, routing, dependency wiring, or platform delivery.
-- Automated unit tests stay in `IncomesLibrary/Tests`. This repository does not
-  add separate unit test targets for `Incomes`, `Watch`, or `Widgets`; those
-  adapters are verified through builds plus shared-library tests.
-- Start detailed architecture reading from
-  [ARCHITECTURE_GUIDE.md](Designs/Architecture/ARCHITECTURE_GUIDE.md#live-app-data-flow),
-  [shared-service-design.md](Designs/Architecture/shared-service-design.md),
-  [incomes-current-overview.md](Designs/Overviews/incomes-current-overview.md),
-  and
-  [incomes-architecture-conformance-audit.md](Designs/Overviews/incomes-architecture-conformance-audit.md).
+- The [architecture guide](Designs/Architecture/ARCHITECTURE_GUIDE.md) describes
+  shared finance rules, live SwiftData reads, target responsibilities, and where
+  to test a change.
+- [Sample data and diagnostics](Designs/Architecture/sample-data-profiles.md)
+  covers the separate DEBUG store, preview profiles, and the diagnostic tools
+  available in Release.
 
 ## Platform package posture
 
-- `Incomes` intentionally adopts the full `MHPlatform` umbrella because the app
-  uses package-owned runtime surfaces plus route, mutation, and review shells.
-- `IncomesLibrary` intentionally adopts `MHPlatformCore` as the shared-library
-  umbrella for core-safe platform helpers.
-- `Watch` intentionally stays on the narrower `MHPreferences` and
-  `MHPreferencesUI` products.
-- `Widgets` intentionally stay off direct MHPlatform package adoption.
-- This repository intentionally tracks MHPlatform with the 1.x semver range
-  `1.24.0..<2.0.0`.
-- App, watch, and widget UI use only the `MHDesign` product from MHUI 2.6 or
-  later; the `MHUI` product is not linked.
+[Shared service design](Designs/Architecture/shared-service-design.md#mhplatform-adoption)
+records the platform products used by each target and the app's UI dependencies.
+
 - The app opts into MHPlatform's consent-managed ads and exposes privacy
   options in Settings when required by the SDK. Startup cleanup preserves the
   SDK's current consent keys. AdMob Privacy & messaging configuration remains

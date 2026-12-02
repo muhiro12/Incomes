@@ -96,48 +96,7 @@ and widgets.
   baseline, from the environment default. The app does not pin earlier
   package values; review affected layouts when MHDesign changes that baseline.
 
-## Canonical Shared APIs
-
-The following types are the current shared entry points for business
-operations and shared wire contracts:
-
-- `ItemFormInput`
-- `ItemMutationScope`
-- `RepeatMonthSelectionOperations`
-- `ItemCreationOperations` repeat count limits
-- `Item*Operations.create(context:input:repeatMonthSelections:)`
-- `Item*Operations.requiresScopeSelection(context:item:)`
-- `Item*Operations.update(context:item:input:scope:)`
-- `Tag*Operations` duplicate-resolution, tag/date lookup, category display, and
-  display matching helpers
-- `YearlyItemDuplicationPlanOperations.plan(context:sourceYear:targetYear:)`
-- `YearlyItemDuplicationApplyOperations.apply(plan:context:)`
-- `YearlyDuplicationAutomationOperations`
-- `YearlyDuplicationPresentationOperations`
-- `YearlyDuplicationPromoOperations`
-- `ItemSummaryOperations`
-- `SearchResultOperations`
-- `MainNavigationOperations` route, deep-link, context-menu link, and state resolution
-- `ErrorMessageOperations`
-- `WidgetEntryOperations`
-- `WatchSyncOperations`
-- `SampleDataOperations`
-- `RemoteUpdateOperations`
-- `UpcomingPaymentOperations`
-- `MonthlySummaryOperations` context, prompt, language, and fallback handling
-- `ItemFormInferenceOperations`
-- `SettingsStatusOperations`
-- `DataMaintenanceOperations`
-- `SubscriptionStateOperations`
-- `NotificationRoutePayload`
-- `UpcomingPaymentNotificationPresentation`
-- `ItemsRequest`
-- `WatchSyncReply`
-- `WatchSyncFailure`
-- `WatchSyncFailurePhase`
-
-App-side mutation call sites should prefer
-`MHMutationWorkflow.runThrowing(... projection:)` over local wrapper APIs.
+See the [library sources](../../IncomesLibrary/Sources) for available operations and wire types.
 
 ## Placement Rules
 
@@ -159,67 +118,19 @@ App-side mutation call sites should prefer
    into `Incomes/Sources/Platform` instead of moving it into
    `IncomesLibrary`.
 
-## Test Posture
+The [testing boundary](ARCHITECTURE_GUIDE.md#testing-boundary) describes how to
+cover shared rules and verify adapters. The [adapter responsibilities](ARCHITECTURE_GUIDE.md#adapter-responsibilities)
+section covers navigation, notifications, mutation follow-ups, and Watch sync.
 
-- Keep repository-owned unit tests in `IncomesLibrary/Tests`.
-- Do not add separate unit test targets for `Incomes`, `Watch`, or `Widgets`
-  unless the repository policy itself changes.
-- If an adapter needs durable coverage, first extract the reusable rule or wire
-  contract into `IncomesLibrary` and test it there.
-- A broken surface should normally be a UI, routing, dependency wiring, or
-  platform-delivery failure. Business behavior regressions should be caught by
-  `IncomesLibrary` tests.
+## Examples
 
-## Current Examples
-
-- `ItemInferenceService` depends on Foundation Models, so it stays in
-  `Incomes` and returns values that fit the shared item form flow.
-- `MonthlySummaryGenerator` depends on Foundation Models, so it stays in
-  `Incomes` while prompt construction, fallback summaries, validation, and
-  deterministic context loading stay behind `MonthlySummaryOperations`.
-- `FoundationModelAvailabilitySupport` stays under `Platform` because it
-  is reusable app-side glue for Apple Foundation Models availability checks,
-  not shared product behavior.
-- `IncomesWidgetReloader` stays under `Platform` because it maps shared
-  mutation follow-up hints to WidgetKit timeline reload side effects.
-- `IncomesCurrencyPreference` stays under `Platform` because App Intent
-  adapters use it to read the app preference store before calling shared
-  operations.
-- `IncomesIntentRouteStore` stays under `Platform` because App Intents
-  write App Group pending route URLs there and the app route pipeline consumes
-  it as a platform deep-link source.
-- `IncomesPasteboardWriter` stays under `Platform` because common
-  context-menu components use it to perform UIKit pasteboard and haptic side
-  effects.
-- `NotificationService` stays in `Incomes` and uses shared notification
-  planning operations, presentation contracts, identifier rules, and route
-  payload contracts from `IncomesLibrary`.
-- `IncomesPlatformEnvironmentFactory` stays in `Incomes` because runtime,
-  route pipeline, and review flow assembly depend on the `MHPlatform` umbrella,
-  app secrets, and SwiftUI environment injection.
-- `PhoneWatchBridge` stays under `Platform` because it owns the phone-side
-  WatchConnectivity transport and maps requests into `WatchSyncOperations`.
-  `PhoneSyncClient` stays in the watch target for watch-side transport, while
-  `WatchSyncReply` and `WatchSyncOperations` stay in `IncomesLibrary` because
-  the sync contract, response snapshot building, and apply rules are shared.
-- `IncomesLibrary` stays on `MHPlatformCore` so shared logic only sees
-  core-safe platform helpers.
-- `ContentView` stays thin because `MHAppRuntimeBootstrap` owns the runtime,
-  lifecycle, and route-drain shell.
-- `MainNavigationView` registers its route handler through `IncomesRouteBridge`
-  so the package owns route intake while the app still owns navigation meaning.
-- `YearlyDuplicationCoordinator` stays under
-  `Features/Settings/YearlyDuplication/Coordinators` as an app-side adapter
-  that delegates duplication rules to `YearlyItemDuplication*Operations` and
-  uses package-owned mutation projection strategies.
-- `ItemFormSaveCoordinator` stays under `Features/Item/Mutation`, converts UI
-  state into `ItemFormInput`, and calls canonical `Item*Operations` APIs through
-  `MHMutationWorkflow.runThrowing`.
-- `ItemMutationAdapterFactory` stays under `Features/Item/Mutation` because it
-  combines generic follow-up hint execution with item-specific haptics and
-  review requests. Its
-  public entrypoints should describe the mutation purpose, such as save or
-  delete, instead of accepting boolean feature toggles.
+- `MonthlySummaryGenerator` calls Foundation Models in the app.
+  `MonthlySummaryOperations` owns deterministic context, prompts, and fallback
+  summaries in the library.
+- `IncomesIntentRouteStore` transfers pending URLs from App Intents through the
+  App Group. The app route pipeline consumes them.
+- `IncomesWidgetReloader` turns shared mutation hints into WidgetKit timeline
+  reloads. The shared library can describe this effect without importing WidgetKit.
 
 ## Refactoring Heuristic
 
