@@ -12,6 +12,7 @@ struct MainNavigationDetailColumn: View {
                 MainNavigationSearchDetailContent(predicate: router.predicate)
             } else if let selectedTag = router.selectedTag {
                 MainNavigationTagDetailContent(selectedTagID: selectedTag.persistentModelID)
+                    .id(selectedTag.persistentModelID)
             } else if hasAnyYears {
                 MainNavigationSelectMonthContent()
             } else {

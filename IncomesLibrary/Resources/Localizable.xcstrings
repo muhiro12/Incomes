@@ -1294,6 +1294,40 @@
         }
       }
     },
+    "The affected items changed. Review them again before saving." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The affected items changed. Review them again before saving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los elementos afectados han cambiado. Revísalos de nuevo antes de guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les éléments concernés ont changé. Vérifiez-les de nouveau avant d’enregistrer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対象の項目が変わりました。保存する前にもう一度確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受影响的项目已更改。请在保存前重新确认。"
+          }
+        }
+      }
+    },
     "The balance cannot be calculated exactly. Review the income and outgo amounts and try again." : {
       "localizations" : {
         "en" : {
