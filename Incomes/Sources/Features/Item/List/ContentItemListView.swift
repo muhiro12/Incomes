@@ -26,7 +26,10 @@ struct ContentItemListView {
     @AppStorage(\.isSubscribeOn)
     private var isSubscribeOn
 
-    init(name: String) {
+    private let refineSearch: (() -> Void)?
+
+    init(name: String, refineSearch: (() -> Void)? = nil) {
+        self.refineSearch = refineSearch
         _contentTags = .init(.tags(.nameIs(name, type: .content)))
     }
 }
@@ -38,23 +41,18 @@ extension ContentItemListView: View {
             named: tag.name,
             ledgerIdentifier: ledgerIdentifier
         )
-        let yearlyItems = Dictionary(grouping: items) { $0.localDate.stringValueWithoutLocale(.yyyy) }
-        let currentYearStrings = yearlyItems.keys.sorted(by: >)
-        let firstYearString = currentYearStrings.first
-
-        List {
-            ForEach(currentYearStrings, id: \.self) { yearString in
-                TagItemListSection(
-                    items: yearlyItems[yearString] ?? [],
-                    yearString: yearString,
-                    showsItemDetailTip: yearString == firstYearString
+        Group {
+            if let refineSearch {
+                let sections = SearchResultOperations.sections(for: items)
+                SearchResultContent(
+                    sections: sections,
+                    firstItemID: sections.first?.items.first?.persistentModelID,
+                    refineSearch: refineSearch
                 )
-                if !isSubscribeOn {
-                    AdvertisementSection(.media)
-                }
+            } else {
+                yearlyList(items)
             }
         }
-        .listStyle(.grouped)
         .navigationTitle(tag.displayName)
         .tagEntityIdentifier(tag)
         .task(id: items.count) {
@@ -65,7 +63,11 @@ extension ContentItemListView: View {
         }
         .sheet(item: $renameRequest) { request in
             ContentRenameSheet(request: request) { target in
-                router.selectedTag = target
+                if refineSearch != nil {
+                    router.selectSearchPredicate(.tagIs(target))
+                } else {
+                    router.selectedTag = target
+                }
             }
             .incomesSheetPresentation()
         }
@@ -82,6 +84,24 @@ extension ContentItemListView: View {
         .toolbar {
             CreateItemToolbarContent()
         }
+    }
+
+    private func yearlyList(_ items: [Item]) -> some View {
+        let yearlyItems = Dictionary(grouping: items) { $0.localDate.stringValueWithoutLocale(.yyyy) }
+        let years = yearlyItems.keys.sorted(by: >)
+        return List {
+            ForEach(years, id: \.self) { year in
+                TagItemListSection(
+                    items: yearlyItems[year] ?? [],
+                    yearString: year,
+                    showsItemDetailTip: year == years.first
+                )
+                if !isSubscribeOn {
+                    AdvertisementSection(.media)
+                }
+            }
+        }
+        .listStyle(.grouped)
     }
 }
 

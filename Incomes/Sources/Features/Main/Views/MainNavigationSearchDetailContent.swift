@@ -7,7 +7,10 @@ struct MainNavigationSearchDetailContent: View {
     let predicate: ItemPredicate?
 
     var body: some View {
-        if let predicate {
+        if case let .tagIs(tag) = predicate, tag.type == .content {
+            ContentItemListView(name: tag.name, refineSearch: refineSearch)
+                .environment(tag)
+        } else if let predicate {
             SearchResultView(
                 predicate: predicate,
                 refineSearch: refineSearch,

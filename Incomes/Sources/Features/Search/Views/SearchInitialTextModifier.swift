@@ -41,8 +41,8 @@ private extension SearchInitialTextModifier {
             contentTags,
             searchText: searchText
         )
-        guard matchingTags.count == 1,
-              let matchingTag = matchingTags.first else {
+        guard let matchingTag = matchingTags.first,
+              matchingTags.allSatisfy({ $0.name == matchingTag.name }) else {
             return
         }
 

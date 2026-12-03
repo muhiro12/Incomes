@@ -4,13 +4,14 @@ struct SearchTagFilterRow: View {
     @Environment(\.ledgerIdentifier)
     private var ledgerIdentifier
 
-    @Environment(Tag.self)
-    private var tag
-
+    let tag: Tag
+    let equivalentTags: [Tag]
     let applyFilter: (Tag) -> Void
 
     var body: some View {
-        let itemCount = TagQueryOperations.items(for: tag, ledgerIdentifier: ledgerIdentifier).count
+        let itemCount = ContentRenameOperations.items(
+            tags: equivalentTags, named: tag.name, ledgerIdentifier: ledgerIdentifier
+        ).count
 
         NavigationLink(value: ItemPredicate.tagIs(tag)) {
             SearchFilterRowLabel(
