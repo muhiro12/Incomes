@@ -20291,37 +20291,37 @@
         }
       }
     },
-    "This device uses the text to draft an item. Before saving, check the date, amount, and whether it is income or an expense." : {
+    "AI drafts this item on your device. It can make mistakes, so review the draft before saving." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device uses the text to draft an item. Before saving, check the date, amount, and whether it is income or an expense."
+            "value" : "AI drafts this item on your device. It can make mistakes, so review the draft before saving."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この端末で文章を読み取り、明細の下書きを作ります。保存する前に、日付・金額と、収入か支出かを確認し、必要に応じて修正してください。"
+            "value" : "AIがこの端末で明細の下書きを作ります。誤りが含まれることがあるため、保存前に内容を確認してください。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este dispositivo usa el texto para preparar un borrador. Antes de guardarlo, revisa la fecha, el importe y si se trata de un ingreso o un gasto."
+            "value" : "La IA prepara un borrador en este dispositivo. Puede contener errores. Revísalo antes de guardarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet appareil prépare un brouillon à partir du texte. Avant de l’enregistrer, vérifiez la date, le montant et s’il s’agit d’une recette ou d’une dépense."
+            "value" : "L’IA prépare un brouillon sur cet appareil. Il peut contenir des erreurs. Vérifiez-le avant de l’enregistrer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此设备会根据文本生成收支草稿。保存前，请核对日期、金额以及该笔记录是收入还是支出。"
+            "value" : "AI 会在此设备上生成收支草稿。草稿可能有误，请在保存前核对内容。"
           }
         }
       }

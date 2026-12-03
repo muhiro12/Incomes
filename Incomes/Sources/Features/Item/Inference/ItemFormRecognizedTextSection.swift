@@ -20,10 +20,7 @@ struct ItemFormRecognizedTextSection: View {
         } header: {
             Text("Recognized Text")
         } footer: {
-            Text("""
-            This device uses the text to draft an item. Before saving, check the date, amount, \
-            and whether it is income or an expense.
-            """)
+            Text("AI drafts this item on your device. It can make mistakes, so review the draft before saving.")
         }
     }
 }
