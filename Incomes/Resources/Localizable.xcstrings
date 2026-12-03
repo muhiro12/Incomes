@@ -20291,37 +20291,37 @@
         }
       }
     },
-    "We will extract date, amounts, content, and category from this text." : {
+    "This device uses the text to draft an item. Before saving, check the date, amount, and whether it is income or an expense." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We will extract date, amounts, content, and category from this text."
+            "value" : "This device uses the text to draft an item. Before saving, check the date, amount, and whether it is income or an expense."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文章から日付、金額、内容、カテゴリを読み取ります。"
+            "value" : "この端末で文章を読み取り、明細の下書きを作ります。保存する前に、日付・金額と、収入か支出かを確認し、必要に応じて修正してください。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraeremos la fecha, los importes, el contenido y la categoría de este texto."
+            "value" : "Este dispositivo usa el texto para preparar un borrador. Antes de guardarlo, revisa la fecha, el importe y si se trata de un ingreso o un gasto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous extrairons la date, les montants, le contenu et la catégorie de ce texte."
+            "value" : "Cet appareil prépare un brouillon à partir du texte. Avant de l’enregistrer, vérifiez la date, le montant et s’il s’agit d’une recette ou d’une dépense."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们将从此文本提取日期、金额、内容和类别。"
+            "value" : "此设备会根据文本生成收支草稿。保存前，请核对日期、金额以及该笔记录是收入还是支出。"
           }
         }
       }
