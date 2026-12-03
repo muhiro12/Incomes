@@ -25,7 +25,8 @@ public enum ItemInferenceAmountOperations {
         // The source owns decimal placement. A model sometimes drops every
         // separator; recover only a unique complete digit sequence, never a prefix.
         let source = sourceText.folding(options: .widthInsensitive, locale: locale)
-        let matches = Set(sourceNumbers(source).compactMap { number -> Decimal? in
+        let monetarySource = excludingEarnedPointsRows(from: source)
+        let matches = Set(sourceNumbers(monetarySource).compactMap { number -> Decimal? in
             guard let amount = DecimalTextParser.parse(number, locale: locale), amount >= .zero else {
                 return nil
             }
@@ -41,6 +42,17 @@ public enum ItemInferenceAmountOperations {
 }
 
 private extension ItemInferenceAmountOperations {
+    static func excludingEarnedPointsRows(from source: String) -> String {
+        // Only a standalone earned-points field is unambiguous. The same digits
+        // on a payment line can still support an amount.
+        let label = "(?:付与ポイント|獲得ポイント|(?:reward |loyalty )?points earned|earned points|"
+            + "points gagnés|puntos ganados|获得积分)"
+        let count = #"\+?\p{Nd}+(?:[.,'’\h]+\p{Nd}+)*"#
+        let unit = #"(?:pts?\.?|ポイント|积分|points?|puntos?)?"#
+        let pattern = #"(?im)^\h*"# + label + #"\h*:?\h*"# + count + #"\h*"# + unit + #"\h*$"#
+        return source.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
+    }
+
     static func numberExpression(_ expression: String, sourceText: String, locale: Locale) -> String {
         let isCopied = sourceText.contains(expression)
         let expression = expression.folding(options: .widthInsensitive, locale: locale)
