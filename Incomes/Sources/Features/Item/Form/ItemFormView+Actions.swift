@@ -140,6 +140,13 @@ extension ItemFormView {
         }
     }
 
+    func saveReviewedScope(_ review: ItemEditScopeReview) {
+        formPresentation.sheetRoute = nil
+        Task { @MainActor in
+            await performSave(scope: review.scope, review: nil, reviewedScope: review)
+        }
+    }
+
     func requestSave(scope: ItemMutationScope) async {
         await performSave(
             scope: scope,
@@ -149,7 +156,8 @@ extension ItemFormView {
 
     func performSave(
         scope: ItemMutationScope,
-        review: ItemBalanceProjectionReview?
+        review: ItemBalanceProjectionReview?,
+        reviewedScope: ItemEditScopeReview? = nil
     ) async {
         guard let item else {
             assertionFailure()
@@ -175,7 +183,8 @@ extension ItemFormView {
                 item: item,
                 formInputData: formModel.formInputData,
                 dependencies: mutationDependencies,
-                review: review
+                review: review,
+                reviewedScope: reviewedScope
             )
             action = ItemFormMutationPresentationAction.dismissOnSuccessAction(
                 for: .success(())
@@ -248,20 +257,5 @@ extension ItemFormView {
         case .idle:
             break
         }
-    }
-
-    func isDialogPresented(_ route: ItemFormDialogRoute) -> Binding<Bool> {
-        .init(
-            get: {
-                formPresentation.dialogRoute == route
-            },
-            set: { isPresented in
-                if isPresented {
-                    formPresentation.dialogRoute = route
-                } else {
-                    formPresentation.clearDialog(route)
-                }
-            }
-        )
     }
 }

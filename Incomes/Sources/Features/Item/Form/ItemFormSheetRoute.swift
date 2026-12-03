@@ -1,4 +1,5 @@
 enum ItemFormSheetRoute: Hashable, Identifiable {
+    case repeatScope
     case assist
     case balanceProjection
 
