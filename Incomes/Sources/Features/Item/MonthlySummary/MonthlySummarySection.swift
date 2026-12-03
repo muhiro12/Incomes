@@ -1,20 +1,16 @@
-//
-//  MonthlySummarySection.swift
-//  Incomes
-//
-//  Created by Codex on 2026/03/04.
-//
-
 import MHPlatform
-import SwiftData
 import SwiftUI
 
 @available(iOS 26.0, *)
 struct MonthlySummarySection: View {
-    private struct GenerationRequest: Equatable {
-        let date: Date
+    struct CachedSummary {
         let input: MonthlySummaryGenerationInput
-        let revision: UUID
+        let result: MonthlySummaryResult
+    }
+
+    private struct GenerationRequest: Equatable {
+        let input: MonthlySummaryGenerationInput
+        let id = UUID()
     }
 
     @Environment(MHLoggingBootstrap.self)
@@ -25,56 +21,53 @@ struct MonthlySummarySection: View {
     @AppStorage(\.currencyCode, default: "")
     private var currencyCode
 
-    @LedgerItemQuery private var currentItems: [Item]
-
+    @Binding private var cachedSummary: CachedSummary?
     @LedgerItemQuery private var previousItems: [Item]
 
-    @State private var generatedSummary: MonthlySummaryResult?
-    @State private var completedRequest: GenerationRequest?
-    @State private var activeRequestID: UUID?
-    @State private var revision = UUID()
-    @State private var isGenerating = false
+    @State private var pendingRequest: GenerationRequest?
     @State private var errorMessage: String?
 
+    private let currentItems: [Item]
     private let date: Date
 
     var body: some View {
-        let request = generationRequest
+        let request = pendingRequest
+        let input = generationInput
 
-        Color.clear
-            .frame(width: .zero, height: .zero)
-            .toolbar {
-                MonthlySummaryToolbarContent(
-                    isVisible: shouldDisplaySummaryControl,
-                    generatedSummary: completedRequest == request ? generatedSummary : nil,
-                    isGenerating: isGenerating,
-                    errorMessage: errorMessage,
-                    generateSummary: requestSummary
-                )
+        MonthlySummaryPopover(
+            generatedSummary: cachedSummary?.input == input ? cachedSummary?.result : nil,
+            isGenerating: request != nil,
+            errorMessage: errorMessage
+        ) {
+            cachedSummary = nil
+            errorMessage = nil
+            pendingRequest = .init(input: generationInput)
+        }
+        .onChange(of: input) {
+            pendingRequest = nil
+            cachedSummary = nil
+            errorMessage = nil
+        }
+        .task(id: request) {
+            guard let request else {
+                return
             }
-            .task(id: request) {
-                await generateSummary(for: request)
-            }
-            .onDisappear {
-                activeRequestID = nil
-                isGenerating = false
-            }
+            await generateSummary(for: request)
+        }
     }
 
     init(
         date: Date,
-        currentItemsDescriptor: ItemFetchDescriptor? = nil,
-        ledgerIdentifier: LedgerIdentifier = .default
+        currentItems: [Item],
+        ledgerIdentifier: LedgerIdentifier,
+        cachedSummary: Binding<CachedSummary?>
     ) {
         self.date = date
-        _currentItems = .init(
-            currentItemsDescriptor ?? .items(.dateIsSameMonthAs(date), ledgerIdentifier: ledgerIdentifier)
-        )
+        self.currentItems = currentItems
+        _cachedSummary = cachedSummary
         _previousItems = .init(
             .items(
-                .dateIsSameMonthAs(
-                    MonthlySummaryOperations.previousMonthDate(from: date)
-                ),
+                .dateIsSameMonthAs(MonthlySummaryOperations.previousMonthDate(from: date)),
                 ledgerIdentifier: ledgerIdentifier
             )
         )
@@ -83,52 +76,18 @@ struct MonthlySummarySection: View {
 
 @available(iOS 26.0, *)
 private extension MonthlySummarySection {
-    private var generationRequest: GenerationRequest {
+    var generationInput: MonthlySummaryGenerationInput {
         .init(
-            date: date,
-            input: .init(
-                currentItems: currentItems,
-                previousItems: previousItems,
-                currencyCode: currencyCode,
-                localeIdentifier: locale.identifier
-            ),
-            revision: revision
+            currentItems: currentItems,
+            previousItems: previousItems,
+            currencyCode: currencyCode,
+            localeIdentifier: locale.identifier
         )
     }
 
-    var shouldDisplaySummaryControl: Bool {
-        guard !currentItems.isEmpty else {
-            return false
-        }
-        return MonthlySummaryGenerator.canGenerate(locale: locale)
-    }
-
-    func requestSummary() {
-        guard !isGenerating else {
-            return
-        }
-        revision = UUID()
-    }
-
     private func generateSummary(for request: GenerationRequest) async {
-        guard shouldDisplaySummaryControl,
-              completedRequest != request,
-              !Task.isCancelled
-        else {
+        guard !Task.isCancelled, pendingRequest == request, generationInput == request.input else {
             return
-        }
-
-        let requestID = UUID()
-        activeRequestID = requestID
-        generatedSummary = nil
-        completedRequest = nil
-        errorMessage = nil
-        isGenerating = true
-        defer {
-            if activeRequestID == requestID {
-                activeRequestID = nil
-                isGenerating = false
-            }
         }
 
         do {
@@ -144,22 +103,16 @@ private extension MonthlySummarySection {
                     source: #fileID
                 )
             )
-            guard !Task.isCancelled,
-                  activeRequestID == requestID,
-                  request == generationRequest
-            else {
+            guard !Task.isCancelled, pendingRequest == request, generationInput == request.input else {
                 return
             }
-            generatedSummary = summary
-            completedRequest = request
+            cachedSummary = .init(input: request.input, result: summary)
         } catch {
-            guard !Task.isCancelled,
-                  activeRequestID == requestID,
-                  request == generationRequest
-            else {
+            guard !Task.isCancelled, pendingRequest == request, generationInput == request.input else {
                 return
             }
             errorMessage = ErrorMessageOperations.message(from: error)
         }
+        pendingRequest = nil
     }
 }

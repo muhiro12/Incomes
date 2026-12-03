@@ -72,8 +72,8 @@ saves the item. The inference intent is hidden from Shortcuts discovery. See
 - Show income and outgo bar charts.
 - Show category donut charts separately for income and outgo.
 - Show month totals in widgets through shared calculators.
-- On iOS 26 and later, generate an on-device monthly narrative summary for the
-  open month.
+- On iOS 26 and later, open Monthly Summary and select Generate Summary to request an
+  on-device narrative for that month. Browsing months does not start generation.
 - Monthly narrative summaries use only local data and compare the current month
   with the previous month.
 - Expose the monthly summary generator through a hidden App Intent.

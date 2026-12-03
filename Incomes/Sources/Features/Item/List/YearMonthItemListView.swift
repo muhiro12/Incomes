@@ -41,17 +41,6 @@ extension YearMonthItemListView: View {
             #else
             monthList
             #endif
-            if let monthDate,
-               let summaryItemsDescriptor {
-                if #available(iOS 26.0, *) {
-                    MonthlySummarySection(
-                        date: monthDate,
-                        currentItemsDescriptor: summaryItemsDescriptor,
-                        ledgerIdentifier: ledgerIdentifier
-                    )
-                    .id(ledgerIdentifier)
-                }
-            }
         }
         .listStyle(.grouped)
         .navigationTitle(tag.displayName)
@@ -65,10 +54,12 @@ extension YearMonthItemListView: View {
             ItemCountStatusToolbarItem(count: items.count)
         }
         .toolbar {
-            if #available(iOS 26.0, *) {
-                if monthDate == nil || summaryItemsDescriptor == nil {
-                    CreateItemToolbarContent()
-                }
+            if #available(iOS 26.0, *), let monthDate, let summaryItemsDescriptor {
+                MonthlySummaryToolbarContent(
+                    date: monthDate,
+                    currentItemsDescriptor: summaryItemsDescriptor,
+                    ledgerIdentifier: ledgerIdentifier
+                )
             } else {
                 CreateItemToolbarContent()
             }
