@@ -188,9 +188,12 @@ for deployment, plan changes, postponement, and explicit cancellation.
 
 After a compatible app release, publish localized notices under
 `features.announcements` in the existing Incomes configuration. The next
-successful startup or foreground fetch delivers them. The first active title
-appears above the workspace. Tap it to read all active notices in publication
-order. Subscribers and free users see the same feed.
+successful startup or foreground fetch delivers them. Open **Settings >
+Announcements** to read active notices in publication order. The Settings
+button indicates when notices are active. On iOS 26 and later its badge shows
+the active count. The Announcements row also shows this count.
+Opening the list does not mark notices as read. Subscribers and free users see
+the same feed.
 
 Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.25.0/Designs/Architecture/announcements.md)
 for localized plain text, stable IDs, optional UTC start/end times, and app

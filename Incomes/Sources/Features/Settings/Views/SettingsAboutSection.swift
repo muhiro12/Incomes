@@ -8,6 +8,7 @@ struct SettingsAboutSection: View {
 
     var body: some View {
         Section {
+            announcementsLink
             AdsPrivacyOptionsButton(onError: onError)
             if let policyURL = IncomesPrivacyConfiguration.policyURL {
                 Link("Privacy Policy", destination: policyURL)
@@ -33,6 +34,17 @@ struct SettingsAboutSection: View {
                     )
                 }
             }
+        }
+    }
+
+    private var announcementsLink: some View {
+        ActiveAnnouncements { announcements in
+            NavigationLink {
+                RemoteAnnouncementsView()
+            } label: {
+                Label("Announcements", systemImage: "megaphone")
+            }
+            .badge(announcements.count)
         }
     }
 }

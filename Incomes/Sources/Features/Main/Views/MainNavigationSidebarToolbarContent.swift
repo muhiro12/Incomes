@@ -8,7 +8,18 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Settings", systemImage: "gear", action: openSettings)
+            ActiveAnnouncements { announcements in
+                Button(
+                    "Settings",
+                    systemImage: settingsSymbol(hasAnnouncements: !announcements.isEmpty),
+                    action: openSettings
+                )
+                .badge(announcements.count)
+                .accessibilityHint(
+                    Text("Current announcements: \(announcements.count)"),
+                    isEnabled: !announcements.isEmpty
+                )
+            }
         }
         if let ledgerMenu, ledgerMenu.hasMultipleLedgers {
             ToolbarItem(placement: .topBarLeading) {
@@ -25,5 +36,12 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         CreateItemToolbarContent()
+    }
+
+    private func settingsSymbol(hasAnnouncements: Bool) -> String {
+        if #available(iOS 26, *) {
+            return "gear"
+        }
+        return hasAnnouncements ? "gear.badge" : "gear"
     }
 }
