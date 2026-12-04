@@ -83,11 +83,9 @@ private extension ContentView {
         model: WatchHomeScreenModel
     ) -> some View {
         List {
-            Text("Default Ledger").font(.caption).foregroundStyle(.secondary)
             upcomingSection(model: model)
             syncStatusSection(model: model)
             browseSection()
-            reloadSection(model: model)
             settingsSection(model: model)
         }
     }
@@ -103,36 +101,36 @@ private extension ContentView {
             from: upcomingCandidates
         )
 
-        if !nextItems.isEmpty {
-            Section("Next") {
-                if let nextDate = model.nextUpcomingDate(from: upcomingCandidates) {
-                    Text(nextDate.formatted(.dateTime.weekday().month().day()))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-
-                ForEach(nextItems) { item in
-                    WatchItemRow(
-                        item: item,
-                        showsDate: false
-                    )
-                }
-            }
-
-            if !laterItems.isEmpty {
-                Section("Later") {
-                    ForEach(laterItems) { item in
-                        WatchItemRow(item: item)
-                    }
-                }
-            }
-        } else {
-            Section("Next") {
+        Section {
+            if nextItems.isEmpty {
                 ContentUnavailableView(
                     "No Upcoming Items In Range",
                     systemImage: "calendar.badge.exclamationmark",
                     description: Text("The synced watch range does not include any future items right now.")
                 )
+            } else {
+                ForEach(nextItems) { item in
+                    WatchItemRow(item: item, showsDate: false)
+                }
+            }
+        } header: {
+            VStack(alignment: .leading) {
+                Text("Default Ledger")
+                if let nextDate = model.nextUpcomingDate(from: upcomingCandidates) {
+                    LabeledContent("Next") {
+                        Text(nextDate, format: .dateTime.weekday().month().day())
+                    }
+                } else {
+                    Text("Next")
+                }
+            }
+        }
+
+        if !laterItems.isEmpty {
+            Section("Later") {
+                ForEach(laterItems) { item in
+                    WatchItemRow(item: item)
+                }
             }
         }
     }
@@ -141,31 +139,32 @@ private extension ContentView {
     func syncStatusSection(
         model: WatchHomeScreenModel
     ) -> some View {
-        Section("Sync") {
+        Section {
             syncStatusSummary(model: model)
             syncTimestamp(model: model)
+            reloadButton(model: model)
+        } header: {
+            Text("Sync")
+        } footer: {
+            syncGuidance(model: model)
         }
     }
 
-    func reloadSection(
-        model: WatchHomeScreenModel
-    ) -> some View {
-        Section {
-            Button {
-                Task { @MainActor in
-                    await reloadRecentMonthsIfNeeded(
-                        trigger: .manual
-                    )
-                }
-            } label: {
-                if model.isReloading {
-                    ProgressView()
-                } else {
-                    Label("Reload", systemImage: "arrow.trianglehead.clockwise")
-                }
+    func reloadButton(model: WatchHomeScreenModel) -> some View {
+        Button {
+            Task { @MainActor in
+                await reloadRecentMonthsIfNeeded(
+                    trigger: .manual
+                )
             }
-            .disabled(model.isReloading)
+        } label: {
+            if model.isReloading {
+                ProgressView()
+            } else {
+                Label("Reload", systemImage: "arrow.trianglehead.clockwise")
+            }
         }
+        .disabled(model.isReloading)
     }
 
     func browseSection() -> some View {
@@ -242,35 +241,31 @@ private extension ContentView {
         switch model.syncStatus {
         case .idle:
             Label("Not Synced Yet", systemImage: "iphone.slash")
-            Text("Open the paired iPhone app if recent items do not appear.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         case .reloading:
             Label("Reloading", systemImage: "arrow.trianglehead.clockwise")
-            Text("Syncing recent months from your iPhone.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         case let .failed(failure):
-            Label(
-                syncFailureTitle(for: failure),
-                systemImage: syncFailureSystemImage(for: failure)
-            )
+            Label(syncFailureTitle(for: failure), systemImage: syncFailureSystemImage(for: failure))
             Text(failure.message)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            Text(syncFailureRecoveryText(for: failure))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         case .emptySuccess:
             Label("No Recent Items", systemImage: "checkmark.circle")
-            Text("Recent month sync completed without returning any items.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         case .success:
             Label("Synced", systemImage: "checkmark.circle")
+        }
+    }
+
+    @ViewBuilder
+    func syncGuidance(model: WatchHomeScreenModel) -> some View {
+        switch model.syncStatus {
+        case .idle:
+            Text("Open the paired iPhone app if recent items do not appear.")
+        case .reloading:
+            Text("Syncing recent months from your iPhone.")
+        case let .failed(failure):
+            Text(syncFailureRecoveryText(for: failure))
+        case .emptySuccess:
+            Text("Recent month sync completed without returning any items.")
+        case .success:
             Text("Recent items are up to date on Apple Watch.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 
