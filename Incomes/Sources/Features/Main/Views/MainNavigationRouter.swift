@@ -13,7 +13,13 @@ import SwiftData
 final class MainNavigationRouter {
     let ledgerIdentifier: LedgerIdentifier
 
-    private var selection = MainNavigationSelection()
+    var isCompactSidebarSelectionCleared = false
+
+    private var selection = MainNavigationSelection() {
+        didSet {
+            isCompactSidebarSelectionCleared = false
+        }
+    }
 
     var yearTagID: Tag.ID? {
         selection.yearTagID
