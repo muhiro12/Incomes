@@ -48,7 +48,7 @@ enum IncomesPlatformEnvironmentFactory {
             ),
             scheduledUpdates: platformMode == .preview ? .init() : IncomesRemoteUpdateConfiguration.operations,
             announcements: platformMode == .preview
-                ? IncomesAnnouncements.makeStore()
+                ? IncomesAnnouncements()
                 : IncomesRemoteUpdateConfiguration.announcements
         )
         let tipController = makeTipController(for: platformMode)

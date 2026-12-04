@@ -8,16 +8,16 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            ActiveAnnouncements { announcements in
+            ActiveAnnouncements { _, unreadCount in
                 Button(
                     "Settings",
-                    systemImage: settingsSymbol(hasAnnouncements: !announcements.isEmpty),
+                    systemImage: settingsSymbol(hasUnreadAnnouncements: unreadCount > 0),
                     action: openSettings
                 )
-                .badge(announcements.count)
+                .badge(unreadCount)
                 .accessibilityHint(
-                    Text("Current announcements: \(announcements.count)"),
-                    isEnabled: !announcements.isEmpty
+                    Text("Unread announcements: \(unreadCount)"),
+                    isEnabled: unreadCount > 0
                 )
             }
         }
@@ -38,10 +38,10 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
         CreateItemToolbarContent()
     }
 
-    private func settingsSymbol(hasAnnouncements: Bool) -> String {
+    private func settingsSymbol(hasUnreadAnnouncements: Bool) -> String {
         if #available(iOS 26, *) {
             return "gear"
         }
-        return hasAnnouncements ? "gear.badge" : "gear"
+        return hasUnreadAnnouncements ? "gear.badge" : "gear"
     }
 }

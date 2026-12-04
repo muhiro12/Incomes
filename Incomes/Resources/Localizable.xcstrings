@@ -4386,36 +4386,36 @@
         }
       }
     },
-    "Current announcements: %lld" : {
+    "Unread announcements: %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current announcements: %lld"
+            "value" : "Unread announcements: %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avisos actuales: %lld"
+            "value" : "Avisos sin leer: %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annonces en cours : %lld"
+            "value" : "Annonces non lues : %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "掲載中のお知らせ：%lld件"
+            "value" : "未読のお知らせ：%lld件"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前公告：%lld条"
+            "value" : "未读公告：%lld条"
           }
         }
       }

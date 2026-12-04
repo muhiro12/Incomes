@@ -38,13 +38,13 @@ struct SettingsAboutSection: View {
     }
 
     private var announcementsLink: some View {
-        ActiveAnnouncements { announcements in
+        ActiveAnnouncements { _, unreadCount in
             NavigationLink {
                 RemoteAnnouncementsView()
             } label: {
                 Label("Announcements", systemImage: "megaphone")
             }
-            .badge(announcements.count)
+            .badge(unreadCount)
         }
     }
 }

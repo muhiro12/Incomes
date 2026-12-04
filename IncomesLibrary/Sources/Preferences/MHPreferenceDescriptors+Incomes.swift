@@ -29,6 +29,14 @@ public extension MHPreferenceDescriptors {
         )
     }
 
+    /// IDs of published announcements already viewed on this device.
+    var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
+        .init(
+            storageKey: IncomesUserDefaultsKeys.Standard.readAnnouncementIDs.rawValue,
+            defaultSelection: .standard
+        )
+    }
+
     /// Currency code preference persisted in the standard defaults domain.
     var currencyCode: MHStringPreferenceDescriptor {
         .init(

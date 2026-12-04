@@ -47,6 +47,7 @@ private extension IncomesPreferenceLifecycle {
             descriptors.isICloudOn,
             MHBoolPreferenceDescriptor.diagnosticMode,
             descriptors.allowsUnverifiedEditing,
+            descriptors.readAnnouncementIDs,
             descriptors.currencyCode,
             descriptors.lastLaunchedAppVersion,
             descriptors.notificationSettings,

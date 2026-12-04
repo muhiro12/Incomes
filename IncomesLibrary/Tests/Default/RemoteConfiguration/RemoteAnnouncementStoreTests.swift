@@ -67,6 +67,53 @@ struct RemoteAnnouncementStoreTests {
         #expect(notices.first?.title == expected)
     }
 
+    @Test
+    func readStateSurvivesRelaunchAndInvalidResponsesUntilWithdrawal() throws {
+        let suite = "RemoteAnnouncementStoreTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let preferences = MHPreferenceStore(userDefaults: defaults)
+        let feed = try decodeFeed()
+        let response = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
+        let visible = feed.visibleAnnouncements(
+            installedVersion: MHAppVersion("6.4"),
+            at: fetchedAt.addingTimeInterval(1),
+            preferredLanguages: ["en"]
+        )
+        let original = IncomesAnnouncements(preferences: preferences)
+        original.receive(response)
+        #expect(original.unreadCount(in: visible) == 2)
+        original.markAsRead("plan")
+        #expect(original.unreadCount(in: visible) == 1)
+
+        let reopened = IncomesAnnouncements(preferences: preferences)
+        reopened.receive(.init(value: .invalid(CocoaError(.coderReadCorrupt)), fetchedAt: fetchedAt))
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 1)
+        reopened.markAsRead("general")
+        #expect(reopened.unreadCount(in: visible) == 0)
+
+        let remainingJSON = """
+        {"schemaVersion":1,"defaultLanguage":"en","items":[
+          {"id":"general","localizations":{"en":{"title":"General","body":"Updated"}}}
+        ]}
+        """
+        let remaining = try JSONDecoder().decode(
+            MHAnnouncementFeed.self,
+            from: Data(remainingJSON.utf8)
+        )
+        reopened.receive(.init(value: .value(remaining), fetchedAt: fetchedAt))
+        reopened.markAsRead("plan")
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 1)
+
+        reopened.receive(.init(value: .missing, fetchedAt: fetchedAt))
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 2)
+    }
+
     private func decodeFeed() throws -> MHAnnouncementFeed {
         let json = """
         {"schemaVersion":1,"defaultLanguage":"en","items":[

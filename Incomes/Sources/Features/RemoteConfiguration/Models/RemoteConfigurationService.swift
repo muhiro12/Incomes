@@ -12,7 +12,7 @@ import MHPlatform
 final class RemoteConfigurationService {
     private(set) var isLoading = false
 
-    let announcements: MHAnnouncementStore
+    let announcements: IncomesAnnouncements
     let scheduledUpdates: RemoteUpdateOperations
 
     private let logger: MHLogger
@@ -20,7 +20,7 @@ final class RemoteConfigurationService {
     init(
         logger: MHLogger,
         scheduledUpdates: RemoteUpdateOperations,
-        announcements: MHAnnouncementStore
+        announcements: IncomesAnnouncements
     ) {
         self.logger = logger
         self.scheduledUpdates = scheduledUpdates
