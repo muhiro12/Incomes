@@ -99,7 +99,6 @@ private extension SettingsListView {
 
     var aboutSection: some View {
         SettingsAboutSection(
-            showTipsAgain: resetTips,
             openLicense: {
                 navigateToRoute(.settingsLicense)
             },
@@ -163,6 +162,7 @@ private extension SettingsListView {
                 }
             }
             notificationLink(model: model)
+            Button("Show tips again", action: resetTips)
         }
     }
 

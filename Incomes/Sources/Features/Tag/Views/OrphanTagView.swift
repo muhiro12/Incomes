@@ -18,21 +18,18 @@ struct OrphanTagView: View {
 
     var body: some View {
         List {
-            Section("Display Name") {
-                Text(tag.displayName)
-            }
-            Section("Name") {
-                Text(!tag.name.isEmpty ? tag.name : "(empty)")
-            }
-            if let type = tag.type {
-                Section("Type") {
-                    Text(typeTitle(type))
+            Section {
+                LabeledContent("Display Name", value: tag.displayName)
+                LabeledContent("Name", value: !tag.name.isEmpty ? tag.name : "(empty)")
+                if let type = tag.type {
+                    LabeledContent("Type") {
+                        Text(typeTitle(type))
+                    }
                 }
-            }
-            Section("Items") {
-                Text("0")
-            }
-            Section("Description") {
+                LabeledContent("Items") {
+                    Text(0, format: .number)
+                }
+            } footer: {
                 Text("This unused tag is no longer referenced by any items.")
             }
         }

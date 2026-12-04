@@ -1,19 +1,13 @@
 import SwiftUI
 
 struct SettingsAboutSection: View {
-    let showTipsAgain: () -> Void
     let openLicense: () -> Void
     let onError: (String) -> Void
     let versionText: String?
 
     var body: some View {
-        Section {
+        Section("About") {
             announcementsLink
-            AdsPrivacyOptionsButton(onError: onError)
-            if let policyURL = IncomesPrivacyConfiguration.policyURL {
-                Link("Privacy Policy", destination: policyURL)
-            }
-            Button("Show tips again", action: showTipsAgain)
             SettingsNavigationRowButton(
                 title: "License",
                 systemImage: "doc.text",
@@ -21,18 +15,20 @@ struct SettingsAboutSection: View {
                 action: openLicense
             )
             if let versionText {
-                HStack {
-                    Text("Version")
-                    Spacer()
-                    Text(versionText)
-                        .foregroundStyle(.secondary)
-                }
-                .contextMenu {
-                    CopyTextContextMenuButton(
-                        "Copy Version",
-                        text: versionText
-                    )
-                }
+                LabeledContent("Version", value: versionText)
+                    .contextMenu {
+                        CopyTextContextMenuButton(
+                            "Copy Version",
+                            text: versionText
+                        )
+                    }
+            }
+        }
+
+        Section("Privacy") {
+            AdsPrivacyOptionsButton(onError: onError)
+            if let policyURL = IncomesPrivacyConfiguration.policyURL {
+                Link("Privacy Policy", destination: policyURL)
             }
         }
     }

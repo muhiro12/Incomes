@@ -34,8 +34,10 @@ struct DataImportChangeGroupSection: View {
                 )
             }
         } header: {
-            Text(verbatim: headerText)
-            DataImportLedgerLabel(identifier: group.id.ledgerIdentifier)
+            VStack(alignment: .leading) {
+                Text(verbatim: headerText)
+                DataImportLedgerLabel(identifier: group.id.ledgerIdentifier)
+            }
         }
     }
 }

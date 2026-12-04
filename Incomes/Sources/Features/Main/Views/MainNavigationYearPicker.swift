@@ -37,7 +37,7 @@ struct MainNavigationYearPicker: View {
                     Text(selectedYearTag.displayName)
                         .font(.headline)
                 } else {
-                    Text("Year")
+                    Text("Select a Year")
                 }
                 Image(systemName: "chevron.down")
                     .foregroundStyle(.secondary)
