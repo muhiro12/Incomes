@@ -45,7 +45,7 @@ private extension IncomesPreferenceLifecycle {
         let appDescriptors: [any MHStorageDescriptorProtocol] = [
             descriptors.isSubscribeOn,
             descriptors.isICloudOn,
-            descriptors.isDebugOn,
+            MHBoolPreferenceDescriptor.diagnosticMode,
             descriptors.allowsUnverifiedEditing,
             descriptors.currencyCode,
             descriptors.lastLaunchedAppVersion,

@@ -19,7 +19,7 @@ struct OpenIncomesRouteIntent: AppIntent {
 
     @MainActor
     func perform() -> some IntentResult {
-        IncomesIntentRouteStore.store(url)
+        IncomesIntentRouteStore.shared.ingest(url)
         return .result()
     }
 }

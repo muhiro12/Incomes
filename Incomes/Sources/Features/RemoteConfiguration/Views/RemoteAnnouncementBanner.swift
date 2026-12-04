@@ -9,7 +9,7 @@ struct RemoteAnnouncementBanner: View {
     private var designMetrics
     @State private var isPresented = false
 
-    let store: RemoteAnnouncementStore
+    let store: MHAnnouncementStore
 
     var body: some View {
         Group {

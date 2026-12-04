@@ -235,7 +235,7 @@ private extension ItemFormInputAssistView {
             .environment(ItemFormModel())
             .environment(
                 MainActor.assumeIsolated {
-                    IncomesLogging.makeBootstrap()
+                    IncomesLogging.makePreviewBootstrap()
                 }
             )
     }

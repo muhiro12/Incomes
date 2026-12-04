@@ -3,7 +3,6 @@ public enum IncomesUserDefaultsKeys {
     public enum Standard: String, CaseIterable {
         case isSubscribeOn = "a018f613"
         case isICloudOn = "X7b9C4tZ"
-        case isDebugOn = "a1B2c3D4"
         case allowsUnverifiedEditing = "u8E4q2Nr"
         case currencyCode = "R8k2Z3tL"
         case lastLaunchedAppVersion = "j4N7v2Qk"

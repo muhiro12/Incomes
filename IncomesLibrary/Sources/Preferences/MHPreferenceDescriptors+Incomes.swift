@@ -29,15 +29,6 @@ public extension MHPreferenceDescriptors {
         )
     }
 
-    /// Debug mode preference persisted in the standard defaults domain.
-    var isDebugOn: MHBoolPreferenceDescriptor {
-        .init(
-            storageKey: IncomesUserDefaultsKeys.Standard.isDebugOn.rawValue,
-            defaultSelection: .standard,
-            default: false
-        )
-    }
-
     /// Currency code preference persisted in the standard defaults domain.
     var currencyCode: MHStringPreferenceDescriptor {
         .init(

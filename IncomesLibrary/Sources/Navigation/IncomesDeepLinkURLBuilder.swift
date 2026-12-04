@@ -9,11 +9,9 @@ public enum IncomesDeepLinkURLBuilder {
 
     /// Returns the preferred deep link for `route`, falling back to home when needed.
     nonisolated public static func preferredURL(for route: IncomesRoute) -> URL {
-        if let preferredURL = IncomesRouteURLBuilder.universalLinkURL(for: route) {
+        if let canonicalRoute = route.canonicalDeepLinkRoute,
+           let preferredURL = IncomesDeepLinkCodec.shared.preferredURL(for: canonicalRoute) {
             return preferredURL
-        }
-        if let customSchemeURL = IncomesRouteURLBuilder.customSchemeURL(for: route) {
-            return customSchemeURL
         }
         if let homeURL = IncomesRouteURLBuilder.universalLinkURL(for: .home) {
             return homeURL

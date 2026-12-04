@@ -19,23 +19,24 @@ enum IncomesLogging {
         nonisolated static let yearlyDuplication = "YearlyDuplication"
     }
 
-    static var policy: MHLogPolicy {
-        #if DEBUG
-        .debugDefault
-        #else
-        .init(
-            minimumLevel: .warning,
-            maximumInMemoryEvents: MHLogPolicy.releaseDefault.maximumInMemoryEvents
-        )
-        #endif
-    }
-
     @MainActor
     static func makeBootstrap() -> MHLoggingBootstrap {
         .init(
-            policy: policy,
+            diagnosticModePreference: .diagnosticMode,
+            policy: .releaseDefault,
             subsystem: Bundle.main.bundleIdentifier,
             snapshotStorageDescriptors: IncomesLogSnapshotStorage.descriptors
+        )
+    }
+
+    @MainActor
+    static func makePreviewBootstrap() -> MHLoggingBootstrap {
+        guard let preferences = UserDefaults(suiteName: "Incomes.Preview.\(UUID().uuidString)") else {
+            preconditionFailure("Failed to prepare preview preferences")
+        }
+        return .init(
+            diagnosticModePreference: .diagnosticMode,
+            preferenceStore: .init(userDefaults: preferences)
         )
     }
 

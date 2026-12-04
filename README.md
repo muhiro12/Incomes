@@ -181,7 +181,7 @@ The old `.config.json` remains compatible with already-distributed app versions.
 It is not fetched by this integration and must not be replaced with the new wire
 format. Forks must configure their own endpoint, Store ID, and app identity.
 
-Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/remote-update.md)
+Use the package's [configuration and update contract](https://github.com/muhiro12/MHPlatform/blob/1.25.0/Designs/Architecture/remote-update.md)
 for deployment, plan changes, postponement, and explicit cancellation.
 
 ### In-app announcements
@@ -192,7 +192,7 @@ successful startup or foreground fetch delivers them. The first active title
 appears above the workspace. Tap it to read all active notices in publication
 order. Subscribers and free users see the same feed.
 
-Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.24.0/Designs/Architecture/announcements.md)
+Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.25.0/Designs/Architecture/announcements.md)
 for localized plain text, stable IDs, optional UTC start/end times, and app
 version bounds. Validate the document with `mh-validate-remote-config
 --announcements` before publication. For a subscription price notice, supply

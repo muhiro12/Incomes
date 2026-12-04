@@ -43,13 +43,16 @@ and widgets.
 
 - `Incomes` is the intentional `MHPlatform` umbrella adopter.
 - `IncomesLibrary` adopts `MHPlatformCore` and must not depend on the
-  full `MHPlatform` umbrella.
+  full `MHPlatform` umbrella. Its separate `MHFilePackage` dependency supplies
+  the suggested filename stem used by Settings and Shortcuts for flat Incomes files.
 - `Watch` intentionally stays on the narrower `MHPreferences` and
   `MHPreferencesUI` products.
 - `Widgets` intentionally stay off direct MHPlatform package adoption.
 - This repository intentionally uses the MHPlatform 1.x semver range
-  `1.24.0..<2.0.0` for consent-managed ads, retained verified purchase
-  identifiers, and shared configuration and update processing.
+  `1.25.0..<2.0.0` for consent-managed ads, retained verified purchase
+  identifiers, shared announcement retention, and opt-in diagnostic logging.
+- One `MHAnnouncementStore` retains the last feed across app windows for up to
+  24 hours. The installed app language takes precedence when choosing a region.
 - Native ad placements choose `MHNativeAdLayout.compact` or `.media`. The ad
   view takes the proposed row width and its natural height; the app owns the
   surrounding list section, padding, and any frame constraints.

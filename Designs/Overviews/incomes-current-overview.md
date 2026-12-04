@@ -198,7 +198,8 @@ offline behavior, timed requirements, and the publisher configuration.
 
 Settings > Advanced > Debug provides logs and read-only item and tag inspection.
 The startup-error screen can open logs even when the database cannot be opened.
-Users can explicitly export logs. DEBUG builds also provide sample insertion
+Diagnostic Mode enables detailed logs and additional item fields. Users can
+inspect and export the logs. DEBUG builds also provide sample insertion
 and development tools. See [Diagnostic boundaries](../Architecture/sample-data-profiles.md#diagnostic-boundaries).
 
 ## Apple Watch Features

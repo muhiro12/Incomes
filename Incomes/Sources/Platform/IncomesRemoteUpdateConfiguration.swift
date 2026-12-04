@@ -8,7 +8,7 @@ enum IncomesRemoteUpdateConfiguration {
     static let appStoreID = 1_584_472_982
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id1584472982")
 
-    static let announcements = RemoteAnnouncementStore()
+    static let announcements = IncomesAnnouncements.makeStore()
     static let operations: RemoteUpdateOperations = makeOperations()
 
     private static func makeOperations() -> RemoteUpdateOperations {

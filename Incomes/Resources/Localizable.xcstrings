@@ -5100,6 +5100,40 @@
         }
       }
     },
+    "Diagnostic Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic Mode"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断モード"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de diagnóstico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de diagnostic"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断模式"
+          }
+        }
+      }
+    },
     "Diagnostics Console" : {
       "localizations" : {
         "en" : {
@@ -9455,40 +9489,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在加载提案..."
-          }
-        }
-      }
-    },
-    "Logs are stored on this device. Review them before sharing." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logs are stored on this device. Review them before sharing."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログはこのデバイスに保存されます。共有する前に内容を確認してください。"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros se guardan en este dispositivo. Revísalos antes de compartirlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les journaux sont stockés sur cet appareil. Vérifiez-les avant de les partager."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日志保存在此设备上。共享前请检查其内容。"
           }
         }
       }
@@ -15994,6 +15994,40 @@
         }
       }
     },
+    "Show extra item details and record detailed logs on this device. Review logs before sharing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show extra item details and record detailed logs on this device. Review logs before sharing."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断モードでは明細の追加情報を表示し、このデバイスに詳しいログを記録します。共有する前にログの内容を確認してください。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo de diagnóstico muestra más detalles de las partidas y guarda registros más detallados en este dispositivo. Revisa los registros antes de compartirlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode de diagnostic affiche davantage de détails sur les écritures et enregistre des journaux plus détaillés sur cet appareil. Vérifiez-les avant de les partager."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断模式会显示更多明细信息，并在此设备上记录更详细的日志。共享前请检查日志内容。"
+          }
+        }
+      }
+    },
     "Show Item Details" : {
       "localizations" : {
         "en" : {
@@ -16024,40 +16058,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示项目详情"
-          }
-        }
-      }
-    },
-    "Show Item Debug Information" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Item Debug Information"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "項目にデバッグ情報を表示"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar información de depuración del elemento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les informations de débogage de l’élément"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示项目调试信息"
           }
         }
       }

@@ -47,7 +47,9 @@ enum IncomesPlatformEnvironmentFactory {
                 source: #fileID
             ),
             scheduledUpdates: platformMode == .preview ? .init() : IncomesRemoteUpdateConfiguration.operations,
-            announcements: platformMode == .preview ? .init() : IncomesRemoteUpdateConfiguration.announcements
+            announcements: platformMode == .preview
+                ? IncomesAnnouncements.makeStore()
+                : IncomesRemoteUpdateConfiguration.announcements
         )
         let tipController = makeTipController(for: platformMode)
         let reviewFlow = IncomesReviewSupport.flow(
@@ -117,7 +119,7 @@ enum IncomesPlatformEnvironmentFactory {
             },
             using: IncomesDeepLinkCodec.shared,
             routeInbox: routeInbox,
-            pendingSources: pendingURLSources()
+            pendingSources: [IncomesIntentRouteStore.shared]
         ) { error in
             handleRoutePipelineFailure(
                 error,
@@ -140,16 +142,6 @@ enum IncomesPlatformEnvironmentFactory {
             metadata: IncomesLogging.errorMetadata(error)
         )
         assertionFailure(error.localizedDescription)
-    }
-
-    private static func pendingURLSources() -> [any MHDeepLinkURLSource] {
-        var sources = [any MHDeepLinkURLSource]()
-
-        if let intentRouteSource = IncomesIntentRouteStore.source {
-            sources.append(intentRouteSource)
-        }
-
-        return sources
     }
 
     private static func makeTipController(

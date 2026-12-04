@@ -55,6 +55,7 @@ struct IncomesPreferenceLifecycleTests {
         let editingKey = IncomesUserDefaultsKeys.Standard.allowsUnverifiedEditing.rawValue
         userDefaults.set("stored-consent", forKey: consentKey)
         userDefaults.set("JPY", forKey: currencyKey)
+        userDefaults.set(true, forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey)
         userDefaults.set(true, forKey: editingKey)
         userDefaults.set("obsolete", forKey: "unknown-key")
 
@@ -72,6 +73,7 @@ struct IncomesPreferenceLifecycleTests {
         #expect(userDefaults.string(forKey: consentKey) == "stored-consent")
         #expect(userDefaults.string(forKey: currencyKey) == "JPY")
         #expect(userDefaults.bool(forKey: editingKey))
+        #expect(userDefaults.bool(forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey))
         #expect(report.removedStorageKeys == ["unknown-key"])
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import MHFilePackage
 
 /// Read-only summaries and snapshots for exporting Incomes files.
 public enum ItemExportOperations {
@@ -9,12 +10,7 @@ public enum ItemExportOperations {
 
     /// Suggested name without the extension, using local time at the instant of export.
     public static func filenameStem(exportedAt: Date, timeZone: TimeZone = .current) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = timeZone
-        formatter.dateFormat = "yyyy-MM-dd_HH-mm-ssZ"
-        return "Incomes-Export-" + formatter.string(from: exportedAt)
+        MHExportFilename.stem(appName: "Incomes", exportedAt: exportedAt, timeZone: timeZone)
     }
 
     /// Returns the full data extent using the same day convention as Item.localDate.

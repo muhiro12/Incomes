@@ -1,6 +1,6 @@
 import MHPlatformCore
 
-/// Standard-domain slots for the bounded application log snapshots.
+/// Standard-domain slots for the current and previous application log snapshots.
 public enum IncomesLogSnapshotStorage {
     /// Current and previous session snapshot descriptors used by the logging bootstrap.
     public static let descriptors = MHLogSnapshotStorageDescriptors(

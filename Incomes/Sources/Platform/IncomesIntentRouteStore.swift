@@ -7,15 +7,5 @@ enum IncomesIntentRouteStore {
         defaultSelection: .suite(AppGroup.id)
     )
 
-    private static let deepLinkStore = MHDeepLinkStore(
-        key: appGroupStorageDescriptor
-    )
-
-    static var source: MHDeepLinkStore? {
-        deepLinkStore
-    }
-
-    static func store(_ url: URL) {
-        deepLinkStore.ingest(url)
-    }
+    static let shared = MHDeepLinkStore(key: appGroupStorageDescriptor)
 }
