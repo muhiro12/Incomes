@@ -18,6 +18,26 @@ public enum ContentRenameOperations {
         }
     }
 
+    /// The content group that will receive the renamed items in the selected ledger.
+    public struct Destination: Equatable {
+        public let name: String
+        private let itemIDs: Set<PersistentIdentifier>
+
+        public var itemCount: Int {
+            itemIDs.count
+        }
+
+        public init(context: ModelContext, named name: String, owner: LedgerIdentifier) throws {
+            self.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !self.name.isEmpty else {
+                throw ItemFormInput.ValidationError.contentIsEmpty
+            }
+            let tags = try context.fetch(.tags(.nameIs(self.name, type: .content)))
+            let members = ContentRenameOperations.items(tags: tags, named: self.name, ledgerIdentifier: owner)
+            itemIDs = Set(members.map(\.persistentModelID))
+        }
+    }
+
     /// The same membership and financial order used by the list, preview and save.
     public static func items(tags: [Tag], named name: String, ledgerIdentifier: LedgerIdentifier) -> [Item] {
         let members = tags.filter { $0.type == .content && $0.name == name }
@@ -30,13 +50,10 @@ public enum ContentRenameOperations {
     public static func renameAndSave(
         context: ModelContext,
         review: Review,
-        to proposedName: String
+        to destination: Destination
     ) throws -> Tag {
         try ItemMutationSupport.performAndSave(context: context) {
-            let name = proposedName.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty else {
-                throw ItemFormInput.ValidationError.contentIsEmpty
-            }
+            let name = destination.name
             let source = review.source
             let ledgerIdentifier = review.owner
             try LedgerOperations.requireAvailable(ledgerIdentifier, context: context)
@@ -49,10 +66,13 @@ public enum ContentRenameOperations {
             guard name != source else {
                 return tag
             }
+            guard try Destination(context: context, named: name, owner: ledgerIdentifier) == destination else {
+                throw ItemMutationError.targetsChanged
+            }
             let originalDays = try Set(members.map(\.localDate)).map { date in
                 try context.fetch(.items(.dateIsSameDayAs(date), order: .forward, ledgerIdentifier: ledgerIdentifier))
             }
-            let target = try destination(context: context, tag: tag, name: name, records: review.records)
+            let target = try Self.destination(context: context, tag: tag, name: name, records: review.records)
             for item in members {
                 item.renameContent(to: target)
             }

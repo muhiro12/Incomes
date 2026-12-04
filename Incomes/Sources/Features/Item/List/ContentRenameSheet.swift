@@ -9,6 +9,7 @@ struct ContentRenameSheet: View {
     @Environment(NotificationService.self)
     private var notificationService
     @State private var name: String
+    @State private var destination: ContentRenameOperations.Destination?
     @State private var isSaving = false
     @State private var errorMessage: String?
 
@@ -30,17 +31,21 @@ extension ContentRenameSheet {
                     LabeledContent("Current name", value: request.source)
                     TextField("New name", text: $name)
                 }
+                if let destination, destination.name == trimmedName, destination.itemCount > 0 {
+                    mergeSection(destination)
+                }
                 affectedItemsSection
             }
             .navigationTitle("Rename")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 CategoryRenameToolbarContent(
-                    canSave: !request.records.isEmpty && !trimmedName.isEmpty && trimmedName != request.source,
+                    canSave: !request.records.isEmpty && destination?.name == trimmedName,
                     cancel: { dismiss() },
                     save: save
                 )
             }
+            .onChange(of: trimmedName, initial: true, loadDestination)
             .disabled(isSaving)
             .interactiveDismissDisabled(isSaving)
             .messageAlert($errorMessage)
@@ -69,11 +74,43 @@ extension ContentRenameSheet {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func save() {
-        guard !isSaving else {
+    private func mergeSection(_ destination: ContentRenameOperations.Destination) -> some View {
+        Section {
+            LabeledContent(request.source) {
+                Text(request.records.count, format: .number)
+            }
+            LabeledContent(destination.name) {
+                Text(destination.itemCount, format: .number)
+            }
+            LabeledContent("Total") {
+                Text(request.records.count + destination.itemCount, format: .number)
+            }
+        } header: {
+            Text("Merge Content")
+        } footer: {
+            Text(
+                "After saving, items in both groups will appear under “\(destination.name)”. Each item stays separate."
+            )
+        }
+    }
+
+    private func loadDestination() {
+        guard !trimmedName.isEmpty, trimmedName != request.source else {
+            destination = nil
             return
         }
-        let destination = trimmedName
+        do {
+            destination = try .init(context: context, named: trimmedName, owner: request.owner)
+        } catch {
+            destination = nil
+            errorMessage = ErrorMessageOperations.message(from: error)
+        }
+    }
+
+    private func save() {
+        guard !isSaving, let destination, destination.name == trimmedName else {
+            return
+        }
         isSaving = true
         Task { @MainActor in
             defer {
@@ -93,6 +130,7 @@ extension ContentRenameSheet {
                 PhoneWatchBridge.shared.requestSnapshotRefresh()
                 await IncomesMutationWorkflow.refreshNotificationSchedule(notificationService: notificationService)
             } catch {
+                loadDestination()
                 errorMessage = ErrorMessageOperations.message(from: error)
             }
         }

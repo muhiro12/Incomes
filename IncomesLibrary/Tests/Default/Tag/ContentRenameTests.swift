@@ -46,13 +46,13 @@ struct ContentRenameTests {
             try ContentRenameOperations.renameAndSave(
                 context: context,
                 review: .init(tag: source, items: [first], owner: .default),
-                to: "Zeta"
+                to: .init(context: context, named: "Zeta", owner: .default)
             )
         }
         let target = try ContentRenameOperations.renameAndSave(
             context: context,
             review: .init(tag: source, items: members, owner: .default),
-            to: "Zeta"
+            to: .init(context: context, named: "Zeta", owner: .default)
         )
         #expect(target.name == "Zeta")
         try checkReopenedStore(url: url, series: series, other: other)
@@ -99,10 +99,51 @@ extension ContentRenameTests {
         _ = try ContentRenameOperations.renameAndSave(
             context: context,
             review: .init(tag: source, items: members, owner: .default),
-            to: "Zeta"
+            to: .init(context: context, named: "Zeta", owner: .default)
         )
         #expect(earlyPeer.balance == 20 && early.balance == 30)
         #expect(between.balance == 200)
         #expect(latePeer.balance == 500 && late.balance == 510)
+    }
+}
+
+extension ContentRenameTests {
+    @Test
+    func mergingRequiresTheReviewedDestinationInThisLedger() throws {
+        let context = testContext
+        let other = try LedgerOperations.create(context: context, name: "Other").id
+        func entry(_ name: String, owner: LedgerIdentifier = .default) throws -> Item {
+            try createItem(context: context, input: .init(
+                date: shiftedDate("2025-03-10T12:00:00Z"),
+                content: name,
+                income: 10,
+                outgo: 0,
+                category: "Group",
+                ledgerIdentifier: owner
+            ))
+        }
+        let original = try entry("Source")
+        _ = try entry("Target", owner: other)
+        try context.save()
+        let tag = try #require(original.tags?.first { $0.type == .content })
+        let review = ContentRenameOperations.Review(tag: tag, items: [original], owner: .default)
+        func destination() throws -> ContentRenameOperations.Destination {
+            try .init(context: context, named: " Target ", owner: .default)
+        }
+        let beforeMerge = try destination()
+        #expect(beforeMerge.itemCount == 0)
+        let existing = try entry("Target")
+        let duplicate = Tag.createIgnoringDuplicates(context: context, name: "Target", type: .content)
+        try entry("Target").renameContent(to: duplicate)
+        try context.save()
+        #expect(throws: ItemMutationError.targetsChanged) {
+            try ContentRenameOperations.renameAndSave(context: context, review: review, to: beforeMerge)
+        }
+        #expect(original.content == "Source")
+        let reviewed = try destination()
+        #expect(reviewed.itemCount == 2)
+        _ = try ContentRenameOperations.renameAndSave(context: context, review: review, to: reviewed)
+        #expect(try destination().itemCount == 3)
+        #expect(existing.content == "Target" && original.content == "Target")
     }
 }

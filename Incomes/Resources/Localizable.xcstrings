@@ -882,6 +882,40 @@
         }
       }
     },
+    "After saving, items in both groups will appear under “%@”. Each item stays separate." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After saving, items in both groups will appear under “%@”. Each item stays separate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al guardar, los elementos de ambos grupos aparecerán bajo «%@». Cada elemento seguirá siendo independiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après l’enregistrement, les éléments des deux groupes seront réunis sous « %@ ». Chaque élément restera distinct."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存すると、両方のグループの項目が「%@」にまとまります。各項目は個別に残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存后，两组中的项目都将归入“%@”。每个项目仍会单独保留。"
+          }
+        }
+      }
+    },
     "After your subscription ends, existing ledgers remain available to view, switch, and export." : {
       "localizations" : {
         "en" : {
@@ -9864,6 +9898,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "合并"
+          }
+        }
+      }
+    },
+    "Merge Content" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge Content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar contenidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regroupement des contenus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容の統合"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并内容"
           }
         }
       }
