@@ -73,9 +73,7 @@ enum DataImportCoordinator {
         } catch {
             logger.error(
                 "data_import.apply_failed",
-                metadata: metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }

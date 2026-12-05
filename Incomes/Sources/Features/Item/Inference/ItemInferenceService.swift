@@ -54,11 +54,7 @@ enum ItemInferenceService {
             }
 
             let inferenceError = inferenceError(from: error)
-            let failureMetadata = metadata.merging(
-                IncomesLogging.errorMetadata(inferenceError)
-            ) { current, _ in
-                current
-            }
+            let failureMetadata = IncomesLogging.errorMetadata(inferenceError, context: metadata)
             logger.error(
                 "inference.failed",
                 metadata: failureMetadata

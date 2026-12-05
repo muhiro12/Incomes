@@ -6,24 +6,49 @@ struct CategoryRenamePreviewSection: View {
     let previewResult: Result<TagRenamePreview, TagRenameError>
 
     var body: some View {
-        Section("Preview") {
+        Section {
             CategoryRenamePreviewRow(
                 title: "Current name",
                 value: currentName
             )
 
-            switch previewResult {
-            case .success(let preview):
-                CategoryRenamePreviewDetails(
-                    trimmedDraftName: trimmedDraftName,
-                    preview: preview
-                )
-            case .failure(let error):
-                CategoryRenamePreviewFailureDetails(
-                    trimmedDraftName: trimmedDraftName,
-                    error: error
-                )
+            CategoryRenamePreviewRow(
+                title: "New name",
+                value: preview?.normalizedTargetName ?? trimmedDraftName
+            )
+            if let preview {
+                LabeledContent("Affected items") {
+                    Text(preview.affectedItemCount, format: .number)
+                }
             }
+        } header: {
+            Text("Preview")
+        } footer: {
+            if let error = validationError {
+                Label {
+                    Text(error.renameErrorMessage)
+                } icon: {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(.red)
+                .accessibilityLabel(Text("Error: \(error.renameErrorMessage)"))
+            } else if preview?.isUnchanged == true {
+                Text("This name is unchanged.")
+            }
+        }
+    }
+
+    private var preview: TagRenamePreview? {
+        try? previewResult.get()
+    }
+
+    private var validationError: TagRenameError? {
+        switch previewResult {
+        case let .success(preview):
+            preview.validationError
+        case let .failure(error):
+            error
         }
     }
 }

@@ -2,26 +2,35 @@ import SwiftUI
 
 @available(iOS 26.0, *)
 struct MonthlySummaryToolbarContent: ToolbarContent {
-    let isVisible: Bool
-    let generatedSummary: MonthlySummaryResult?
-    let isGenerating: Bool
-    let errorMessage: String?
-    let generateSummary: () -> Void
+    @Environment(\.locale)
+    private var locale
+
+    @LedgerItemQuery private var currentItems: [Item]
+
+    let date: Date
+    let ledgerIdentifier: LedgerIdentifier
 
     var body: some ToolbarContent {
-        if isVisible {
+        if !currentItems.isEmpty, MonthlySummaryGenerator.canGenerate(locale: locale) {
             ToolbarItem(id: "monthlySummary", placement: .topBarTrailing) {
                 MonthlySummaryToolbarButton(
-                    generatedSummary: generatedSummary,
-                    isGenerating: isGenerating,
-                    errorMessage: errorMessage,
-                    generateSummary: generateSummary
+                    date: date,
+                    currentItems: currentItems,
+                    ledgerIdentifier: ledgerIdentifier
                 )
+                .id(date)
+                .id(ledgerIdentifier)
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
         ToolbarItem(id: "monthlySummaryCreateItem", placement: .topBarTrailing) {
             CreateItemButton(presentation: .toolbar)
         }
+    }
+
+    init(date: Date, currentItemsDescriptor: ItemFetchDescriptor, ledgerIdentifier: LedgerIdentifier) {
+        self.date = date
+        _currentItems = .init(currentItemsDescriptor)
+        self.ledgerIdentifier = ledgerIdentifier
     }
 }

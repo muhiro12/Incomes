@@ -88,9 +88,9 @@ extension ItemMutationScope {
         case .thisItem:
             "This Item"
         case .futureItems:
-            "Future Items"
+            "This and Following Repeats"
         case .allItems:
-            "All Items"
+            "All Items in This Repeat"
         }
     }
 }

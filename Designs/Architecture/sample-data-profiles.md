@@ -131,25 +131,25 @@ has the same action in DEBUG builds.
 Settings exposes an Advanced destination containing Offline Editing, Maintenance,
 and Debug in both DEBUG and Release. The existing Debug route opens this same
 screen with Advanced in its back-navigation path. The iOS console can inspect
-current and previous logs, adjust capture level, and copy or export logs
-explicitly. Clearing logs requires confirmation and does not clear financial
-records. Release starts with
-warning/error capture; changing diagnostic visibility does not change capture
-level. Users should inspect logs before sharing them.
+current and previous logs and copy or export them. Clearing logs requires
+confirmation and does not clear financial records. Diagnostic Mode defaults
+to off and captures warnings and higher levels. Turning it on enables debug
+logging for subsequent events and shows extra values in ordinary item details.
+Turning it off restores the normal threshold. Users should inspect logs before
+sharing them.
 
 The ordinary Settings entry is also the intended entry in TestFlight and App
 Store builds. Removing the former `Enable Debug` secret command was deliberate:
 the owner needs occasional inspection in the distributed app, and a discoverable
 entry avoids relying on hidden functionality that needs separate App Review
 consideration. Do not restore a secret command, gesture, or saved mode as an
-unlock requirement. Individual development tools remain build-gated; the
-item-detail preference only controls optional diagnostic values. See the
+unlock requirement. Individual development tools remain build-gated. See the
 [owner clarification](https://github.com/muhiro12/Incomes/issues/417#issuecomment-6465664421).
 
 The data-inspection paths are read-only: all items and tags lead to diagnostic
-values without edit, duplicate, delete, or recalculation controls. The optional
-item-diagnostics toggle uses the existing preference and adds raw values to the
-ordinary item detail screen; launching the app does not override that choice.
+values without edit, duplicate, delete, or recalculation controls. The app reads the
+saved Diagnostic Mode setting before startup logging.
+The former item-details-only preference does not opt users into detailed logging.
 Watch Debug only browses its received item/tag snapshot in Release.
 
 Sample insertion, TipKit test controls, ad/subscription test placements, and the
@@ -166,17 +166,16 @@ purchase status and normal financial mutations retain their existing checks.
 Technical safety and App Review disclosure are separate requirements. The visible
 Settings entry explains the support purpose of these tools rather than relying
 on a secret gesture. Review notes for a release exposing Debug should
-identify Settings > Advanced > Debug, describe local log export and
-read-only inspection, and distinguish these from excluded development controls.
+identify Settings > Advanced > Debug, describe Diagnostic Mode, local log export,
+and read-only inspection, and distinguish these from excluded development controls.
 This source change does not update App Store Connect or establish review approval.
 
 ### Naming and Startup Access
 
 The visible name is **Debug** (Japanese: **デバッグ**), with the `ladybug` icon.
 The screen also contains development tools in DEBUG builds, so its name does not
-imply an automated diagnosis. The log destination is **Log Console**, and the
-item-detail preference is **Show Item Debug Information**. Existing preference
-keys and the `settings/debug` route remain unchanged.
+imply an automated diagnosis. The **Diagnostic Mode** switch and **Log Console** appear
+together at the existing `settings/debug` route.
 
 The startup-error screen also offers Debug. It opens only the existing log
 console using the startup coordinator's logging instance, without opening a

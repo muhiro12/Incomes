@@ -100,7 +100,7 @@ extension HomeYearSection {
         } header: {
             header
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             deletionDialogTitle,
             isPresented: Binding(

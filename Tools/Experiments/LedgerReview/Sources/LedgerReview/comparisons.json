@@ -1,0 +1,32 @@
+[
+  {
+    "question": "今年一番残高が少なかった月を教えて",
+    "onDevice": "yearInReview",
+    "cloud": "lowestMonthEnd"
+  },
+  {
+    "question": "Appleカードの資産推移を教えて",
+    "onDevice": "compareMonths",
+    "cloud": "clarifyAccount"
+  },
+  {
+    "question": "月末時点で今年一番残高が少なかった月は？",
+    "onDevice": "lowestMonthEnd",
+    "cloud": "lowestMonthEnd"
+  },
+  {
+    "question": "Appleカードの支払額の月別推移を見たい",
+    "onDevice": "namedPayments",
+    "cloud": "namedPayments"
+  },
+  {
+    "question": "この先、帳簿の残高が初めてマイナスになるのはどの支払いのあと？",
+    "onDevice": "upcomingShortfall",
+    "cloud": "upcomingShortfall"
+  },
+  {
+    "question": "Appleカードのうち食費だけの支払推移は？",
+    "onDevice": "namedPayments",
+    "cloud": "unsupported"
+  }
+]

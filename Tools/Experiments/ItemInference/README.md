@@ -50,8 +50,10 @@ or ambiguous dates are expected to remain empty; unknown amounts are expected
 to be explicitly marked and become zero-valued drafts under app policy.
 
 The runner compares the normalized day, numeric Decimal values and unknown-amount state,
-and requires nonempty content. Category labels and description wording in the
-prose/receipt cases are recorded but not judged for semantic quality. Mismatches fail the command;
+and requires nonempty content. The Japanese and English `holdout_receipt_`
+examples also score the merchant name as the expected description. A correct total with settlement lines pasted into
+the description now counts as a mismatch. Other prose and receipt examples do
+not score description wording or category semantics. Mismatches fail the command;
 they are not corrected with expected values or counted as successful reads.
 
 Seven additional [copy fixtures](../../../IncomesLibrary/Tests/Default/Fixtures/ItemInferenceCopyCases.json)

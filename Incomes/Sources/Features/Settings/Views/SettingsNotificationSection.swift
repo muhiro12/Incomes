@@ -28,22 +28,29 @@ extension SettingsNotificationSection {
     @ViewBuilder var body: some View {
         Section {
             Toggle("Enable push notifications", isOn: $notificationSettings.isEnabled)
-            SettingsNotificationDetailsRows(
-                notificationSettings: $notificationSettings,
-                isNotificationEnabled: isNotificationEnabled,
-                sendTestNotification: sendTestNotification
-            )
             SettingsNotificationAuthorizationRows(
                 authorizationPresentation: authorizationPresentation,
                 openSystemSettings: openSystemSettings
             )
-        } header: {
-            Text("Push notification settings")
         } footer: {
-            Text("Notifications use the default ledger.")
-            SettingsNotificationAuthorizationFooter(
-                authorizationPresentation: authorizationPresentation
-            )
+            VStack(alignment: .leading) {
+                Text("Notifications use the default ledger.")
+                SettingsNotificationAuthorizationFooter(
+                    authorizationPresentation: authorizationPresentation
+                )
+            }
+        }
+
+        if isNotificationEnabled {
+            Section("Notification Criteria") {
+                SettingsNotificationDetailsRows(notificationSettings: $notificationSettings)
+            }
+            Section {
+                Button(action: sendTestNotification) {
+                    Label("Send test notification", systemImage: "bell.badge")
+                }
+                .accessibilityHint(Text("Sends a test notification with the current settings."))
+            }
         }
     }
 }

@@ -10,7 +10,7 @@ struct DataImportConfirmSection: View {
     let confirm: () -> Void
 
     var body: some View {
-        Section {
+        Section("Summary") {
             if plannedResult.changedLedgerCount > .zero {
                 LabeledContent("Ledgers to update") { Text(plannedResult.changedLedgerCount, format: .number) }
             }
@@ -28,6 +28,9 @@ struct DataImportConfirmSection: View {
                     Text(keptCount, format: .number)
                 }
             }
+        }
+
+        Section {
             Button(role: isReplacing ? .destructive : nil, action: confirm) {
                 HStack {
                     Text(isReplacing ? "Replace data" : "Import")
@@ -38,8 +41,6 @@ struct DataImportConfirmSection: View {
                 }
             }
             .disabled(isApplying || !plannedResult.hasChanges || !canApply)
-        } header: {
-            Text("Summary")
         } footer: {
             if !canApply { Text(LedgerError.premiumRequired.localizedDescription) }
         }

@@ -406,6 +406,40 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリについて"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
+    },
     "Add income items with categories to see this chart." : {
       "localizations" : {
         "en" : {
@@ -882,6 +916,40 @@
         }
       }
     },
+    "After saving, items in both groups will appear under “%@”. Each item stays separate." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After saving, items in both groups will appear under “%@”. Each item stays separate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al guardar, los elementos de ambos grupos aparecerán bajo «%@». Cada elemento seguirá siendo independiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après l’enregistrement, les éléments des deux groupes seront réunis sous « %@ ». Chaque élément restera distinct."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存すると、両方のグループの項目が「%@」にまとまります。各項目は個別に残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存后，两组中的项目都将归入“%@”。每个项目仍会单独保留。"
+          }
+        }
+      }
+    },
     "After your subscription ends, existing ledgers remain available to view, switch, and export." : {
       "localizations" : {
         "en" : {
@@ -1015,6 +1083,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所有项目"
+          }
+        }
+      }
+    },
+    "All Items in This Repeat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Items in This Repeat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los elementos de esta repetición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les éléments de cette répétition"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この繰り返しのすべての項目"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此重复系列的所有项目"
           }
         }
       }
@@ -3230,40 +3332,6 @@
         }
       }
     },
-    "Choose a year to review monthly summaries and items." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a year to review monthly summaries and items."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un año para revisar los resúmenes mensuales y los elementos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez une année pour consulter les résumés mensuels et les éléments."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月次サマリーと項目を確認するには、年を選んでください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择年份以查看每月摘要和项目。"
-          }
-        }
-      }
-    },
     "Choose an option" : {
       "localizations" : {
         "en" : {
@@ -3430,6 +3498,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择图像以扫描文本。"
+          }
+        }
+      }
+    },
+    "Classification and Order" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classification and Order"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clasificación y orden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classement et ordre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類と表示順"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类与顺序"
           }
         }
       }
@@ -4352,6 +4454,40 @@
         }
       }
     },
+    "Unread announcements: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread announcements: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos sin leer: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonces non lues : %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未読のお知らせ：%lld件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读公告：%lld条"
+          }
+        }
+      }
+    },
     "Current Year" : {
       "localizations" : {
         "en" : {
@@ -5096,6 +5232,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "说明"
+          }
+        }
+      }
+    },
+    "Diagnostic Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic Mode"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断モード"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de diagnóstico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de diagnostic"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断模式"
           }
         }
       }
@@ -7213,36 +7383,36 @@
         }
       }
     },
-    "Groups: %lld" : {
+    "Groups" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groups: %lld"
+            "value" : "Groups"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupos: %lld"
+            "value" : "Grupos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groupes : %lld"
+            "value" : "Groupes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループ: %lld"
+            "value" : "グループ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "组：%lld"
+            "value" : "组"
           }
         }
       }
@@ -7447,6 +7617,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入方式"
+          }
+        }
+      }
+    },
+    "Import and Export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import and Export"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importación y exportación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importation et exportation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り込みと書き出し"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入与导出"
           }
         }
       }
@@ -9459,40 +9663,6 @@
         }
       }
     },
-    "Logs are stored on this device. Review them before sharing." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logs are stored on this device. Review them before sharing."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログはこのデバイスに保存されます。共有する前に内容を確認してください。"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros se guardan en este dispositivo. Revísalos antes de compartirlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les journaux sont stockés sur cet appareil. Vérifiez-les avant de les partager."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日志保存在此设备上。共享前请检查其内容。"
-          }
-        }
-      }
-    },
     "Lowest Balance" : {
       "localizations" : {
         "en" : {
@@ -9864,6 +10034,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "合并"
+          }
+        }
+      }
+    },
+    "Merge Content" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge Content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar contenidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regroupement des contenus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容の統合"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并内容"
           }
         }
       }
@@ -10476,6 +10680,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新名称"
+          }
+        }
+      }
+    },
+    "No Current Announcements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Current Announcements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay avisos por ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune annonce pour le moment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在お知らせはありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无公告"
           }
         }
       }
@@ -11122,6 +11360,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知金额阈值"
+          }
+        }
+      }
+    },
+    "Notification Criteria" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification Criteria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criterios de notificación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Critères de notification"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知条件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知条件"
           }
         }
       }
@@ -12958,6 +13230,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "优先级：%lld"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
           }
         }
       }
@@ -15994,6 +16300,40 @@
         }
       }
     },
+    "Show extra item details and record detailed logs on this device. Review logs before sharing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show extra item details and record detailed logs on this device. Review logs before sharing."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診断モードでは明細の追加情報を表示し、このデバイスに詳しいログを記録します。共有する前にログの内容を確認してください。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo de diagnóstico muestra más detalles de las partidas y guarda registros más detallados en este dispositivo. Revisa los registros antes de compartirlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode de diagnostic affiche davantage de détails sur les écritures et enregistre des journaux plus détaillés sur cet appareil. Vérifiez-les avant de les partager."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断模式会显示更多明细信息，并在此设备上记录更详细的日志。共享前请检查日志内容。"
+          }
+        }
+      }
+    },
     "Show Item Details" : {
       "localizations" : {
         "en" : {
@@ -16024,40 +16364,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示项目详情"
-          }
-        }
-      }
-    },
-    "Show Item Debug Information" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Item Debug Information"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "項目にデバッグ情報を表示"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar información de depuración del elemento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher les informations de débogage de l’élément"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示项目调试信息"
           }
         }
       }
@@ -16300,36 +16606,36 @@
         }
       }
     },
-    "Skipped duplicates: %lld" : {
+    "Skipped duplicates" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skipped duplicates: %lld"
+            "value" : "Skipped duplicates"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duplicados omitidos: %lld"
+            "value" : "Duplicados omitidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doublons ignorés : %lld"
+            "value" : "Doublons ignorés"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重複をスキップ: %lld"
+            "value" : "重複をスキップ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已跳过重复: %lld"
+            "value" : "已跳过重复"
           }
         }
       }
@@ -17963,6 +18269,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此金额过大或过于精细，无法精确保存。请输入更短的金额。"
+          }
+        }
+      }
+    },
+    "This and Following Repeats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This and Following Repeats"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento y las repeticiones siguientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet élément et les répétitions suivantes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この項目と以降の繰り返し"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目及之后的重复项目"
           }
         }
       }
@@ -20257,37 +20597,37 @@
         }
       }
     },
-    "We will extract date, amounts, content, and category from this text." : {
+    "AI drafts this item on your device. It can make mistakes, so review the draft before saving." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We will extract date, amounts, content, and category from this text."
+            "value" : "AI drafts this item on your device. It can make mistakes, so review the draft before saving."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文章から日付、金額、内容、カテゴリを読み取ります。"
+            "value" : "AIがこの端末で明細の下書きを作ります。誤りが含まれることがあるため、保存前に内容を確認してください。"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraeremos la fecha, los importes, el contenido y la categoría de este texto."
+            "value" : "La IA prepara un borrador en este dispositivo. Puede contener errores. Revísalo antes de guardarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous extrairons la date, les montants, le contenu et la catégorie de ce texte."
+            "value" : "L’IA prépare un brouillon sur cet appareil. Il peut contenir des erreurs. Vérifiez-le avant de l’enregistrer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们将从此文本提取日期、金额、内容和类别。"
+            "value" : "AI 会在此设备上生成收支草稿。草稿可能有误，请在保存前核对内容。"
           }
         }
       }

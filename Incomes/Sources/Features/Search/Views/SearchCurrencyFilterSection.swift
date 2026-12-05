@@ -9,7 +9,7 @@ struct SearchCurrencyFilterSection: View {
     let applySearch: () -> Void
 
     var body: some View {
-        Section("Filter") {
+        Section {
             SearchCurrencyFilterFields(
                 minValue: $minValue,
                 maxValue: $maxValue,
@@ -18,6 +18,9 @@ struct SearchCurrencyFilterSection: View {
                 controlSpacing: controlSpacing,
                 applySearch: applySearch
             )
+        } header: {
+            Text("Filter")
+        } footer: {
             if !isFilterValid {
                 SearchCurrencyFilterValidationMessage()
             }

@@ -9,7 +9,7 @@ struct RemoteAnnouncementStoreTests {
 
     @Test
     func displaysLocalizedNoticesWithinPublicationAndFreshnessWindows() throws {
-        let store = RemoteAnnouncementStore()
+        let store = IncomesAnnouncements.makeStore()
         let feed = try decodeFeed()
         store.receive(.init(value: .value(feed), fetchedAt: fetchedAt))
 
@@ -42,7 +42,7 @@ struct RemoteAnnouncementStoreTests {
             .missing, .invalid(CocoaError(.coderReadCorrupt)), .value(empty)
         ]
         for replacement in replacements {
-            let store = RemoteAnnouncementStore()
+            let store = IncomesAnnouncements.makeStore()
             let original = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
             store.receive(original)
             let newer = fetchedAt.addingTimeInterval(1)
@@ -54,9 +54,9 @@ struct RemoteAnnouncementStoreTests {
         }
     }
 
-    @Test(arguments: [("es", "Plan mensual en México"), ("ja", "月額プラン")])
+    @Test(arguments: [("es", "Plan mensual en México"), ("es-ES", "Plan mensual"), ("ja", "月額プラン")])
     func appLanguagePreservesThePreferredRegionalTranslation(appLanguage: String, expected: String) throws {
-        let store = RemoteAnnouncementStore()
+        let store = IncomesAnnouncements.makeStore()
         store.receive(.init(value: .value(try decodeFeed()), fetchedAt: fetchedAt))
         let notices = store.visibleAnnouncements(
             installedVersion: MHAppVersion("6.4"),
@@ -65,6 +65,53 @@ struct RemoteAnnouncementStoreTests {
             preferredLanguages: ["en-GB", "es-MX"]
         )
         #expect(notices.first?.title == expected)
+    }
+
+    @Test
+    func readStateSurvivesRelaunchAndInvalidResponsesUntilWithdrawal() throws {
+        let suite = "RemoteAnnouncementStoreTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let preferences = MHPreferenceStore(userDefaults: defaults)
+        let feed = try decodeFeed()
+        let response = MHRemoteConfigResponse(value: MHRemoteConfigSection.value(feed), fetchedAt: fetchedAt)
+        let visible = feed.visibleAnnouncements(
+            installedVersion: MHAppVersion("6.4"),
+            at: fetchedAt.addingTimeInterval(1),
+            preferredLanguages: ["en"]
+        )
+        let original = IncomesAnnouncements(preferences: preferences)
+        original.receive(response)
+        #expect(original.unreadCount(in: visible) == 2)
+        original.markAsRead("plan")
+        #expect(original.unreadCount(in: visible) == 1)
+
+        let reopened = IncomesAnnouncements(preferences: preferences)
+        reopened.receive(.init(value: .invalid(CocoaError(.coderReadCorrupt)), fetchedAt: fetchedAt))
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 1)
+        reopened.markAsRead("general")
+        #expect(reopened.unreadCount(in: visible) == 0)
+
+        let remainingJSON = """
+        {"schemaVersion":1,"defaultLanguage":"en","items":[
+          {"id":"general","localizations":{"en":{"title":"General","body":"Updated"}}}
+        ]}
+        """
+        let remaining = try JSONDecoder().decode(
+            MHAnnouncementFeed.self,
+            from: Data(remainingJSON.utf8)
+        )
+        reopened.receive(.init(value: .value(remaining), fetchedAt: fetchedAt))
+        reopened.markAsRead("plan")
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 1)
+
+        reopened.receive(.init(value: .missing, fetchedAt: fetchedAt))
+        reopened.receive(response)
+        #expect(reopened.unreadCount(in: visible) == 2)
     }
 
     private func decodeFeed() throws -> MHAnnouncementFeed {

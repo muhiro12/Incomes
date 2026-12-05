@@ -49,7 +49,8 @@ enum ItemFormSaveCoordinator {
         item: Item,
         formInputData: ItemFormInput,
         dependencies: ItemMutationWorkflowDependencies,
-        review: ItemBalanceProjectionReview? = nil
+        review: ItemBalanceProjectionReview? = nil,
+        reviewedScope: ItemEditScopeReview? = nil
     ) async throws {
         let metadata = IncomesLogging.metadata(
             ("mode", "edit"),
@@ -74,7 +75,7 @@ enum ItemFormSaveCoordinator {
                         item: item,
                         formInputData: formInputData,
                         scope: scope,
-                        review: review
+                        reviews: (review, reviewedScope)
                     )
                 },
                 adapter: ItemMutationAdapterFactory.makeForSave(
@@ -95,9 +96,7 @@ enum ItemFormSaveCoordinator {
         } catch {
             dependencies.logger.error(
                 "item_save.failed",
-                metadata: metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }
@@ -151,15 +150,16 @@ enum ItemFormSaveCoordinator {
         item: Item,
         formInputData: ItemFormInput,
         scope: ItemMutationScope,
-        review: ItemBalanceProjectionReview?
+        reviews: (balance: ItemBalanceProjectionReview?, scope: ItemEditScopeReview?)
     ) throws -> MutationOutcome {
-        try LedgerMutationAccess.requireEditing([item.ledgerIdentifier])
-        guard let review else {
+        try LedgerMutationAccess.requireEditing([formInputData.ledgerIdentifier])
+        guard let review = reviews.balance else {
             return try ItemUpdateOperations.updateAndSaveWithOutcome(
                 context: context,
                 item: item,
                 input: formInputData,
-                scope: scope
+                scope: scope,
+                reviewedScope: reviews.scope
             )
         }
         return try ItemUpdateOperations.updateAndSaveWithOutcome(

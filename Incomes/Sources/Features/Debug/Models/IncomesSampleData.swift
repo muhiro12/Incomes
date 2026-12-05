@@ -29,7 +29,7 @@ extension IncomesSampleData {
     ) throws -> Context {
         let modelContainer = try IncomesPlatformEnvironmentFactory.makePreviewModelContainer()
         let logging = MainActor.assumeIsolated {
-            IncomesLogging.makeBootstrap()
+            IncomesLogging.makePreviewBootstrap()
         }
         try SampleDataOperations.seedAndSave(
             context: modelContainer.mainContext,

@@ -5,6 +5,38 @@ import Testing
 struct ItemInferenceAmountOperationsTests {
     @available(iOS 26.0, *)
     @Test(arguments: [
+        "付与ポイント 12", "付与ポイント 12pt", "獲得ポイント：１２ポイント", "Reward points earned: 12 pts",
+        "Points gagnés : 12", "Puntos ganados: 12", "获得积分：12"
+    ])
+    func earned_points_do_not_support_a_monetary_amount(pointsRow: String) throws {
+        let source = "Total 1,200\r\n" + pointsRow
+        let locale = Locale(identifier: "en_US")
+        #expect(throws: ItemInferenceError.invalidResult) {
+            try ItemInferenceAmountOperations.amount(expression: "12", sourceText: source, locale: locale)
+        }
+        #expect(try ItemInferenceAmountOperations.amount(
+            expression: "1200", sourceText: source, locale: locale
+        ) == 1_200)
+        #expect(try ItemInferenceAmountOperations.amount(
+            expression: "12", sourceText: source + "\nPaid 12", locale: locale
+        ) == 12)
+    }
+
+    @available(iOS 26.0, *)
+    @Test
+    func grouped_points_are_excluded_without_hiding_currency_on_other_lines() throws {
+        let locale = Locale(identifier: "ja_JP")
+        let source = "付与ポイント：＋１，２００\r\n支払額 300円"
+        #expect(throws: ItemInferenceError.invalidResult) {
+            try ItemInferenceAmountOperations.amount(expression: "1200", sourceText: source, locale: locale)
+        }
+        #expect(try ItemInferenceAmountOperations.amount(
+            expression: "300", sourceText: source, locale: locale
+        ) == 300)
+    }
+
+    @available(iOS 26.0, *)
+    @Test(arguments: [
         ("1,234.56", "en_US", "1234.56"),
         ("1,234.567", "ja_JP", "1234.567"),
         ("1\u{202F}234,56", "fr_FR", "1234.56"),

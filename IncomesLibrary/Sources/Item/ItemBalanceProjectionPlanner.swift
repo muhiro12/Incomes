@@ -192,22 +192,13 @@ private extension ItemBalanceProjectionPlanner {
         repeatMonthSelections: Set<RepeatMonthSelection>
     ) -> [ItemStoredValues] {
         let calendar = Calendar.current
-        let selections = RepeatMonthSelectionRules.normalized(
+        let offsets = RepeatMonthSelectionRules.additionalMonthOffsets(
             repeatMonthSelections,
             baseDate: values.date,
             calendar: calendar
         )
-        let baseSelection = RepeatMonthSelectionRules.baseSelection(
-            baseDate: values.date,
-            calendar: calendar
-        )
-        let repeatValues: [ItemStoredValues] = sortedSelections(selections).compactMap { selection in
-            guard selection != baseSelection,
-                  let date = repeatDate(
-                    from: values.date,
-                    to: selection,
-                    calendar: calendar
-                  ) else {
+        let repeatValues: [ItemStoredValues] = offsets.compactMap { offset in
+            guard let date = calendar.date(byAdding: .month, value: offset, to: values.date) else {
                 return nil
             }
             return values.replacing(date: date)

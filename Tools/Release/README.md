@@ -190,9 +190,13 @@ Successful metadata validation does not authorize review submission or release.
    the source SHA, required action results, and uploaded build number in the
    Cloud build record. Apogee does not build or upload app binaries.
 5. Prepare the App Store version, locales, publication timing, and any review,
-   privacy, or subscription updates. `create-version` defaults to manual release;
-   pass `--release-type AFTER_APPROVAL` to preserve Incomes' automatic release
-   policy, or explicitly select another policy for the intended release.
+   privacy, or subscription updates. Before creating a version, use
+   `release-status` to read the previous published version's release type.
+   Pass that type explicitly to `create-version` unless the owner has chosen
+   a different option. For example, use `--release-type AFTER_APPROVAL` when
+   the previous version released automatically after approval. For `SCHEDULED`,
+   use the intended future date for this version with `--earliest-release-date`.
+   After creation, read back the release type and any scheduled date.
    `update-version-settings` can change copyright or release policy. Both
    commands plan first and apply only when approved.
    Locale creation and review declarations stay in App Store Connect.

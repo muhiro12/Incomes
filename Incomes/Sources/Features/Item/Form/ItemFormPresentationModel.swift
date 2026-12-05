@@ -8,7 +8,6 @@ final class ItemFormPresentationModel {
         case dismiss
     }
 
-    var dialogRoute: ItemFormDialogRoute?
     var sheetRoute: ItemFormSheetRoute?
     var errorMessage: String?
     var projection = ItemBalanceProjectionReviewState()
@@ -23,7 +22,7 @@ final class ItemFormPresentationModel {
             hasSubmitted = true
             return .dismiss
         case .presentScopeSelection:
-            dialogRoute = .repeating
+            sheetRoute = .repeatScope
             return .idle
         case let .presentError(message):
             errorMessage = message
@@ -42,14 +41,6 @@ final class ItemFormPresentationModel {
 
     func endSubmission() {
         isSubmitting = false
-    }
-
-    func clearDialog(
-        _ route: ItemFormDialogRoute
-    ) {
-        if dialogRoute == route {
-            dialogRoute = nil
-        }
     }
 
     func clearError() {

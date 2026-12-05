@@ -115,6 +115,63 @@ the model itself performs reliable calendar arithmetic or reads arbitrary prose
 correctly. Description/category meaning and physical-device performance remain
 outside this evaluation.
 
+## Transaction input model comparison, December 2026
+
+For [#432](https://github.com/muhiro12/Incomes/issues/432), an isolated evaluation
+app used the Incomes bundle identifier and PCC entitlement on an iOS 27.2
+Simulator. Both models received the same 11 synthetic Japanese and English
+inputs, twice each. Each request used a fresh session, greedy sampling, the same
+locale and reference day, and the production prompt, generated type and
+normalization from `b5b5ac0b`. Expected answers stayed outside the app.
+Inputs included purchases, income, zero and missing amounts, an ambiguous month,
+fractional amounts, two receipts, an uncertain payment direction and two copied
+items with multiline descriptions.
+
+| Observation | On device | Private Cloud Compute |
+| --- | ---: | ---: |
+| Original scored fields all matched, including nonempty content | 22/22 | 20/22 |
+| Date, income, outgo and unknown-amount state matched | 22/22 | 22/22 |
+| Receipt description contained just the merchant name | 0/4 | 4/4 |
+| Copied description and category preserved verbatim | 4/4 | 4/4 |
+
+For the receipts, the local model included settlement rows in the description.
+PCC produced concise merchant names. For the English example with an unknown
+payment direction, PCC returned empty content twice. The ordinary app would
+reject that draft at validation. The standalone comparison inspected normalized
+output and did not exercise the editor, actual OCR, quota exhaustion or recovery
+from a network failure.
+
+Keep transaction entry on device for now. These cases identified a specific
+receipt-description benefit and a failure on ordinary prose, with no improvement
+in the scored financial fields. Reconsider an explicit PCC option if a broader
+receipt sample shows fewer corrections after improving local descriptions.
+Device signing and distribution need separate verification.
+Monthly browsing has no PCC route.
+
+### Receipt description follow-up
+
+The original Mac evaluator matched all 39 cases with its existing criteria.
+After requiring the merchant alone as the description on the two receipt
+fixtures, the same outputs matched 37/39. Both receipts still had the correct
+payment date and total. This change to scoring makes a visible correction in
+the editor count as a failure.
+
+A trial that distinguished receipt descriptions from copied item descriptions
+in both the instructions and the generated type matched 70/78 on the Mac. Both
+runs returned the two expected merchant names. Both also read 12 earned points
+as the expense on a receipt whose discounted total was 1,200, and truncated
+three explicitly supplied multiline descriptions. Keep the existing production
+instructions and generated type.
+
+The amount validator now excludes recognized standalone earned-points rows as
+evidence for a monetary value. A matching value on a separate payment row can
+still support that amount. If the only match is the points row, the ordinary
+invalid-result flow lets the person review the source or enter the item
+manually. Replaying the observed model expression against the same receipt
+rejected `12` and accepted `1,200`. With the production prompt and this validator,
+a fresh Mac run completed 39/39 requests. All scored financial fields matched.
+The two merchant descriptions remained the only mismatches (37/39 overall).
+
 ## Evidence boundary
 
 A validator can reject an invalid date or an inexact amount. It cannot establish

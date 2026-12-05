@@ -13,6 +13,11 @@ struct ContentItemListView {
     @Environment(\.ledgerIdentifier)
     private var ledgerIdentifier
 
+    @Environment(MainNavigationRouter.self)
+    private var router
+    @Query private var contentTags: [Tag]
+    @State private var renameRequest: ContentRenameOperations.Review?
+
     @Environment(Tag.self)
     private var tag
     @Environment(IncomesTipController.self)
@@ -20,30 +25,34 @@ struct ContentItemListView {
 
     @AppStorage(\.isSubscribeOn)
     private var isSubscribeOn
+
+    private let refineSearch: (() -> Void)?
+
+    init(name: String, refineSearch: (() -> Void)? = nil) {
+        self.refineSearch = refineSearch
+        _contentTags = .init(.tags(.nameIs(name, type: .content)))
+    }
 }
 
 extension ContentItemListView: View {
     var body: some View {
-        let currentYearStrings = yearStrings
-        let firstYearString = currentYearStrings.first
-
-        List {
-            ForEach(currentYearStrings, id: \.self) { yearString in
-                ItemListSection(
-                    .items(.tagAndYear(tag: tag, yearString: yearString), ledgerIdentifier: ledgerIdentifier),
-                    title: .init(
-                        yearString
-                            .dateValueWithoutLocale(.yyyy)?
-                            .stringValue(.yyyy) ?? ""
-                    ),
-                    showsItemDetailTip: yearString == firstYearString
+        let items = ContentRenameOperations.items(
+            tags: contentTags,
+            named: tag.name,
+            ledgerIdentifier: ledgerIdentifier
+        )
+        Group {
+            if let refineSearch {
+                let sections = SearchResultOperations.sections(for: items)
+                SearchResultContent(
+                    sections: sections,
+                    firstItemID: sections.first?.items.first?.persistentModelID,
+                    refineSearch: refineSearch
                 )
-                if !isSubscribeOn {
-                    AdvertisementSection(.media)
-                }
+            } else {
+                yearlyList(items)
             }
         }
-        .listStyle(.grouped)
         .navigationTitle(tag.displayName)
         .tagEntityIdentifier(tag)
         .task(id: items.count) {
@@ -52,22 +61,47 @@ extension ContentItemListView: View {
             }
             tipController.donateDidViewItemList()
         }
+        .sheet(item: $renameRequest) { request in
+            ContentRenameSheet(request: request) { target in
+                if refineSearch != nil {
+                    router.selectSearchPredicate(.tagIs(target))
+                } else {
+                    router.selectedTag = target
+                }
+            }
+            .incomesSheetPresentation()
+        }
         .toolbar {
+            ToolbarItem {
+                Button("Rename", systemImage: "pencil") {
+                    renameRequest = .init(tag: tag, items: items, owner: ledgerIdentifier)
+                }
+                .disabled(items.isEmpty)
+                .ledgerWriteAccess(owner: ledgerIdentifier)
+            }
             ItemCountStatusToolbarItem(count: items.count)
         }
         .toolbar {
             CreateItemToolbarContent()
         }
     }
-}
 
-private extension ContentItemListView {
-    var items: [Item] {
-        TagQueryOperations.items(for: tag, ledgerIdentifier: ledgerIdentifier)
-    }
-
-    var yearStrings: [String] {
-        TagQueryOperations.yearStrings(for: tag, ledgerIdentifier: ledgerIdentifier)
+    private func yearlyList(_ items: [Item]) -> some View {
+        let yearlyItems = Dictionary(grouping: items) { $0.localDate.stringValueWithoutLocale(.yyyy) }
+        let years = yearlyItems.keys.sorted(by: >)
+        return List {
+            ForEach(years, id: \.self) { year in
+                TagItemListSection(
+                    items: yearlyItems[year] ?? [],
+                    yearString: year,
+                    showsItemDetailTip: year == years.first
+                )
+                if !isSubscribeOn {
+                    AdvertisementSection(.media)
+                }
+            }
+        }
+        .listStyle(.grouped)
     }
 }
 
@@ -78,8 +112,9 @@ private extension ContentItemListView {
         if let tag = tags.first(where: { previewTag in
             previewTag.type == .content
         }) {
-            ContentItemListView()
+            ContentItemListView(name: tag.name)
                 .environment(tag)
+                .environment(MainNavigationRouter())
         }
     }
 }

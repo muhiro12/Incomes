@@ -72,7 +72,7 @@ private enum ItemInferenceProbe {
         ) {
             prompt
         }
-        return try output(generated: response.content, input: input, instructions: instructions, prompt: prompt)
+        return output(generated: response.content, input: input, instructions: instructions, prompt: prompt)
     }
 
     private static func output(

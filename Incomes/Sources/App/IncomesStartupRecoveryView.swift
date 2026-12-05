@@ -52,7 +52,7 @@ struct IncomesStartupRecoveryView: View {
     }
     .environment(
         MainActor.assumeIsolated {
-            IncomesLogging.makeBootstrap()
+            IncomesLogging.makePreviewBootstrap()
         }
     )
 }

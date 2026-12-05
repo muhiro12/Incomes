@@ -5,16 +5,16 @@ struct YearlyDuplicationPreviewSection: View {
 
     var body: some View {
         Section("Preview") {
-            Text("Groups: \(plan.groups.count)")
-            Text("Items: \(plan.entries.count)")
-            if plan.skippedDuplicateCount > .zero {
-                Text("Skipped duplicates: \(plan.skippedDuplicateCount)")
-                    .foregroundStyle(.secondary)
+            LabeledContent("Groups") {
+                Text(plan.groups.count, format: .number)
             }
-            if !plan.groups.isEmpty {
-                Text("Select a proposal to edit or create it directly.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            LabeledContent("Items") {
+                Text(plan.entries.count, format: .number)
+            }
+            if plan.skippedDuplicateCount > .zero {
+                LabeledContent("Skipped duplicates") {
+                    Text(plan.skippedDuplicateCount, format: .number)
+                }
             }
         }
     }

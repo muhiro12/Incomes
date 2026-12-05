@@ -18,21 +18,18 @@ struct OrphanTagView: View {
 
     var body: some View {
         List {
-            Section("Display Name") {
-                Text(tag.displayName)
-            }
-            Section("Name") {
-                Text(!tag.name.isEmpty ? tag.name : "(empty)")
-            }
-            if let type = tag.type {
-                Section("Type") {
-                    Text(typeTitle(type))
+            Section {
+                LabeledContent("Display Name", value: tag.displayName)
+                LabeledContent("Name", value: !tag.name.isEmpty ? tag.name : "(empty)")
+                if let type = tag.type {
+                    LabeledContent("Type") {
+                        Text(typeTitle(type))
+                    }
                 }
-            }
-            Section("Items") {
-                Text("0")
-            }
-            Section("Description") {
+                LabeledContent("Items") {
+                    Text(0, format: .number)
+                }
+            } footer: {
                 Text("This unused tag is no longer referenced by any items.")
             }
         }
@@ -62,20 +59,7 @@ struct OrphanTagView: View {
             Text("Are you sure you want to delete this orphan tag? This action cannot be undone.")
         }
         .navigationTitle(tag.displayName)
-        .alert("Unable to Organize Tags", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                }
-            }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage, title: Text("Unable to Organize Tags"))
         .toolbar {
             ToolbarItem {
                 Button(role: .destructive) {

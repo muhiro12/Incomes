@@ -46,25 +46,7 @@ extension CategoryRenameSheet {
         .onDisappear {
             saveTask?.cancel()
         }
-        .alert(
-            "Error",
-            isPresented: Binding(
-                get: {
-                    errorMessage != nil
-                },
-                set: { isPresented in
-                    if !isPresented {
-                        errorMessage = nil
-                    }
-                }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage)
     }
 }
 

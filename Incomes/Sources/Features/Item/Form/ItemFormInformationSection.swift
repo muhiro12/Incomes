@@ -22,6 +22,8 @@ struct ItemFormInformationSection: View {
                 field: .content,
                 focusedField: focusedField
             )
+        }
+        Section {
             ItemFormAmountRows(
                 income: $income,
                 outgo: $outgo,
@@ -29,9 +31,14 @@ struct ItemFormInformationSection: View {
                 isOutgoValid: isOutgoValid,
                 focusedField: focusedField
             )
+        } header: {
+            Text("Income and Outgo")
+        } footer: {
             if let rejection = incomeRejection ?? outgoRejection {
                 ItemFormAmountValidationMessage(rejection: rejection)
             }
+        }
+        Section("Classification and Order") {
             ItemFormTextFieldRow(
                 title: "Category",
                 text: $model.category,

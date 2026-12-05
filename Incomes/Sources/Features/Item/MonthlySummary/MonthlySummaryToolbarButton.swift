@@ -2,12 +2,12 @@ import SwiftUI
 
 @available(iOS 26.0, *)
 struct MonthlySummaryToolbarButton: View {
+    @State private var cachedSummary: MonthlySummarySection.CachedSummary?
     @State private var isPopoverPresented = false
 
-    let generatedSummary: MonthlySummaryResult?
-    let isGenerating: Bool
-    let errorMessage: String?
-    let generateSummary: () -> Void
+    let date: Date
+    let currentItems: [Item]
+    let ledgerIdentifier: LedgerIdentifier
 
     var body: some View {
         Button {
@@ -17,11 +17,11 @@ struct MonthlySummaryToolbarButton: View {
         }
         .accessibilityLabel(Text("Monthly Summary"))
         .popover(isPresented: $isPopoverPresented, arrowEdge: .top) {
-            MonthlySummaryPopover(
-                generatedSummary: generatedSummary,
-                isGenerating: isGenerating,
-                errorMessage: errorMessage,
-                generateSummary: generateSummary
+            MonthlySummarySection(
+                date: date,
+                currentItems: currentItems,
+                ledgerIdentifier: ledgerIdentifier,
+                cachedSummary: $cachedSummary
             )
             .presentationCompactAdaptation(.popover)
         }

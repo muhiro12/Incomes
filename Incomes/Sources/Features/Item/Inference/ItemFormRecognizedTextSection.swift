@@ -20,7 +20,7 @@ struct ItemFormRecognizedTextSection: View {
         } header: {
             Text("Recognized Text")
         } footer: {
-            Text("We will extract date, amounts, content, and category from this text.")
+            Text("AI drafts this item on your device. It can make mistakes, so review the draft before saving.")
         }
     }
 }

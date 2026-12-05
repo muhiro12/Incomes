@@ -8,7 +8,7 @@ enum IncomesRemoteUpdateConfiguration {
     static let appStoreID = 1_584_472_982
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id1584472982")
 
-    static let announcements = RemoteAnnouncementStore()
+    static let announcements = IncomesAnnouncements(preferences: .init())
     static let operations: RemoteUpdateOperations = makeOperations()
 
     private static func makeOperations() -> RemoteUpdateOperations {
@@ -21,7 +21,7 @@ enum IncomesRemoteUpdateConfiguration {
         }
         do {
             let (responses, continuation) = AsyncStream<AnnouncementResponse>
-                .makeStream(bufferingPolicy: .bufferingNewest(1))
+                .makeStream()
             let controller = try MHRemoteUpdateController(
                 appStoreID: appStoreID,
                 configurationURL: configurationURL

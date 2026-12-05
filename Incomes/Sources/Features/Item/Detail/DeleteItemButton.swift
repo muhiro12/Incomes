@@ -49,7 +49,7 @@ extension DeleteItemButton: View {
         .ledgerWriteAccess(owner: item.ledgerIdentifier)
         .accessibilityLabel(Text("Delete Item"))
         .accessibilityHint(Text("Asks for confirmation before deleting this item."))
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             Text("Delete \(item.content)"),
             isPresented: $isDialogPresented

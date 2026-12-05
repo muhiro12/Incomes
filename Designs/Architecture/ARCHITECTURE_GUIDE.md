@@ -222,7 +222,9 @@ Current shared sync contract and snapshot services:
 
 See
 [0005-adapter-failure-surfacing-contract.md](../Decisions/0005-adapter-failure-surfacing-contract.md)
-for the repository-level contract.
+for the repository-level contract. The
+[June 2026 conformance audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/incomes-architecture-conformance-audit.md#corrected-drift)
+records the Watch sync failure that prompted the typed reply.
 
 ## SwiftData Boundary
 
@@ -331,83 +333,18 @@ scoped reads, Premium boundary, and pre-release compatibility limits. Durable
 product rationale lives in the
 [product principles](../Overviews/incomes-product-principles.md).
 
-## Current Hotspots and Minimal Refactor Plans
+## Adapter responsibilities
 
-1. App runtime integration should use the package-owned shells, and the
-   main navigation screen should stay decomposed into focused presentation
-   helpers.
-   Files:
-   - `Incomes/Sources/App/IncomesApp.swift`
-   - `Incomes/Sources/App/ContentView.swift`
-   - `Incomes/Sources/Features/Debug/Models/IncomesSampleData.swift`
-   - `Incomes/Sources/Platform/*`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationView.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationSidebarColumn.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationDetailColumn.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationSheetPresenter.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationRouter.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationSettingsCoordinator.swift`
-   - `Incomes/Sources/Features/Main/Views/MainNavigationYearDeletionModel.swift`
-   Minimal plan:
-   - Keep `IncomesPlatformEnvironmentFactory` focused on assembling
-     `MHAppRuntimeBootstrap`, `MHAppRoutePipeline<IncomesRoute>`,
-     `IncomesRouteBridge`, `MHReviewFlow`, and app services.
-   - Keep `ContentView` focused on UI state synchronization and update
-     alert presentation.
-   - Keep `MainNavigationView` as a thin `NavigationSplitView`
-     composition root that registers the route handler after loading
-     persisted state.
-   - Keep sidebar, list content, and sheet presentation split across
-     dedicated view files.
-   - Keep `MainNavigationRouter` limited to navigation state and route
-     application.
-   - Keep settings-dismissal deferral and similar flow sequencing in
-     `MainNavigationSettingsCoordinator` instead of expanding router
-     responsibility.
-
-2. Notification delivery contracts must keep shared payload and identifier
-   rules in the library while framework delivery stays adapter-owned.
-   File:
-   - `Incomes/Sources/Features/Notification/Services/NotificationService.swift`
-   - `Incomes/Sources/Features/Notification/Services/NotificationService+RouteDelivery.swift`
-   - `IncomesLibrary/Sources/Notification/NotificationRoutePayload.swift`
-   - `IncomesLibrary/Sources/Notification/UpcomingPaymentNotificationPresentation.swift`
-   Minimal plan:
-   - Keep payload codec, metadata keys, action route identifiers, and current
-     request identifier matching in
-     `IncomesLibrary`.
-   - Keep `UNUserNotificationCenter` categories, authorization, scheduling,
-     and content assembly in `NotificationService`.
-   - Keep notification response delivery in `NotificationService+RouteDelivery`
-     by decoding the shared payload contract and delivering route URLs through
-     `IncomesRouteBridge` instead of storing app-local pending routes.
-
-3. Generic mutation follow-up execution must stay separate from
-   feature-specific mutation projections.
-   Files:
-   - `Incomes/Sources/App/Workflows/IncomesMutationWorkflow.swift`
-   - `Incomes/Sources/Features/Item/Mutation/ItemMutationAdapterFactory.swift`
-   - `Incomes/Sources/Features/Item/Mutation/ItemFormSaveCoordinator.swift`
-   - `Incomes/Sources/Features/Settings/YearlyDuplication/Coordinators/YearlyDuplicationCoordinator.swift`
-   Minimal plan:
-   - Keep generic follow-up hint execution in
-     `IncomesMutationWorkflow`.
-   - Use `MHMutationWorkflow.runThrowing(... projection:)` directly in
-     coordinators instead of app-local wrapper APIs.
-   - Keep item mutation side effects out of the generic follow-up adapter.
-     `ItemMutationAdapterFactory` may assemble item-specific save/delete
-     adapters, but its public entrypoints should stay purpose-specific rather
-     than boolean-driven.
-   - Keep save-specific haptics and review scheduling explicit in the save
-     adapter path, and keep delete-specific adapters review-free.
-
-4. Watch sync should keep using the shared snapshot service rather than
-   reintroducing target-local snapshot or mutation rules.
-   Files:
-   - `Incomes/Sources/Platform/PhoneWatchBridge.swift`
-   - `Watch/Sources/Platform/Sync/WatchDataSyncer.swift`
-   - `IncomesLibrary/Sources/WatchSync/WatchSyncOperations.swift`
-   Minimal plan:
-   - Keep networking/timing in watch adapters.
-   - Keep response snapshot building, snapshot apply, and reconciliation in
-     `WatchSyncOperations`.
+- The app environment factory assembles runtime services. The main navigation
+  view registers its route handler after loading persisted state. The router
+  applies routes, and the settings coordinator sequences dismissal before a
+  route leaves Settings.
+- `NotificationService` owns authorization, scheduling, and delivery through
+  User Notifications. It decodes the library's shared payload and passes the
+  route URL through `IncomesRouteBridge`.
+- Mutation coordinators use `MHMutationWorkflow.runThrowing(... projection:)`.
+  The app workflow executes shared follow-up hints. Item-specific save and
+  delete adapters express their own side effects. Both emit success haptics. Only a
+  save schedules a review request.
+- The phone and Watch own WatchConnectivity transport and timing.
+  `WatchSyncOperations` builds and applies snapshots in the library.

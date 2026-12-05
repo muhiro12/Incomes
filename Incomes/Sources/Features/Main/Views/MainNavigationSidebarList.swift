@@ -34,9 +34,6 @@ struct MainNavigationSidebarList<Footer: View>: View {
                 }
             } else {
                 Section {
-                    Text("Select a Year")
-                        .foregroundStyle(.secondary)
-                } header: {
                     yearPicker
                 }
             }

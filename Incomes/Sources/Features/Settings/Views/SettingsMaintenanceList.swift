@@ -40,20 +40,7 @@ struct SettingsMaintenanceList: View {
                 .disabled(!canDeleteAll)
             }
         }
-        .alert("Error", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                }
-            }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage)
         .confirmationDialog(
             Text("Delete all"),
             isPresented: destructiveActionBinding(
