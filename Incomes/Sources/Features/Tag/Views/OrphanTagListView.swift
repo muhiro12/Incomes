@@ -105,20 +105,7 @@ extension OrphanTagListView {
             Text("Are you sure you want to delete all orphan tags? This action cannot be undone.")
         }
         .navigationTitle("Orphan Tags")
-        .alert("Unable to Organize Tags", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                }
-            }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage, title: Text("Unable to Organize Tags"))
         .toolbar {
             ToolbarItem {
                 if hasAnyOrphanTags {

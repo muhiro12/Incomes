@@ -65,20 +65,7 @@ extension SettingsListView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Settings")
-        .alert("Error", isPresented: .init(
-            get: { errorMessage != nil },
-            set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                }
-            }
-        )) {
-            Button("OK", role: .cancel) {
-                errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? "")
-        }
+        .messageAlert($errorMessage)
         .toolbar {
             ToolbarItem {
                 CloseButton()
@@ -112,7 +99,6 @@ private extension SettingsListView {
 
     var aboutSection: some View {
         SettingsAboutSection(
-            showTipsAgain: resetTips,
             openLicense: {
                 navigateToRoute(.settingsLicense)
             },
@@ -176,6 +162,7 @@ private extension SettingsListView {
                 }
             }
             notificationLink(model: model)
+            Button("Show tips again", action: resetTips)
         }
     }
 

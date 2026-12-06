@@ -20,25 +20,17 @@ public enum ItemCreationOperations {
     ) throws -> MutationResult<Item> {
         try input.validate()
         try LedgerOperations.requireAvailable(input.ledgerIdentifier, context: context)
-        let values = ItemStoredValues(formInput: input)
-        let item = try createItem(
+        let calendar = Calendar.current
+        let offsets = RepeatMonthSelectionRules.additionalMonthOffsets(
+            repeatMonthSelections,
+            baseDate: input.date,
+            calendar: calendar
+        )
+        return try createWithOutcome(
             context: context,
-            values: values,
-            repeatMonthSelections: repeatMonthSelections
-        )
-        let createdItems = try context.fetch(
-            .items(.repeatIDIs(item.repeatID), ledgerIdentifier: item.ledgerIdentifier)
-        )
-        let createdIDs = Set(createdItems.map(\.persistentModelID))
-        return .init(
-            value: item,
-            outcome: .init(
-                changedIDs: .init(created: createdIDs),
-                affectedDateRange: ItemMutationSupport.dateRange(
-                    from: createdItems.map(\.localDate)
-                ),
-                followUpHints: ItemMutationSupport.followUpHints
-            )
+            values: ItemStoredValues(formInput: input),
+            monthOffsets: offsets,
+            calendar: calendar
         )
     }
 
@@ -72,25 +64,11 @@ public enum ItemCreationOperations {
     ) throws -> MutationResult<Item> {
         try input.validate()
         try LedgerOperations.requireAvailable(input.ledgerIdentifier, context: context)
-        let values = ItemStoredValues(formInput: input)
-        let item = try createItem(
+        return try createWithOutcome(
             context: context,
-            values: values,
-            repeatCount: repeatCount
-        )
-        let createdItems = try context.fetch(
-            .items(.repeatIDIs(item.repeatID), ledgerIdentifier: item.ledgerIdentifier)
-        )
-        let createdIDs = Set(createdItems.map(\.persistentModelID))
-        return .init(
-            value: item,
-            outcome: .init(
-                changedIDs: .init(created: createdIDs),
-                affectedDateRange: ItemMutationSupport.dateRange(
-                    from: createdItems.map(\.localDate)
-                ),
-                followUpHints: ItemMutationSupport.followUpHints
-            )
+            values: ItemStoredValues(formInput: input),
+            monthOffsets: (0..<repeatCount).dropFirst(),
+            calendar: .current
         )
     }
 
@@ -122,129 +100,43 @@ public enum ItemCreationOperations {
 }
 
 private extension ItemCreationOperations {
-    static func createItem(
+    static func createWithOutcome(
         context: ModelContext,
         values: ItemStoredValues,
-        repeatCount: Int
-    ) throws -> Item {
-        var items = [Item]()
+        monthOffsets: some Sequence<Int>,
+        calendar: Calendar
+    ) throws -> MutationResult<Item> {
         let repeatID = UUID()
-        let item = try Item.create(
-            context: context,
-            values: values,
-            repeatID: repeatID
-        )
-        items.append(item)
-        for index in 0..<repeatCount {
-            guard index > .zero else {
-                continue
-            }
-            guard let repeatingDate = Calendar.current.date(
-                byAdding: .month,
-                value: index,
-                to: values.date
-            ) else {
+        let item = try Item.create(context: context, values: values, repeatID: repeatID)
+        var items = [item]
+        for offset in monthOffsets {
+            guard let date = calendar.date(byAdding: .month, value: offset, to: values.date) else {
                 assertionFailure()
                 continue
             }
             let repeatItem = try Item.create(
                 context: context,
-                values: values.replacing(date: repeatingDate),
+                values: values.replacing(date: date),
                 repeatID: repeatID
             )
             items.append(repeatItem)
         }
         items.forEach(context.insert)
         try BalanceCalculator.calculate(in: context, for: items)
-        return item
-    }
 
-    static func createItem(
-        context: ModelContext,
-        values: ItemStoredValues,
-        repeatMonthSelections: Set<RepeatMonthSelection>
-    ) throws -> Item {
-        let calendar = Calendar.current
-        let selections = RepeatMonthSelectionRules.normalized(
-            repeatMonthSelections,
-            baseDate: values.date,
-            calendar: calendar
+        let createdItems = try context.fetch(
+            .items(.repeatIDIs(item.repeatID), ledgerIdentifier: item.ledgerIdentifier)
         )
-        let repeatID = UUID()
-        let item = try Item.create(
-            context: context,
-            values: values,
-            repeatID: repeatID
-        )
-        let items = try [item] + repeatMonthItems(
-            context: context,
-            values: values,
-            repeatID: repeatID,
-            selections: selections,
-            calendar: calendar
-        )
-
-        items.forEach(context.insert)
-        try BalanceCalculator.calculate(in: context, for: items)
-        return item
-    }
-
-    static func repeatMonthItems(
-        context: ModelContext,
-        values: ItemStoredValues,
-        repeatID: UUID,
-        selections: Set<RepeatMonthSelection>,
-        calendar: Calendar
-    ) throws -> [Item] {
-        let baseSelection = RepeatMonthSelectionRules.baseSelection(
-            baseDate: values.date,
-            calendar: calendar
-        )
-        return try sortedSelections(selections).compactMap { selection in
-            guard selection != baseSelection else {
-                return nil
-            }
-            guard let repeatingDate = repeatDate(
-                from: values.date,
-                to: selection,
-                calendar: calendar
-            ) else {
-                assertionFailure()
-                return nil
-            }
-            return try Item.create(
-                context: context,
-                values: values.replacing(date: repeatingDate),
-                repeatID: repeatID
+        let createdIDs = Set(createdItems.map(\.persistentModelID))
+        return .init(
+            value: item,
+            outcome: .init(
+                changedIDs: .init(created: createdIDs),
+                affectedDateRange: ItemMutationSupport.dateRange(
+                    from: createdItems.map(\.localDate)
+                ),
+                followUpHints: ItemMutationSupport.followUpHints
             )
-        }
-    }
-
-    static func sortedSelections(
-        _ selections: Set<RepeatMonthSelection>
-    ) -> [RepeatMonthSelection] {
-        selections.sorted { left, right in
-            if left.year != right.year {
-                return left.year < right.year
-            }
-            return left.month < right.month
-        }
-    }
-
-    static func repeatDate(
-        from baseDate: Date,
-        to selection: RepeatMonthSelection,
-        calendar: Calendar
-    ) -> Date? {
-        let monthOffset = RepeatMonthSelectionRules.monthOffset(
-            from: baseDate,
-            to: selection,
-            calendar: calendar
-        )
-        return calendar.date(
-            byAdding: .month,
-            value: monthOffset,
-            to: baseDate
         )
     }
 }

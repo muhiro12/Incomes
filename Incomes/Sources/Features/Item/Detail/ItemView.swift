@@ -9,8 +9,8 @@ struct ItemView {
     @Environment(\.isPresented)
     private var isPresented
 
-    @AppStorage(\.isDebugOn)
-    private var isDebugOn
+    @Environment(MHLoggingBootstrap.self)
+    private var logging
     @Environment(\.mhDesignMetrics)
     private var designMetrics
 }
@@ -19,7 +19,7 @@ extension ItemView: View {
     var body: some View {
         List {
             ItemSection()
-            if isDebugOn {
+            if logging.isDiagnosticModeEnabled {
                 DebugSection()
             }
             Section {

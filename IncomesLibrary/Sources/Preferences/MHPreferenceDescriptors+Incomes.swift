@@ -29,12 +29,11 @@ public extension MHPreferenceDescriptors {
         )
     }
 
-    /// Debug mode preference persisted in the standard defaults domain.
-    var isDebugOn: MHBoolPreferenceDescriptor {
+    /// IDs of published announcements already viewed on this device.
+    var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
         .init(
-            storageKey: IncomesUserDefaultsKeys.Standard.isDebugOn.rawValue,
-            defaultSelection: .standard,
-            default: false
+            storageKey: IncomesUserDefaultsKeys.Standard.readAnnouncementIDs.rawValue,
+            defaultSelection: .standard
         )
     }
 

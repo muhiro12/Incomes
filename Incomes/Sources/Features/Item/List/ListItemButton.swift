@@ -75,7 +75,7 @@ struct ListItemButton: View {
                 detailPresentationDetent: $detailPresentationDetent
             )
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             Text("Delete \(item.content)"),
             isPresented: $isDeletePresented

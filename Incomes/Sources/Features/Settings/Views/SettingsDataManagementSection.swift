@@ -4,8 +4,10 @@ struct SettingsDataManagementSection: View {
     let duplicateYearItems: () -> Void
 
     var body: some View {
-        Section {
+        Section("Manage items") {
             duplicateYearItemsButton
+        }
+        Section("Import and Export") {
             NavigationLink {
                 DataExportView()
             } label: {
@@ -16,8 +18,6 @@ struct SettingsDataManagementSection: View {
             } label: {
                 Label("Import data", systemImage: "square.and.arrow.down")
             }
-        } header: {
-            Text("Manage items")
         }
     }
 }

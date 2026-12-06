@@ -1,11 +1,12 @@
 import SwiftUI
 
-private struct ItemDeletionErrorAlert: ViewModifier {
+private struct MessageAlert: ViewModifier {
+    let title: Text
     @Binding var message: String?
 
     func body(content: Content) -> some View {
         content.alert(
-            "Error",
+            title,
             isPresented: .init(
                 get: {
                     message != nil
@@ -27,7 +28,7 @@ private struct ItemDeletionErrorAlert: ViewModifier {
 }
 
 extension View {
-    func itemDeletionErrorAlert(_ message: Binding<String?>) -> some View {
-        modifier(ItemDeletionErrorAlert(message: message))
+    func messageAlert(_ message: Binding<String?>, title: Text = Text("Error")) -> some View {
+        modifier(MessageAlert(title: title, message: message))
     }
 }

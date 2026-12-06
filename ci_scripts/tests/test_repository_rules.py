@@ -88,6 +88,29 @@ class SwiftLintTests(unittest.TestCase):
                     args = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("[")]
                     self.assertEqual(args, [["lint", "--quiet", "--no-cache", *flags, "Tracked.swift", "New File.swift"]])
 
+    def test_format_stops_if_git_cannot_list_all_swift_files(self):
+        shutil.copytree(REPOSITORY / "ci_scripts", self.root / "ci_scripts")
+        (self.root / "Tracked.swift").touch()
+        self.git(self.root, "add", "Tracked.swift")
+        tools = self.root / "bin"
+        tools.mkdir()
+        git = tools / "git"
+        git.write_text(
+            '#!/bin/sh\n'
+            'if [ "$1" = ls-files ] && [ "$3" = "$FAIL_OPTION" ]; then exit 8; fi\n'
+            'exec "$REAL_GIT" "$@"\n'
+        )
+        git.chmod(0o700)
+        for option in ("--", "--others"):
+            with self.subTest(option=option):
+                result = subprocess.run(
+                    ["bash", "ci_scripts/tasks/format_swift.sh"], cwd=self.root, capture_output=True, text=True,
+                    env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "REAL_GIT": shutil.which("git"),
+                         "FAIL_OPTION": option, "CI_SWIFT_PACKAGE_DIR": str(self.cache)},
+                )
+                self.assertEqual(result.returncode, 8, result.stdout + result.stderr)
+                self.assertNotIn("Formatting Swift files", result.stdout)
+
     def test_actual_version_mismatch_is_incomplete(self):
         self.binary.write_text(f"#!{sys.executable}\nprint('0.65.2')\n")
         with self.assertRaisesRegex(ValueError, "actual SwiftLint binary version"):
@@ -127,20 +150,40 @@ class SwiftLintTests(unittest.TestCase):
 
 class BoundarySearchTests(unittest.TestCase):
     def test_search_match_absence_and_failure_have_distinct_results(self):
-        # Run the complete actual scripts. A shell rg function injects failure
-        # after the normal metadata inputs, without changing repository files.
         native = shutil.which("rg")
         self.assertIsNotNone(native)
-        for name in ("check_incomes_architecture_boundaries.sh", "check_mhplatform_boundaries.sh"):
-            script = REPOSITORY / "ci_scripts/tasks" / name
-            for mode in ("normal", "scan_failure", "predicate_failure"):
+        run_with_rg = """
+            rg() {
+                if [[ $1 == --line-number ]]; then
+                    case "$RULE_TEST_MODE" in
+                        scan_failure) return 2 ;;
+                        match) echo "fixture.swift:1:forbidden"; return 0 ;;
+                    esac
+                elif [[ $RULE_TEST_MODE == predicate_failure ]]; then
+                    return 2
+                fi
+                "$RULE_TEST_RG" "$@"
+            }
+            export -f rg
+            bash "$RULE_TEST_SCRIPT"
+        """
+        for name in ("incomes_architecture_boundaries", "mhplatform_boundaries",
+                     "operations_boundaries", "models_directory_consistency"):
+            script = REPOSITORY / f"ci_scripts/tasks/check_{name}.sh"
+            results = {"normal": 0, "match": 1, "scan_failure": 2}
+            if name == "mhplatform_boundaries":
+                results["predicate_failure"] = 2
+            for mode, expected in results.items():
                 with self.subTest(script=name, mode=mode):
-                    code = 'rg() { if [[ "$RULE_TEST_MODE" == "normal" || ( "$RULE_TEST_MODE" == "scan_failure" && "$1" != "--line-number" ) ]]; then "$RULE_TEST_RG" "$@"; else return 2; fi; }; export -f rg; bash "$RULE_TEST_SCRIPT"'
-                    q = subprocess.run(["bash", "-c", code], cwd=REPOSITORY, capture_output=True, text=True,
-                        env={**os.environ, "RULE_TEST_MODE": mode, "RULE_TEST_RG": native, "RULE_TEST_SCRIPT": str(script)})
-                    self.assertEqual(q.returncode, 0 if mode == "normal" else 2, q.stdout + q.stderr)
-                    if mode != "normal":
-                        self.assertIn("search incomplete", q.stderr)
+                    result = subprocess.run(
+                        ["bash", "-c", run_with_rg], cwd=REPOSITORY, capture_output=True, text=True,
+                        env={**os.environ, "RULE_TEST_MODE": mode, "RULE_TEST_RG": native, "RULE_TEST_SCRIPT": str(script)},
+                    )
+                    self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                    if expected == 2:
+                        self.assertIn("search incomplete", result.stderr)
+                    elif expected == 1:
+                        self.assertIn("fixture.swift:1:forbidden", result.stderr)
 
 
 if __name__ == "__main__":

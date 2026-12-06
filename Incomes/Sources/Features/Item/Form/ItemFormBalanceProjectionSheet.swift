@@ -210,7 +210,10 @@ private extension ItemFormBalanceProjectionSheet {
             LabeledContent("Affected Items") {
                 Text(review.changedItemCount, format: .number)
             }
-            if let affectedDateRange = review.affectedDateRange {
+            if review.showsRepeatMonths {
+                ItemEditCoverageRows(coverage: review.editMonthCoverage)
+            }
+            if !review.showsRepeatMonths || review.movesEditedItem, let affectedDateRange = review.affectedDateRange {
                 LabeledContent("Affected Dates") {
                     Text(
                         verbatim: ItemFormBalanceProjectionFormatting.dateRangeText(

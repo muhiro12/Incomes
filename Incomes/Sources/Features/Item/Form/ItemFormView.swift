@@ -159,32 +159,13 @@ extension ItemFormView {
                 tipController: tipController
             )
         )
-        .confirmationDialog(
-            "This is a repeating item.",
-            isPresented: isDialogPresented(.repeating),
-            titleVisibility: .visible
-        ) {
-            Button("Save for this item only") {
-                Task { @MainActor in
-                    await requestSave(scope: .thisItem)
-                }
-            }
-            Button("Save for future items") {
-                Task { @MainActor in
-                    await requestSave(scope: .futureItems)
-                }
-            }
-            Button("Save for all items") {
-                Task { @MainActor in
-                    await requestSave(scope: .allItems)
-                }
-            }
-            Button("Cancel", role: .cancel) {
-                // no-op
-            }
-        }
         .sheet(item: $presentation.sheetRoute) { route in
             switch route {
+            case .repeatScope:
+                if let item {
+                    ItemEditScopeSheet(item: item, onSave: saveReviewedScope)
+                        .incomesSheetPresentation()
+                }
             case .assist:
                 if #available(iOS 26.0, *) {
                     NavigationStack {

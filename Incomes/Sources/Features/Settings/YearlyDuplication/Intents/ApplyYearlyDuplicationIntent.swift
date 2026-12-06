@@ -76,9 +76,7 @@ struct ApplyYearlyDuplicationIntent: AppIntent {
         } catch {
             logger.error(
                 "apply_yearly_duplication.failed",
-                metadata: metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }

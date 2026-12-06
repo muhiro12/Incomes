@@ -15,7 +15,7 @@ struct YearlyDuplicationProposalsSection: View {
     let create: (YearlyItemDuplicationGroup) -> Void
 
     var body: some View {
-        Section("Proposals") {
+        Section {
             if plan.groups.isEmpty {
                 YearlyDuplicationNoProposalsView()
             } else {
@@ -40,6 +40,12 @@ struct YearlyDuplicationProposalsSection: View {
                         }
                     )
                 }
+            }
+        } header: {
+            Text("Proposals")
+        } footer: {
+            if !plan.groups.isEmpty {
+                Text("Select a proposal to edit or create it directly.")
             }
         }
     }

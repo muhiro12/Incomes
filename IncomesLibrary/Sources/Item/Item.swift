@@ -149,6 +149,12 @@ extension IncomesSchemaV2 {
             ] + ownershipTags
         }
 
+        /// Updates the stored description and its derived relationship together.
+        func renameContent(to tag: Tag) {
+            content = tag.name
+            tags = (tags ?? []).filter { $0.type != .content } + [tag]
+        }
+
         /// Updates the computed balance field.
         public func modify(balance: Decimal) {
             self.balance = balance

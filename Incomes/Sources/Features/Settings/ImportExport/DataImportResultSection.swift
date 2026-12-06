@@ -5,7 +5,7 @@ struct DataImportResultSection: View {
     let chooseAnotherFile: () -> Void
 
     var body: some View {
-        Section {
+        Section("Import complete") {
             LabeledContent("Added items") {
                 Text(result.addedCount, format: .number)
             }
@@ -17,9 +17,10 @@ struct DataImportResultSection: View {
                     Text(result.changedLedgerCount, format: .number)
                 }
             }
+        }
+
+        Section {
             Button("Import another file", action: chooseAnotherFile)
-        } header: {
-            Text("Import complete")
         }
     }
 }

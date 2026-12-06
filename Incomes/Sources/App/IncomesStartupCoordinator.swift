@@ -133,11 +133,7 @@ private extension IncomesStartupCoordinator {
         )
         startupLogger.critical(
             "startup.failed",
-            metadata: startupFailureMetadata.merging(
-                IncomesLogging.errorMetadata(error)
-            ) { current, _ in
-                current
-            }
+            metadata: IncomesLogging.errorMetadata(error, context: startupFailureMetadata)
         )
     }
 }

@@ -57,8 +57,10 @@ detail view or the items of a list.
   and share and copy link, with delete on sidebar rows. Kept.
 - Search category and content rows: apply filter and copy name. Kept.
 - Duplicate tag rows: open and copy name, then resolve. Reordered so the
-  destructive resolve action is last; resolve stays visible in section
-  headers.
+  destructive resolve action is last. Resolve finds matching duplicates for the
+  group and asks for confirmation. Merge acts on the tags selected in the
+  comparison screen. Both use the merge symbol. Section headers also offer a
+  visible Resolve All action scoped to that tag type.
 - Item rows in duplicate tag comparison show one stored item and offer the
   standard item context menu. Annotate the item row with its `ItemEntity`.
 - Year and ledger picker menus change navigation scope and offer no action
@@ -77,6 +79,7 @@ detail view or the items of a list.
 
 ## References
 
+- [November 2026 action label and symbol audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/action-label-symbol-audit.md)
 - <https://developer.apple.com/documentation/swiftui/view/appentityidentifier(_:)>
 - <https://developer.apple.com/documentation/appintents/adopting-app-intents-to-support-system-experiences>
 - <https://developer.apple.com/videos/play/wwdc2026/278/>

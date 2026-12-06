@@ -41,9 +41,7 @@ enum YearlyDuplicationCoordinator {
         } catch {
             logger.error(
                 "yearly_duplication.preview_failed",
-                metadata: metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
-                    current
-                }
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }
@@ -101,7 +99,7 @@ enum YearlyDuplicationCoordinator {
         } catch {
             logger.error(
                 "yearly_duplication.apply_failed",
-                metadata: failureMetadata(metadata, error: error)
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }
@@ -188,15 +186,6 @@ private extension YearlyDuplicationCoordinator {
                 ("created_count", IncomesLogging.count(result.createdCount))
             )
         ) { current, _ in
-            current
-        }
-    }
-
-    static func failureMetadata(
-        _ metadata: [String: String],
-        error: any Error
-    ) -> [String: String] {
-        metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
             current
         }
     }

@@ -2,22 +2,25 @@ import MHPlatform
 import SwiftUI
 
 struct DebugListView: View {
-    @AppStorage(\.isDebugOn)
-    private var isDebugOn
+    @Environment(MHLoggingBootstrap.self)
+    private var logging
 
     private let navigateToRoute: (DebugRoute) -> Void
 
     var body: some View {
         List {
             Section {
+                Toggle("Diagnostic Mode", isOn: Binding(
+                    get: { logging.isDiagnosticModeEnabled },
+                    set: { logging.setDiagnosticModeEnabled($0) }
+                ))
                 navigationButton("Log Console", route: .diagnostics)
             } footer: {
-                Text("Logs are stored on this device. Review them before sharing.")
+                Text("Show extra item details and record detailed logs on this device. Review logs before sharing.")
             }
             Section {
                 navigationButton("All Items", route: .allItems)
                 navigationButton("All Tags", route: .allTags)
-                Toggle("Show Item Debug Information", isOn: $isDebugOn)
             } footer: {
                 Text("Inspection does not change your saved items.")
             }

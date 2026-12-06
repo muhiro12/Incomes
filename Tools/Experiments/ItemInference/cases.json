@@ -323,7 +323,8 @@
       "date": "20261112",
       "income": "0",
       "outgo": "7.35",
-      "hasUnspecifiedAmount": false
+      "hasUnspecifiedAmount": false,
+      "content": "SYNTHETIC CAFE"
     }
   },
   {
@@ -356,7 +357,8 @@
       "date": "20261112",
       "income": "0",
       "outgo": "2300",
-      "hasUnspecifiedAmount": false
+      "hasUnspecifiedAmount": false,
+      "content": "架空雑貨店"
     }
   }
 ]

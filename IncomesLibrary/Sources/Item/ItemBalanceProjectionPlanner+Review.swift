@@ -169,34 +169,10 @@ private extension ItemBalanceProjectionPlanner {
                 from: plan.balancedExistingRows,
                 dateRange: plan.projectionDateRange
             ) ?? .zero,
-            records: recordSignatures(from: plan.existingItems),
-            affectedRecords: recordSignatures(from: affectedItems),
+            records: ItemBalanceProjectionReview.RecordSignature.sorted(from: plan.existingItems),
+            affectedRecords: ItemBalanceProjectionReview.RecordSignature.sorted(from: affectedItems),
             ledgerIdentifier: ledgerIdentifier
         )
-    }
-
-    static func recordSignatures(
-        from items: [Item]
-    ) -> [ItemBalanceProjectionReview.RecordSignature] {
-        items.map { item in
-            ItemBalanceProjectionReview.RecordSignature(
-                itemID: item.persistentModelID,
-                repeatID: item.repeatID,
-                utcDate: item.utcDate,
-                content: item.content,
-                category: item.category?.name ?? "",
-                income: item.income,
-                outgo: item.outgo,
-                priority: item.priority,
-                ledgerIdentifier: item.ledgerIdentifier
-            )
-        }
-        .sorted(using: ItemOrdering.descriptors(
-            date: \.utcDate,
-            priority: \.priority,
-            content: \.content,
-            identity: \.itemID
-        ))
     }
 
     static func balancedRows(

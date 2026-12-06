@@ -14,16 +14,18 @@ struct DataExportView: View {
             DataExportSummarySection(overview: overview, additionalLedgerCount: ledgerTags.count)
             Section {
                 DataExportButton(title: "Export", items: items, hasAdditionalLedgers: !ledgerTags.isEmpty)
-                if items.isEmpty, ledgerTags.isEmpty {
-                    Text("No items to export.")
-                }
             } footer: {
-                Text(
-                    """
-                    When moving to another device, import the file soon after export. \
-                    Future versions of Incomes may not support older file formats.
-                    """
-                )
+                VStack(alignment: .leading) {
+                    if items.isEmpty, ledgerTags.isEmpty {
+                        Text("No items to export.")
+                    }
+                    Text(
+                        """
+                        When moving to another device, import the file soon after export. \
+                        Future versions of Incomes may not support older file formats.
+                        """
+                    )
+                }
             }
         }
         .navigationTitle("Export data")

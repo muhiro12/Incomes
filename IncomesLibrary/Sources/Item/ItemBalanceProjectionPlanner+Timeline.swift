@@ -144,32 +144,4 @@ extension ItemBalanceProjectionPlanner {
         }
         return minDate...maxDate
     }
-
-    static func sortedSelections(
-        _ selections: Set<RepeatMonthSelection>
-    ) -> [RepeatMonthSelection] {
-        selections.sorted { left, right in
-            if left.year != right.year {
-                return left.year < right.year
-            }
-            return left.month < right.month
-        }
-    }
-
-    static func repeatDate(
-        from baseDate: Date,
-        to selection: RepeatMonthSelection,
-        calendar: Calendar
-    ) -> Date? {
-        let monthOffset = RepeatMonthSelectionRules.monthOffset(
-            from: baseDate,
-            to: selection,
-            calendar: calendar
-        )
-        return calendar.date(
-            byAdding: .month,
-            value: monthOffset,
-            to: baseDate
-        )
-    }
 }

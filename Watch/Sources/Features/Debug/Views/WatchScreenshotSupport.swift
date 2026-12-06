@@ -22,7 +22,6 @@ enum WatchScreenshotSupport {
             preconditionFailure("Failed to prepare watch screenshot preferences")
         }
         preferences.removePersistentDomain(forName: suiteName)
-        preferences.set(false, forKey: IncomesUserDefaultsKeys.Standard.isDebugOn.rawValue)
         preferences.set(Locale.current.currency?.identifier ?? "USD",
                         forKey: IncomesUserDefaultsKeys.Standard.currencyCode.rawValue)
         return preferences

@@ -96,7 +96,7 @@ enum ItemCreateCoordinator {
         } catch {
             dependencies.logger.error(
                 "item_create.failed",
-                metadata: failureMetadata(metadata, error: error)
+                metadata: IncomesLogging.errorMetadata(error, context: metadata)
             )
             throw error
         }
@@ -199,15 +199,6 @@ private extension ItemCreateCoordinator {
                 ("item_id_present", "true")
             )
         ) { current, _ in
-            current
-        }
-    }
-
-    static func failureMetadata(
-        _ metadata: [String: String],
-        error: any Error
-    ) -> [String: String] {
-        metadata.merging(IncomesLogging.errorMetadata(error)) { current, _ in
             current
         }
     }

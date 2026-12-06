@@ -14,12 +14,8 @@ struct PreferenceDescriptorTests {
         #expect(
             descriptors.isICloudOn.storageKey == IncomesUserDefaultsKeys.Standard.isICloudOn.rawValue
         )
-        #expect(
-            descriptors.isDebugOn.storageKey == IncomesUserDefaultsKeys.Standard.isDebugOn.rawValue
-        )
         #expect(descriptors.isSubscribeOn.defaultSelection == .standard)
         #expect(descriptors.isICloudOn.defaultSelection == .standard)
-        #expect(descriptors.isDebugOn.defaultSelection == .standard)
     }
 
     @Test("String descriptors preserve legacy storage keys")

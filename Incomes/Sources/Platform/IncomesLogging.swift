@@ -19,23 +19,24 @@ enum IncomesLogging {
         nonisolated static let yearlyDuplication = "YearlyDuplication"
     }
 
-    static var policy: MHLogPolicy {
-        #if DEBUG
-        .debugDefault
-        #else
-        .init(
-            minimumLevel: .warning,
-            maximumInMemoryEvents: MHLogPolicy.releaseDefault.maximumInMemoryEvents
-        )
-        #endif
-    }
-
     @MainActor
     static func makeBootstrap() -> MHLoggingBootstrap {
         .init(
-            policy: policy,
+            diagnosticModePreference: .diagnosticMode,
+            policy: .releaseDefault,
             subsystem: Bundle.main.bundleIdentifier,
             snapshotStorageDescriptors: IncomesLogSnapshotStorage.descriptors
+        )
+    }
+
+    @MainActor
+    static func makePreviewBootstrap() -> MHLoggingBootstrap {
+        guard let preferences = UserDefaults(suiteName: "Incomes.Preview.\(UUID().uuidString)") else {
+            preconditionFailure("Failed to prepare preview preferences")
+        }
+        return .init(
+            diagnosticModePreference: .diagnosticMode,
+            preferenceStore: .init(userDefaults: preferences)
         )
     }
 
@@ -78,13 +79,17 @@ enum IncomesLogging {
     }
 
     nonisolated static func errorMetadata(
-        _ error: any Error
+        _ error: any Error,
+        context: [String: String] = [:]
     ) -> [String: String] {
         let errorValue = error as NSError
-        return metadata(
+        let details = metadata(
             ("error_type", String(describing: type(of: error))),
             ("error_domain", errorValue.domain),
             ("error_code", String(errorValue.code))
         )
+        return context.merging(details) { current, _ in
+            current
+        }
     }
 }

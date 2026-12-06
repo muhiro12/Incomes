@@ -186,3 +186,20 @@ extension ItemBalanceProjectionReview.Draft {
         )
     }
 }
+
+public extension ItemBalanceProjectionReview.RecordSignature {
+    /// Captures item fields for review without retaining the live model.
+    init(_ item: Item) {
+        self.init(
+            itemID: item.persistentModelID,
+            repeatID: item.repeatID,
+            utcDate: item.utcDate,
+            content: item.content,
+            category: item.category?.name ?? "",
+            income: item.income,
+            outgo: item.outgo,
+            priority: item.priority,
+            ledgerIdentifier: item.ledgerIdentifier
+        )
+    }
+}

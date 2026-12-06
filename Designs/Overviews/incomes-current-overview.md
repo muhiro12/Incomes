@@ -1,52 +1,11 @@
 # Incomes Current Product and Architecture Overview
 
-Current as of March 26, 2026.
+Incomes helps users plan income and outgo against future balances. The phone
+app owns the editable store, widgets read it, and the Watch receives a snapshot
+from the phone. App Intents expose selected operations to Shortcuts and Siri.
 
-## Purpose
-
-Incomes is a SwiftUI household finance app centered on scheduled income and
-outgo tracking. The product is implemented as one shared domain library plus
-multiple surfaces:
-
-- An iPhone app for full data entry, browsing, analytics, settings, and
-  maintenance
-- An Apple Watch companion focused on recent and upcoming items
-- WidgetKit widgets for month summaries, net income, and upcoming items
-- App Intents and Shortcuts entry points for automation and Siri
-
-The current implementation is intentionally biased toward a single source of
-truth for business logic in `IncomesLibrary`, with platform adapters and UI
-living in the app targets.
-
-## Product Surface Summary
-
-<!-- markdownlint-disable MD013 -->
-
-| Surface | Current role | Key responsibilities |
-| --- | --- | --- |
-| `Incomes` | Primary product surface | Data entry, browsing, charts, search, notifications, subscription, sync settings, ads, deep links, App Intents, debug tools |
-| `Watch` | Lightweight companion | Show upcoming items, reload recent months from phone, inspect received items in Debug |
-| `Widgets` | Passive glanceable surface | Show month totals, month net income, next or previous item, deep-link back into the app |
-| `IncomesLibrary` | Shared domain layer | SwiftData models, predicates, calculators, yearly duplication, notification planning, maintenance services, routes |
-
-<!-- markdownlint-enable MD013 -->
-
-## Current Platform Package Posture
-
-- `Incomes` intentionally adopts the full `MHPlatform` umbrella.
-- `IncomesLibrary` intentionally adopts `MHPlatformCore`.
-- `Watch` intentionally stays on the narrower `MHPreferences` and
-  `MHPreferencesUI` products.
-- `Widgets` intentionally stay off direct MHPlatform package adoption.
-- This repository intentionally tracks MHPlatform with the 1.x semver range
-  `1.24.0..<2.0.0`.
-- The app uses consent-managed advertising and offers privacy options in
-  Settings when the SDK requires them. Startup cleanup retains consent keys.
-- All UI surfaces use only `MHDesign` from MHUI 2.6 or later, alongside native
-  SwiftUI containers.
-- Update checks and phone UI/App Intent write gates consume MHAppConfig's shared
-  `incomes/app.json` document through MHPlatform. The static update feature
-  needs no publisher renewal; the initial minimum remains `5.0`.
+The [product principles](incomes-product-principles.md) explain the planning
+model and its tradeoffs ([日本語](incomes-product-principles.ja.md)).
 
 ## Current End-User Features
 
@@ -67,19 +26,11 @@ living in the app targets.
 
 ### 2. Assisted input and on-device inference
 
-- On iOS 26 and later, open an assist sheet from the item form.
-- Paste raw text manually into the assist sheet.
-- Import an image from the photo library.
-- Capture a new image with the camera.
-- Run on-device VisionKit text recognition on imported images.
-- Run Apple Foundation Models inference to extract:
-  - date
-  - content
-  - income
-  - outgo
-  - category
-- Apply the inferred values back into the item form.
-- Expose the same inference capability through an iOS 26 App Intent.
+On supported devices with Apple Intelligence available, the user can type or
+paste text, or recognize text from a receipt image. Input Assistance proposes a
+date, content, amounts, and category in the editable form. The user reviews and
+saves the item. The inference intent is hidden from Shortcuts discovery. See
+[Item input and content sharing](../Architecture/item-input-and-sharing.md).
 
 ### 3. Item editing and mutation
 
@@ -94,6 +45,8 @@ living in the app targets.
 
 ### 4. Year, month, content, and category browsing
 
+- Select a book to browse its items, periods, charts, and balances. Premium
+  supports additional independent books. See [Independent ledgers](../Architecture/independent-ledgers.md).
 - Show years in the main sidebar.
 - Show year summary rows with:
   - item count
@@ -119,8 +72,8 @@ living in the app targets.
 - Show income and outgo bar charts.
 - Show category donut charts separately for income and outgo.
 - Show month totals in widgets through shared calculators.
-- On iOS 26 and later, generate an on-device monthly narrative summary for the
-  open month.
+- On iOS 26 and later, open Monthly Summary and select Generate Summary to request an
+  on-device narrative for that month. Browsing months does not start generation.
 - Monthly narrative summaries use only local data and compare the current month
   with the previous month.
 - Expose the monthly summary generator through a hidden App Intent.
@@ -173,13 +126,16 @@ living in the app targets.
 
 ### 9. Tag maintenance
 
-- Detect duplicate tags across year, month, content, and category types.
-- Show duplicate groups in a dedicated maintenance flow.
-- Inspect items attached to each duplicate tag variant.
-- Merge duplicate tags by reattaching child tag items to a chosen parent.
-- Resolve all duplicate tags of a given type from the list screen.
-- Delete a selected duplicate tag manually.
-- Expose duplicate-resolution through a hidden App Intent.
+- Review duplicate year, month, content, and category tags, inspect their items,
+  and merge a group or resolve all groups of a selected type. Unused
+  classification tags can also be deleted individually.
+- Same-name independent books appear in a separate Ledger section. Confirming
+  a merge there combines their items and balances. The hidden
+  duplicate-resolution App Intent handles classification tags only.
+- Item updates and deletions clean up unused classification tags. Empty ledger
+  tags persist so a book remains available after its last item is removed. The
+  [March 2026 tag audit](https://github.com/muhiro12/Incomes/blob/3a0978ab8f9432ccd19c8e5e44be5a84b07929ec/Designs/Overviews/tag-phase1-audit.md)
+  documents the earlier orphan-tag behavior.
 
 ### 10. Settings, subscription, and monetization
 
@@ -196,6 +152,8 @@ living in the app targets.
 - Export every item to a versioned Incomes file through the system exporter.
 - Import an Incomes file after reviewing its difference from the saved items,
   either directly into an empty store or by merging or replacing.
+  See the [file guide](../../docs/data-import-export.md) for import modes and
+  the information carried by the file.
 - Show open-source license information.
 - Show app version and build number.
 - Show reusable TipKit education flows again on demand.
@@ -203,57 +161,25 @@ living in the app targets.
 
 ### 11. Remote configuration and update gating
 
-- Fetch MHAppConfig's shared configuration at startup and foreground entry,
-  validating app identity and selecting `features.remoteUpdate`.
-- Apply the version, activation, revision, retained-evidence, and App Store
-  publication checks before phone user-requested data mutations and App Intents.
-- Keep a baseline minimum alongside additional timed update plans. The strictest
-  active minimum applies, including after offline restoration, and ending a plan
-  leaves other active requirements in force. No future rollout is scheduled yet.
-- Isolate update-section failures from unrelated shared features through the
-  standard package reader, without app-owned recovery or selection machinery.
-- Restore retained evidence on the first operation check, including headless
-  App Intents, without an app-owned preparation flag. Record package-provided
-  decision reasons, revision, active minimum, and evidence freshness in logs.
-- Show update-required or unavailable guidance with retry and Store routes.
-  Reading and export remain available when writes are blocked.
-- Reuse policy evidence offline for up to 30 days after a validated fetch,
-  independently of the 24-hour publication observation. Unchanged policy needs
-  no periodic publisher update. The app uses the default publication reference.
-- Keep the legacy `.config.json` for already-distributed clients; this app
-  integration uses the new endpoint and wire format.
+The phone checks the update policy before user-requested writes, including
+App Intent mutations. When an update is required or its status cannot be
+established, users can still read and export their records. The
+[remote configuration guide](../../README.md#remote-configuration) covers
+offline behavior, timed requirements, and the publisher configuration.
 
 ### 12. Shortcuts, Siri, and App Intents
 
-- Provide app shortcuts for:
-  - opening the app
-  - creating and showing an item
-  - showing this month's items
-  - showing this month's charts
-  - showing the upcoming item
-  - showing upcoming items
-  - showing the most recent item
-  - showing recent items
-- Provide App Intents for item lifecycle operations:
-  - create item
-  - create scheduled item
-  - update item
-  - delete item
-  - recalculate balances
-- Provide App Intents for data retrieval:
-  - all item count
-  - month items
-  - year item count
-  - repeat item count
-  - next and previous item variants
-  - next and previous item content, date, and net income variants
-- Provide App Intents for UI routing:
-  - open app
-  - open explicit in-app routes
-  - show items and charts
-  - show next, previous, upcoming, or recent item screens
-- Treat non-user-facing operational intents as hidden adapters rather than
-  public shortcut features.
+- App Shortcuts open the app, create and show an item, and display recent or
+  upcoming items, the current month, or its charts.
+- App Intents create, update, and delete items, recalculate balances, query
+  items, and open app routes. Ledger-aware actions use the default book when
+  the optional ledger is omitted.
+- Ledger actions list, open, create, or rename books and read saved balances.
+  Import preview reports differences before a write. Paid operations check the
+  same entitlement as the app.
+- Backup execution, ownership recovery, and AI adapters are hidden from
+  Shortcuts discovery. See [Independent ledgers](../Architecture/independent-ledgers.md)
+  for the exposure and compatibility rules.
 
 ### 13. Tips, prompts, and review nudges
 
@@ -270,32 +196,19 @@ living in the app targets.
 
 ### 14. Debug and development tools
 
-- Open Debug through Settings > Advanced in both DEBUG and Release builds.
-  Advanced also contains Offline Editing and Maintenance, keeping these tools
-  one level below the main settings list.
-- Open the log console through Debug on the startup-error screen without a
-  model container or an automatic startup retry.
-- Inspect diagnostic logs, change the capture level, and explicitly copy/export
-  logs or confirm clearing log history without changing financial records.
-- Browse all items and tags through read-only diagnostic screens.
-- Choose whether ordinary item details show raw diagnostic values. The choice
-  survives subsequent launches and does not grant Premium access.
-- In DEBUG only, seed sample profiles, test TipKit state, inspect ad/subscription
-  placements, and experiment with natural-language search.
-- Open Debug without an activation command. Existing Debug URLs open the same
-  screen in both configurations, with Advanced in the back-navigation path.
-- Remove previously added samples through the normal Settings maintenance flow.
-
-See [diagnostic boundaries](../Architecture/sample-data-profiles.md#diagnostic-boundaries)
-for the Release/development split and disclosure expectations.
+Settings > Advanced > Debug provides logs and read-only item and tag inspection.
+The startup-error screen can open logs even when the database cannot be opened.
+Diagnostic Mode enables detailed logs and additional item fields. Users can
+inspect and export the logs. DEBUG builds also provide sample insertion
+and development tools. See [Diagnostic boundaries](../Architecture/sample-data-profiles.md#diagnostic-boundaries).
 
 ## Apple Watch Features
 
-- Store data in the same domain model format as the iPhone app.
+- Show items from the default book using the same domain model as the phone.
 - On launch, activate `WatchConnectivity` and request recent items from the
   phone.
 - Sync a trimmed snapshot for the previous, current, and next month only.
-- Replace local watch data for those months during sync.
+- A successful sync replaces the local Watch mirror with that snapshot.
 - Show the upcoming day of items on the main watch screen.
 - Show a manual reload action.
 - Show a Settings entry point.
@@ -303,6 +216,8 @@ for the Release/development split and disclosure expectations.
 - In DEBUG builds, remove sample data from the local Watch mirror.
 
 ## Widget Features
+
+Widgets use the default book.
 
 ### Month summary widget
 
@@ -339,27 +254,10 @@ for the Release/development split and disclosure expectations.
 - running balance
 - derived relationships to tags
 
-`Tag` is a derived grouping model used for navigation, filtering, and
-aggregation. Current tag types are:
-
-- `year`
-- `yearMonth`
-- `content`
-- `category`
-- `debug`
-
-### Derived tagging strategy
-
-Every created or modified item automatically reattaches four derived tags:
-
-- year
-- year-month
-- content
-- category
-
-This is a deliberate denormalized indexing strategy. The app navigates by tags,
-while the shared library still resolves many queries directly from item data to
-avoid semantic drift when duplicates exist.
+Year, year-month, content, and category tags index items for navigation and
+filtering. Debug tags identify sample data. Separate ledger and default-ledger
+tags record book ownership. The [ledger contract](../Architecture/independent-ledgers.md#identity-and-ownership)
+covers empty books, unassigned items, and conflicting ownership.
 
 ### Persistence and sharing
 
@@ -367,8 +265,9 @@ avoid semantic drift when duplicates exist.
   `group.com.muhiro12.Incomes`.
 - Legacy SQLite files are migrated from the old Application Support location
   into the shared container on first launch.
-- The iPhone app can build its model container with CloudKit enabled or
-  disabled, based on the stored premium sync setting.
+- Production startup enables CloudKit when both the saved iCloud choice and
+  last resolved Premium access are on. Settings shows the current session's
+  configuration.
 - Widgets open the shared store read-only without running migrations.
 - Watch uses the same schema in an isolated in-memory store populated by
   phone snapshot payloads.
@@ -379,207 +278,12 @@ avoid semantic drift when duplicates exist.
 - Balance is recalculated from the earliest affected date after item creates,
   updates, deletes, sync replacements, and sample-data seeding.
 
-## Current Architecture and Design Policies
+## Architecture and design
 
-### 1. Shared library is the source of truth
-
-Accepted ADRs and the current codebase agree on one rule: reusable business
-logic belongs in `IncomesLibrary`.
-
-Current shared business entry points and shared snapshot builders include:
-
-- `Item*Operations`
-- `Tag*Operations`
-- `ItemSummaryOperations`
-- `YearlyItemDuplication*Operations`
-- `YearlyDuplicationAutomationOperations`
-- `YearlyDuplicationPresentationOperations`
-- `YearlyDuplicationPromoOperations`
-- `UpcomingPaymentOperations`
-- `MonthlySummaryOperations`
-- `ItemFormInferenceOperations`
-- `MainNavigationOperations`
-- `DataMaintenanceOperations`
-- `SettingsStatusOperations`
-- `WidgetEntryOperations`
-- `ErrorMessageOperations`
-- `SampleDataOperations`
-- `RemoteUpdateOperations`
-- `ItemsRequest`
-- `WatchSyncReply`
-- `WatchSyncOperations` recent snapshot building and snapshot apply
-
-### 2. App target owns platform adapters
-
-Capabilities that require Apple or third-party platform frameworks stay in the
-`Incomes` target. Current examples include:
-
-- `NotificationService`
-- `ItemInferenceService`
-- StoreKit subscription handling
-- Google Mobile Ads integration
-- deep-link intake from URLs and notifications
-- App Intent adapter types
-
-The design intent is that adapters translate between platform APIs and shared
-domain services instead of duplicating business rules.
-
-### 3. Views own presentation, not business rules
-
-SwiftUI views currently own:
-
-- presentation state
-- local focus and sheet state
-- navigation decisions
-- confirmation dialogs
-- detail layout
-- small screen-scoped `@Observable` models owned by the screen root
-
-They are not supposed to become the source of truth for mutations,
-deduplication, yearly duplication rules, or calculations. Those rules are
-delegated to coordinators or shared services.
-
-Current screen-scoped presentation models include:
-
-- `MainNavigationRouter`
-- `MainNavigationSettingsCoordinator`
-- `MainNavigationYearDeletionModel`
-- `SettingsScreenModel`
-- `ItemFormPresentationModel`
-- `WatchHomeScreenModel`
-
-The main app presents live SwiftData `Item` and `Tag` models. Independent
-collections use feature-owned `@Query`, while current models flow into rows,
-details, and sheets through typed environment. Relationship-derived item lists
-reuse `TagQueryOperations`. Form drafts, projection reviews, sync snapshots,
-and App Intent entities retain their distinct meanings and lifetimes. See
-[Live App Data Flow](../Architecture/ARCHITECTURE_GUIDE.md#live-app-data-flow)
-for read ownership and the selected-tag deletion query boundary.
-
-The primary iPhone shell still uses a year-based `NavigationSplitView`, but the
-root screen now composes dedicated sidebar, content, detail, and sheet
-presenter views instead of concentrating those responsibilities in one file.
-Routers are expected to stay focused on navigation state and route application.
-Settings-dismissal sequencing and similar flow glue live in feature-local
-coordinators instead of expanding router responsibility.
-
-### 4. App Intents are adapters
-
-App Intents are designed as adapters over shared operations, not a second
-business layer. They may:
-
-- validate parameters
-- resolve entities
-- convert values into `ItemFormInput`
-- call shared services
-- open app routes
-
-They should not own domain branching that also exists in the UI.
-
-### 5. One shared module by default
-
-The current architecture explicitly keeps reusable business logic in one module,
-`IncomesLibrary`, unless there is a stronger reason than organization alone to
-split it further.
-
-### 6. Routing is explicit and shareable
-
-The app defines canonical in-app routes such as:
-
-- home
-- settings and settings subpages
-- year summary
-- yearly duplication
-- duplicate tags
-- year
-- month
-- item
-- search
-
-Those routes can be:
-
-- parsed from universal links or custom scheme URLs
-- emitted by notifications
-- opened from widgets
-- triggered by App Intents
-
-App-local helpers may still sequence presentation around those routes, such as
-dismissing Settings before applying a non-settings route, but the canonical
-route contract remains `IncomesRoute`.
-
-### 7. Preview and sample-data infrastructure is first-class
-
-- SwiftUI previews use an in-memory model container.
-- Shared sample data seeding produces realistic finance data for previews,
-  debugging, UI smoke runs, and tests through named profiles; see
-  [Sample Data Profiles](../Architecture/sample-data-profiles.md).
-- The preview stack also injects notification, configuration, store, and ad
-  services so the UI stays operable in isolation.
-
-## Architecture Conformance
-
-- The repository still follows the intended split of one shared business
-  library plus thin adapter targets: `IncomesLibrary` owns reusable finance
-  rules, while `Incomes`, `Watch`, `Widgets`, and App Intents own platform
-  wiring and presentation.
-- "Thin" in this codebase means responsibility-thin rather than small in raw
-  lines of code. The iPhone app target still legitimately contains SwiftUI
-  composition, runtime setup, notification delivery, route handling, and other
-  Apple-only adapters.
-- Cross-target reuse remains centered on shared entry points such as
-  `Item*Operations`, `Tag*Operations`, `ItemSummaryOperations`,
-  `YearlyItemDuplication*Operations`, `YearlyDuplicationAutomationOperations`,
-  `YearlyDuplicationPresentationOperations`, `YearlyDuplicationPromoOperations`,
-  `MainNavigationOperations`, `WidgetEntryOperations`,
-  `ErrorMessageOperations`, `ItemsRequest`, `WatchSyncReply`, and
-  `WatchSyncOperations`.
-- The repository still keeps automated unit tests in `IncomesLibrary/Tests`
-  instead of adding separate unit test targets for `Incomes`, `Watch`, or
-  `Widgets`.
-- Apple-only exceptions remain intentional. Current examples are
-  `NotificationService`, `ItemInferenceService`, `MonthlySummaryGenerator`,
-  `PhoneWatchBridge`, `PhoneSyncClient`, StoreKit integration, WidgetKit
-  timeline providers, and screen-scoped SwiftUI models.
-- Watch sync failure surfacing now follows ADR 0005 explicitly by using a typed
-  shared reply contract so transport, decode, apply, and legitimate zero-item
-  success no longer collapse into the same empty sentinel.
-- Watch sync response snapshot building is centralized in `WatchSyncOperations`,
-  while WatchConnectivity transport remains adapter-owned.
-
-## Canonical Shared Behaviors
-
-The following behaviors are already centralized and should remain centralized:
-
-- item creation, repeat generation, repeat count limits, and repeat-month
-  selection rules
-- repeat-aware item updates and scope-selection decisions
-- item deletion and affected-balance recalculation
-- duplicate tag detection, category display, display matching, and merge resolution
-- month totals, category comparisons, summary prompt language, and monthly
-  summary date rules
-- yearly duplication planning, application, promo eligibility, and presentation
-  summaries
-- notification planning for upcoming payments
-- whole-store deletion and debug-data deletion
-- settings status loading for duplicate tags and debug data
-
-## Notable Version and Capability Gates
-
-- The iPhone app target and widgets target are iOS 18, and the watch
-  companion target is watchOS 11.
-- `IncomesLibrary` declares iOS 18 and watchOS 11 as supported package
-  platforms.
-- On-device text inference and monthly narrative summaries require iOS 26 and
-  Apple Foundation Models availability.
-- Notification features depend on user authorization.
-- iCloud sync depends on premium entitlement state.
-- Ads are shown only when premium is not active.
-
-## Practical Reading of the Current Product
-
-In its current form, Incomes is not just a simple expense logger. It is a
-scheduled personal finance tracker with strong support for recurring entries,
-derived navigation tags, multi-surface access, deep-linkable routes, local
-analytics, and on-device AI-assisted input. The architecture is intentionally
-set up so that finance rules are shared once, while platform-specific behavior
-stays at the edges.
+- The [architecture guide](../Architecture/ARCHITECTURE_GUIDE.md) describes
+  how financial rules are shared between the UI and App Intents, how views
+  observe SwiftData, and where mutations, routing, and failures are handled.
+- [Shared service design](../Architecture/shared-service-design.md) covers
+  platform package adoption and where new operations and adapters belong.
+- [Requirements](../../README.md#requirements) lists supported platforms and
+  the additional requirements for on-device inference.

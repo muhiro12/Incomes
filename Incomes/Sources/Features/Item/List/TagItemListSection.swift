@@ -10,10 +10,6 @@ import SwiftData
 import SwiftUI
 
 struct TagItemListSection {
-    @Environment(\.ledgerIdentifier)
-    private var ledgerIdentifier
-    @Environment(Tag.self)
-    private var tag
     @Environment(\.modelContext)
     private var context
     @Environment(NotificationService.self)
@@ -25,13 +21,16 @@ struct TagItemListSection {
     @State private var isDialogPresented = false
     @State private var willDeleteItems: [Item] = []
 
+    private let items: [Item]
     private let yearString: String
     private let showsItemDetailTip: Bool
 
     init(
+        items: [Item],
         yearString: String,
         showsItemDetailTip: Bool = false
     ) {
+        self.items = items
         self.yearString = yearString
         self.showsItemDetailTip = showsItemDetailTip
     }
@@ -61,7 +60,7 @@ extension TagItemListSection: View {
         } header: {
             Text(yearString.dateValueWithoutLocale(.yyyy)?.stringValue(.yyyy) ?? "")
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             Text("Delete"),
             isPresented: $isDialogPresented
@@ -94,14 +93,6 @@ extension TagItemListSection: View {
 }
 
 private extension TagItemListSection {
-    var items: [Item] {
-        TagQueryOperations.items(
-            for: tag,
-            yearString: yearString,
-            ledgerIdentifier: ledgerIdentifier
-        )
-    }
-
     var itemMutationLogger: MHLogger {
         IncomesLogging.logger(
             logging: logging,
@@ -118,8 +109,11 @@ private extension TagItemListSection {
         if let tag = tags.first(where: { previewTag in
             previewTag.type == .category
         }) {
-            TagItemListSection(yearString: Date.now.stringValueWithoutLocale(.yyyy))
-                .environment(tag)
+            TagItemListSection(
+                items: TagQueryOperations.items(for: tag),
+                yearString: Date.now.stringValueWithoutLocale(.yyyy)
+            )
+            .environment(tag)
         }
     }
 }

@@ -62,7 +62,7 @@ extension ItemListSection: View {
                 Text(title)
             }
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             Text("Delete"),
             isPresented: $isDialogPresented

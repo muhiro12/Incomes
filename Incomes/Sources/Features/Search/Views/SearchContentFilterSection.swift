@@ -9,11 +9,11 @@ struct SearchContentFilterSection: View {
             if tags.isEmpty {
                 SearchEmptyStateContent()
             } else {
-                ForEach(tags) { tag in
-                    SearchTagFilterRow(
-                        applyFilter: applyFilter
-                    )
-                    .environment(tag)
+                let groups = Dictionary(grouping: tags, by: \.name)
+                ForEach(groups.keys.sorted(), id: \.self) { name in
+                    if let group = groups[name], let tag = group.first {
+                        SearchTagFilterRow(tag: tag, equivalentTags: group, applyFilter: applyFilter)
+                    }
                 }
             }
         }

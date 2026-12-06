@@ -33,6 +33,11 @@ extension CategoryItemListView: View {
         List {
             ForEach(currentYearStrings, id: \.self) { yearString in
                 TagItemListSection(
+                    items: TagQueryOperations.items(
+                        for: currentTag,
+                        yearString: yearString,
+                        ledgerIdentifier: ledgerIdentifier
+                    ),
                     yearString: yearString,
                     showsItemDetailTip: yearString == firstYearString
                 )

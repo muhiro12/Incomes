@@ -41,7 +41,7 @@ struct MainNavigationSidebarView: View {
                 }
             }
         }
-        .itemDeletionErrorAlert($deletionErrorMessage)
+        .messageAlert($deletionErrorMessage)
         .confirmationDialog(
             deletionDialogTitle,
             isPresented: Binding(

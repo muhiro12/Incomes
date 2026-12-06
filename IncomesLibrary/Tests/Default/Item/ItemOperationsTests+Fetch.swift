@@ -6,6 +6,23 @@ extension ItemOperationsTests {
     // MARK: - Fetch items
 
     @Test
+    func same_day_fetch_and_comparable_sort_by_priority_then_descending_name() throws {
+        let date = shiftedDate("2000-01-01T12:00:00Z")
+        let rows = [("D", 2), ("A", 0), ("C", 1), ("B", 0)]
+        let items = try rows.map { name, priority in
+            try Item.create(
+                context: context,
+                values: .init(date: date, content: name, income: 0, outgo: 10, category: "Test", priority: priority),
+                repeatID: UUID()
+            )
+        }
+
+        let expected = ["B", "A", "C", "D"]
+        #expect(items.sorted().map(\.content) == expected)
+        #expect(try context.fetch(.items(.all, order: .reverse)).map(\.content) == expected)
+    }
+
+    @Test
     func items_returns_all_items() throws {
         _ = try createItem(
             context: context,
@@ -79,46 +96,7 @@ extension ItemOperationsTests {
     }
 
     @Test
-    func items_returns_multiple_items_in_month() throws {
-        _ = try createItem(
-            context: context,
-            input: .init(
-                date: shiftedDate("2000-01-10T12:00:00Z"),
-                content: "First",
-                income: 0,
-                outgo: 50,
-                category: "Test",
-                priority: 0
-            ),
-            repeatCount: 1
-        )
-        _ = try createItem(
-            context: context,
-            input: .init(
-                date: shiftedDate("2000-01-20T12:00:00Z"),
-                content: "Second",
-                income: 0,
-                outgo: 50,
-                category: "Test",
-                priority: 0
-            ),
-            repeatCount: 1
-        )
-        let items = try ItemQueryOperations.items(
-            context: context,
-            date: shiftedDate("2000-01-15T00:00:00Z")
-        )
-        #expect(items.count == 2)
-        #expect(items.contains { item in
-            item.content == "First"
-        })
-        #expect(items.contains { item in
-            item.content == "Second"
-        })
-    }
-
-    @Test
-    func items_returns_descending_order() throws {
+    func items_returns_month_items_in_descending_order() throws {
         _ = try createItem(
             context: context,
             input: .init(

@@ -294,11 +294,7 @@ private extension MonthlySummaryGenerator {
     ) {
         runtime.logger?.error(
             "monthly_summary.failed",
-            metadata: runtime.metadata.merging(
-                IncomesLogging.errorMetadata(error)
-            ) { current, _ in
-                current
-            }
+            metadata: IncomesLogging.errorMetadata(error, context: runtime.metadata)
         )
     }
 

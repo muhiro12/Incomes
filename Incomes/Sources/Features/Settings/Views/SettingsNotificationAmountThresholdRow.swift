@@ -13,8 +13,10 @@ struct SettingsNotificationAmountThresholdRow: View {
         ViewThatFits(in: .horizontal) {
             LabeledContent {
                 thresholdAmountField
+                    .fixedSize(horizontal: true, vertical: false)
             } label: {
                 Text("Notify for amounts over")
+                    .fixedSize(horizontal: true, vertical: false)
             }
 
             VStack(alignment: .leading, spacing: designMetrics.spacing.inline) {
@@ -38,7 +40,6 @@ private extension SettingsNotificationAmountThresholdRow {
         )
         .keyboardType(.decimalPad)
         .multilineTextAlignment(.trailing)
-        .frame(maxWidth: designMetrics.layout.readableContentWidth)
         .accessibilityLabel(Text("Notification amount threshold"))
     }
 }

@@ -59,7 +59,10 @@ struct MainNavigationView: View {
     private var tagSelection: Binding<Tag.ID?> {
         .init(
             get: {
-                router.selectedTag?.persistentModelID
+                if horizontalSizeClass == .compact, router.isCompactSidebarSelectionCleared {
+                    return nil
+                }
+                return router.selectedTag?.persistentModelID
             },
             set: { tagID in
                 handleTagSelection(tagID)
@@ -171,10 +174,14 @@ struct MainNavigationView: View {
 
 private extension MainNavigationView {
     func handleTagSelection(_ tagID: Tag.ID?) {
-        // The split view can clear a list selection while collapsing columns.
-        // Back navigation changes the visible column, not the selected place.
-        guard let tagID,
-              let tag = try? TagQueryOperations.getByPersistentID(context: context, persistentID: tagID),
+        guard let tagID else {
+            if horizontalSizeClass == .compact {
+                // Returning to the sidebar should not erase the scene's restorable destination.
+                router.isCompactSidebarSelectionCleared = true
+            }
+            return
+        }
+        guard let tag = try? TagQueryOperations.getByPersistentID(context: context, persistentID: tagID),
               !TagQueryOperations.items(for: tag, ledgerIdentifier: router.ledgerIdentifier).isEmpty else {
             return
         }

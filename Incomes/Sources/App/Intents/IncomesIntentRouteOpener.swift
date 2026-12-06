@@ -15,10 +15,6 @@ enum IncomesIntentRouteOpener {
         ))
     }
 
-    static func homeIntent() -> OpenIncomesRouteIntent {
-        routeIntent(for: .home)
-    }
-
     static func routeIntent(for route: IncomesRoute) -> OpenIncomesRouteIntent {
         .init(
             url: MainNavigationOperations.preferredRouteURL(for: route)

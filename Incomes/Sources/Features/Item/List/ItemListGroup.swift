@@ -21,7 +21,7 @@ extension ItemListGroup: View {
         case .yearMonth:
             YearMonthItemListView()
         case .content:
-            ContentItemListView()
+            ContentItemListView(name: tag.name)
         case .category:
             CategoryItemListView()
         case .debug, .ledger, .defaultLedger:

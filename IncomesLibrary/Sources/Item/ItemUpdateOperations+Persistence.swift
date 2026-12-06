@@ -10,10 +10,20 @@ public extension ItemUpdateOperations {
         context: ModelContext,
         item: Item,
         input: ItemFormInput,
-        scope: ItemMutationScope
+        scope: ItemMutationScope,
+        reviewedScope: ItemEditScopeReview? = nil
     ) throws -> MutationOutcome {
         try ItemMutationSupport.performAndSave(context: context) {
-            try updateWithOutcome(context: context, item: item, input: input, scope: scope)
+            if let reviewedScope {
+                let stored = try context.fetchFirst(
+                    .items(.idIs(reviewedScope.itemID), ledgerIdentifier: input.ledgerIdentifier)
+                )
+                guard let stored, stored === item,
+                      try ItemEditScopeReview(context: context, item: stored, scope: scope) == reviewedScope else {
+                    throw ItemMutationError.targetsChanged
+                }
+            }
+            return try updateWithOutcome(context: context, item: item, input: input, scope: scope)
         }
     }
 

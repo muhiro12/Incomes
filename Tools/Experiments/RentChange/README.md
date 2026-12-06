@@ -57,8 +57,8 @@ items, tags, and the context's change state intact.
 The fixture has an opening balance of 130,000 yen on September 1, monthly
 income of 50,000 yen on the 25th, and rent of 80,000 yen on the 28th, with
 materialized records through December. September ends at 100,000 yen.
-Selecting the existing October rent and entering 85,000 yen manually must
-match a proposed 5,000 yen increase:
+The test previews a 5,000 yen increase from the October rent through the rest
+of its series. It checks the projected balances against the following values.
 
 | Month | Current | Proposed | Difference |
 | --- | ---: | ---: | ---: |

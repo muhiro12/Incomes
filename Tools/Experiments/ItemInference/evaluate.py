@@ -51,7 +51,7 @@ def fields_needing_correction(candidate, expected):
         differences.append("normalization")
     for field, value in expected.items():
         actual = candidate.get(field)
-        if field in ("income", "outgo"):
+        if field in ("income", "outgo") and isinstance(actual, str):
             try:
                 amount = Decimal(actual)
                 matches = amount.is_finite() and amount == Decimal(value)
@@ -61,7 +61,8 @@ def fields_needing_correction(candidate, expected):
             matches = type(actual) is type(value) and actual == value
         if not matches:
             differences.append(field)
-    if not isinstance(candidate.get("content"), str) or not candidate["content"].strip():
+    content = candidate.get("content")
+    if "content" not in differences and (not isinstance(content, str) or not content.strip()):
         differences.append("content")
     return differences
 
@@ -89,7 +90,7 @@ def run_case(binary, case, repetition, environment, timeout):
                           status="mismatch" if differences else "matched")
     except subprocess.TimeoutExpired:
         result.update(status="timeout", diagnostics="Native request process exceeded the deadline")
-    except (json.JSONDecodeError, TypeError, ValueError) as error:
+    except (TypeError, ValueError) as error:
         result.update(status="invalid_response", diagnostics=str(error))
     result["elapsedSeconds"] = round(time.monotonic() - started, 3)
     return result

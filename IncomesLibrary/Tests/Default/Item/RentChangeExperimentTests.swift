@@ -22,22 +22,20 @@ struct RentChangeExperimentTests {
     }
 
     @Test
-    func increase_matches_manual_input_without_changing_records() throws {
+    func rent_increase_projects_monthly_balances_without_changing_records() throws {
         let target = try rent(in: 10)
         let before = try snapshots()
         let tagCount = try context.fetchCount(FetchDescriptor<IncomesLibrary.Tag>())
         let hadChanges = context.hasChanges
-        let assisted = try comparison(target: target, outgo: target.outgo + 5_000)
-        let manual = try comparison(target: target, outgo: 85_000)
+        let increase = try comparison(target: target, outgo: target.outgo + 5_000)
 
-        #expect(assisted == manual)
-        #expect(assisted.projected.changedItemCount == 3)
-        #expect(assisted.monthlyBalances.map(\.currentBalance) == [70_000, 40_000, 10_000])
-        #expect(assisted.monthlyBalances.map(\.projectedBalance) == [65_000, 30_000, -5_000])
-        #expect(assisted.monthlyBalances.map(\.difference) == [-5_000, -10_000, -15_000])
-        #expect(assisted.current.minimumBalance == 10_000)
-        #expect(assisted.projected.minimumBalance == -5_000)
-        #expect(assisted.projected.firstNegativeDate == date("2026-12-28"))
+        #expect(increase.projected.changedItemCount == 3)
+        #expect(increase.monthlyBalances.map(\.currentBalance) == [70_000, 40_000, 10_000])
+        #expect(increase.monthlyBalances.map(\.projectedBalance) == [65_000, 30_000, -5_000])
+        #expect(increase.monthlyBalances.map(\.difference) == [-5_000, -10_000, -15_000])
+        #expect(increase.current.minimumBalance == 10_000)
+        #expect(increase.projected.minimumBalance == -5_000)
+        #expect(increase.projected.firstNegativeDate == date("2026-12-28"))
         #expect(try rent(in: 9).outgo == 80_000)
         #expect(try snapshots() == before)
         #expect(try context.fetchCount(FetchDescriptor<IncomesLibrary.Tag>()) == tagCount)
@@ -78,7 +76,7 @@ struct RentChangeExperimentTests {
         #expect(november.repeatID != target.repeatID)
         #expect(futureItems.count == 2)
         #expect(comparison.monthlyBalances.map(\.difference) == [-5_000, -5_000, -10_000])
-        #expect(comparison.latestBalanceDifference != -15_000)
+        #expect(comparison.latestBalanceDifference == -10_000)
         #expect(try snapshots() == before)
     }
 
@@ -100,7 +98,7 @@ struct RentChangeExperimentTests {
 
         #expect(Set(futureItems.map(\.outgo)).count == 2)
         #expect(comparison.monthlyBalances.map(\.difference) == [-5_000, 0, -5_000])
-        #expect(comparison.latestBalanceDifference != -15_000)
+        #expect(comparison.latestBalanceDifference == -5_000)
         #expect(try snapshots() == before)
     }
 
