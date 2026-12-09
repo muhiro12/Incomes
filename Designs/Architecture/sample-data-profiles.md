@@ -48,7 +48,11 @@ that already holds records leaves those records untouched.
   language.
 - Persistent identifiers and repeat IDs are generated on every seed. Profiles
   do not promise stable identifiers; compare seeded data by date, content, and
-  amount.
+  amount for ordinary profiles. The screenshot capture seed additionally returns
+  a capture-local semantic fixture key for the card-payment occurrence in the
+  supplied reference month. Its saved identifier is scoped to that in-memory
+  store, is resolved when presenting the detail, and is never persisted as a
+  model field or derived from localized content or amount.
 
 ## Store Safety
 
@@ -76,7 +80,8 @@ records separate from released financial records:
 - The explicit `--incomes-ui-smoke-seed-if-empty` argument remains available for
   smoke workflows. Unlike automatic initialization, it intentionally refills an
   empty development store when requested. Screenshot mode keeps its independent
-  in-memory fixtures.
+  in-memory fixtures. Its initial month selection and card-payment detail use
+  the same reference date passed to the fixture builder at capture startup.
 
 The database file itself records initialization, independently of item count.
 Subsequent launches preserve developer edits and intentional empty states. A

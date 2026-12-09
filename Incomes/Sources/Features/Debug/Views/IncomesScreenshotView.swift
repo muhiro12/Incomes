@@ -6,17 +6,24 @@ import SwiftUI
 struct IncomesScreenshotView: View {
     private let platformEnvironment: IncomesPlatformEnvironment
     private let preferences: UserDefaults
+    private let fixtures: SampleDataOperations.ScreenshotFixtures
 
     var body: some View {
         LedgerWorkspaceView()
             .incomesPreviewPlatformEnvironment(platformEnvironment)
+            .environment(\.screenshotFixtures, fixtures)
             .defaultAppStorage(preferences)
             .preferredColorScheme(.light)
     }
 
     init() {
         do {
-            platformEnvironment = try IncomesSampleData.makePreviewContext(profile: .standard)
+            let referenceDate = Date.now
+            let capture = try IncomesSampleData.makePreviewContext { context in
+                try SampleDataOperations.seedScreenshotAndSave(context: context, referenceDate: referenceDate)
+            }
+            platformEnvironment = capture.environment
+            fixtures = capture.fixture
         } catch {
             preconditionFailure("Failed to prepare screenshot data: \(error)")
         }
