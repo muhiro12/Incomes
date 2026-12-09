@@ -120,6 +120,32 @@ struct ReviewedCategoryRenameTests {
     }
 
     @Test
+    func rejectsMembershipCommittedByAnotherContextAfterReview() throws {
+        try SaveFailureFixture.withStore { fixture in
+            let context = fixture.context
+            let source = try item(context: context, content: "Source", category: "Food")
+            _ = try item(context: context, content: "Destination", category: "Travel")
+            try context.save()
+            let tag = try #require(source.category)
+            let preview = try TagRenameOperations.previewReviewedCategoryRename(
+                context: context, tag: tag, to: "Travel"
+            )
+            let writer = try fixture.reopenedContext()
+            _ = try item(context: writer, content: "New member", category: "Food")
+            try writer.save()
+
+            #expect(throws: ItemMutationError.targetsChanged) {
+                try TagRenameOperations.renameReviewedCategoryAndSave(context: context, preview: preview)
+            }
+            let reader = try fixture.reopenedContext()
+            let original = try category(named: "Food", context: reader)
+            #expect(TagQueryOperations.items(for: original, ledgerIdentifier: .default).count == 2)
+            let destination = try category(named: "Travel", context: reader)
+            #expect(TagQueryOperations.items(for: destination, ledgerIdentifier: .default).count == 1)
+        }
+    }
+
+    @Test
     func protectsReservedNamesAndKeepsUnreviewedRenameContract() throws {
         let context = ModelContext(try ModelContainerFactory.inMemory())
         let source = try item(context: context, content: "Source", category: "Food")
