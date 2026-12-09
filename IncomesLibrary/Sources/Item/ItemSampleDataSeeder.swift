@@ -5,6 +5,12 @@ import SwiftData
 
 /// Seeds the sample-data profiles that `SampleDataOperations` exposes.
 enum ItemSampleDataSeeder {
+    /// Associates a generated Item with its template's non-persisted fixture key.
+    struct SeededLedgerItem {
+        let item: Item
+        let fixtureKey: SampleDataOperations.FixtureKey?
+    }
+
     static func seed(
         context: ModelContext,
         profile: SampleDataOperations.Profile,
@@ -49,12 +55,6 @@ enum ItemSampleDataSeeder {
         case .inexactTotals:
             try seedInexactTotalData(context: context, baseDate: baseDate)
         }
-    }
-
-    /// Associates a generated Item with its template's non-persisted fixture key.
-    struct SeededLedgerItem {
-        let item: Item
-        let fixtureKey: SampleDataOperations.FixtureKey?
     }
 
     /// Seeds the monthly templates for each month offset from the start of

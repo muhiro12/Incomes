@@ -21,6 +21,7 @@ struct MainNavigationView: View {
     private var notificationService
     @Environment(IncomesTipController.self)
     private var tipController
+
     #if DEBUG
     @Environment(\.screenshotFixtures)
     private var screenshotFixtures

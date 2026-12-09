@@ -1,6 +1,12 @@
 import Foundation
 import SwiftData
 
+enum ScreenshotFixtureError: Error, Equatable, Sendable {
+    case invalidStore
+    case nonEmptyStore
+    case missingCardPayment
+}
+
 public extension SampleDataOperations {
     /// Semantic keys used only by generated fixtures, never by stored financial records.
     enum FixtureKey: Hashable, Sendable {
@@ -64,10 +70,4 @@ public extension SampleDataOperations {
         // SwiftData can assign the permanent identifier during save.
         return .init(referenceDate: referenceDate, itemIDs: [.cardPayment: cardPayment.persistentModelID])
     }
-}
-
-enum ScreenshotFixtureError: Error, Equatable, Sendable {
-    case invalidStore
-    case nonEmptyStore
-    case missingCardPayment
 }
