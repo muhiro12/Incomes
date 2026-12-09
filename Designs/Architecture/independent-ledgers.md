@@ -62,6 +62,12 @@ longer-lived judgment behind that scope.
   Period navigation resolves a representative Tag used by that book's Items,
   including when duplicate physical Tags exist. A scoped category rename returns
   its saved destination Tag so the screen and intent keep the correct selection.
+  The interactive category rename also supports merging into an existing
+  category within the selected book. Its preview records the source and
+  destination identities and related Items before saving, and revalidates
+  that membership at the save boundary. The change reassigns only category
+  relationships; Item records and saved balances stay intact. Existing
+  unreviewed rename callers continue to reject a populated duplicate name.
 - Drafts, inference inputs, recurrence, duplication, and balance reviews capture
   their original book. A selection change must not redirect a pending save.
 

@@ -43,6 +43,8 @@ extension CategoryRenameSheet {
                 save: save
             )
         }
+        .disabled(isSaving)
+        .interactiveDismissDisabled(isSaving)
         .onDisappear {
             saveTask?.cancel()
         }
@@ -54,7 +56,7 @@ private extension CategoryRenameSheet {
     var categoryRenamePreviewResult: Result<TagRenamePreview, TagRenameError> {
         do {
             return .success(
-                try TagRenameOperations.previewCategoryRename(
+                try TagRenameOperations.previewReviewedCategoryRename(
                     context: context,
                     tag: tag,
                     to: draftName,
@@ -93,7 +95,7 @@ private extension CategoryRenameSheet {
     func saveCategory(_ previewResult: Result<TagRenamePreview, TagRenameError>) async {
         do {
             let preview = try previewResult.get()
-            guard let normalizedTargetName = preview.normalizedTargetName else {
+            guard preview.normalizedTargetName != nil else {
                 errorMessage = String(
                     localized: "Enter a valid category name."
                 )
@@ -112,10 +114,10 @@ private extension CategoryRenameSheet {
 
             try await IncomesMutationWorkflow.checkUpdateRequirement()
             try LedgerMutationAccess.requireEditing([ledgerIdentifier])
-            let renamed = try TagRenameOperations.renameCategoryAndSave(
+            try Task.checkCancellation()
+            let renamed = try TagRenameOperations.renameReviewedCategoryAndSave(
                 context: context,
-                tag: tag,
-                to: normalizedTargetName,
+                preview: preview,
                 ledgerIdentifier: ledgerIdentifier
             )
             didRename(renamed)
