@@ -9,7 +9,6 @@ enum IncomesScreenshotSupport {
     private static let chartDefaultVerticalAnchor: CGFloat = 0.01
     private static let chartLayoutDelayMilliseconds = 500
     private static let chartLayoutDelay: Duration = .milliseconds(chartLayoutDelayMilliseconds)
-    private static let cardOutgoBaseUSD: Decimal = 900
     private static let chartDefaultScrollBack: CGFloat = 32
     private static let chartMaximumScrollBack: CGFloat = 128
 
@@ -104,6 +103,7 @@ enum IncomesScreenshotSupport {
 
     @MainActor
     static func presentItemInformationIfRequested(
+        fixtures: SampleDataOperations.ScreenshotFixtures,
         context: ModelContext,
         router: MainNavigationRouter
     ) {
@@ -111,15 +111,8 @@ enum IncomesScreenshotSupport {
             return
         }
         do {
-            let items = try ItemQueryOperations.items(
-                context: context,
-                date: .now,
-                ledgerIdentifier: router.ledgerIdentifier
-            )
-            let expectedOutgo = LocaleAmountConverter.localizedAmount(baseUSD: cardOutgoBaseUSD)
-            guard let item = items.first(where: { item in
-                item.outgo == expectedOutgo
-            }) else {
+            guard let item = try fixtures.item(for: .cardPayment, context: context),
+                  item.ledgerIdentifier == router.ledgerIdentifier else {
                 preconditionFailure("Missing sample card payment for screenshots")
             }
             let itemID = try PersistentIdentifierCoder.encode(item.persistentModelID)
@@ -128,6 +121,10 @@ enum IncomesScreenshotSupport {
             preconditionFailure("Failed to present screenshot item information: \(error)")
         }
     }
+}
+
+extension EnvironmentValues {
+    @Entry var screenshotFixtures: SampleDataOperations.ScreenshotFixtures?
 }
 
 #endif

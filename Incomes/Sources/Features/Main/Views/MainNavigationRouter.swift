@@ -5,6 +5,7 @@
 //  Created by Codex on 2026/03/05.
 //
 
+import Foundation
 import Observation
 import SwiftData
 
@@ -67,7 +68,8 @@ final class MainNavigationRouter {
     /// Initializes each router once so reappearing views keep the user's selection.
     func loadInitialState(
         restoredRoute: IncomesRoute?,
-        context: ModelContext
+        context: ModelContext,
+        date: Date = .now
     ) throws {
         guard needsInitialSelection else {
             return
@@ -75,6 +77,7 @@ final class MainNavigationRouter {
         selection = try MainNavigationOperations.initialSelection(
             context: context,
             restoredRoute: restoredRoute,
+            date: date,
             ledgerIdentifier: ledgerIdentifier
         )
         needsInitialSelection = false

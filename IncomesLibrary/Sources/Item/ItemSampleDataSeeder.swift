@@ -5,6 +5,12 @@ import SwiftData
 
 /// Seeds the sample-data profiles that `SampleDataOperations` exposes.
 enum ItemSampleDataSeeder {
+    /// Associates a generated Item with its template's non-persisted fixture key.
+    struct SeededLedgerItem {
+        let item: Item
+        let fixtureKey: SampleDataOperations.FixtureKey?
+    }
+
     static func seed(
         context: ModelContext,
         profile: SampleDataOperations.Profile,
@@ -43,7 +49,7 @@ enum ItemSampleDataSeeder {
                 locale: locale,
                 monthOffsets: standardMonthOffsets()
             )
-            duplicateTags(of: items, context: context)
+            duplicateTags(of: items.map(\.item), context: context)
         case .largeAmounts:
             try seedLargeAmountData(context: context, baseDate: baseDate)
         case .inexactTotals:
@@ -58,7 +64,7 @@ enum ItemSampleDataSeeder {
         baseDate: Date,
         locale: Locale,
         monthOffsets: Range<Int>
-    ) throws -> [Item] {
+    ) throws -> [SeededLedgerItem] {
         guard let daySet = LedgerDaySet(baseDate: baseDate) else {
             return []
         }
@@ -72,19 +78,21 @@ enum ItemSampleDataSeeder {
         )
         let monthlyItems = try monthOffsets.flatMap { monthOffset in
             try ledgerItemTemplates().map { template in
-                try createLedgerItem(
+                let item = try createLedgerItem(
                     context: context,
                     daySet: daySet,
                     monthOffset: monthOffset,
                     template: template,
                     locale: locale
                 )
+                return SeededLedgerItem(item: item, fixtureKey: template.fixtureKey)
             }
         }
-        let created = [openingPayday] + monthlyItems
+        let created = [SeededLedgerItem(item: openingPayday, fixtureKey: nil)] + monthlyItems
+        let items = created.map(\.item)
 
-        try BalanceCalculator.calculate(in: context, for: created)
-        try created.forEach { item in
+        try BalanceCalculator.calculate(in: context, for: items)
+        try items.forEach { item in
             try attachSampleTag(to: item, context: context)
         }
         return created

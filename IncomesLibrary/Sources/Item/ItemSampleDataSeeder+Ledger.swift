@@ -60,6 +60,7 @@ extension ItemSampleDataSeeder {
         let incomeBaseUSD: Decimal
         let outgoBaseUSD: Decimal
         let category: String
+        var fixtureKey: SampleDataOperations.FixtureKey?
     }
 
     static func paydayTemplate() -> LedgerItemTemplate {
@@ -99,7 +100,8 @@ extension ItemSampleDataSeeder {
                 content: String(localized: "Apple card", table: "SampleData", bundle: .module),
                 incomeBaseUSD: 0,
                 outgoBaseUSD: 900,
-                category: String(localized: "Credit", table: "SampleData", bundle: .module)
+                category: String(localized: "Credit", table: "SampleData", bundle: .module),
+                fixtureKey: .cardPayment
             ),
             .init(
                 day: .first,

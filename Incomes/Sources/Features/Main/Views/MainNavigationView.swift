@@ -22,6 +22,11 @@ struct MainNavigationView: View {
     @Environment(IncomesTipController.self)
     private var tipController
 
+    #if DEBUG
+    @Environment(\.screenshotFixtures)
+    private var screenshotFixtures
+    #endif
+
     private let ledgerMenu: LedgerSelectionMenu?
 
     @Query private var queriedYearTags: [Tag]
@@ -143,7 +148,14 @@ struct MainNavigationView: View {
 
             #if DEBUG
             guard !IncomesScreenshotSupport.isEnabled else {
-                IncomesScreenshotSupport.presentItemInformationIfRequested(context: context, router: router)
+                guard let screenshotFixtures else {
+                    preconditionFailure("Missing isolated screenshot fixtures")
+                }
+                IncomesScreenshotSupport.presentItemInformationIfRequested(
+                    fixtures: screenshotFixtures,
+                    context: context,
+                    router: router
+                )
                 return
             }
             #endif
@@ -205,12 +217,18 @@ private extension MainNavigationView {
     }
 
     func loadInitialState() {
+        #if DEBUG
+        let date = screenshotFixtures?.referenceDate ?? .now
+        #else
+        let date = Date.now
+        #endif
         do {
             try router.loadInitialState(
                 restoredRoute: restorableRouteURL.flatMap(
                     MainNavigationOperations.restorableRoute(from:)
                 ),
-                context: context
+                context: context,
+                date: date
             )
         } catch {
             assertionFailure(error.localizedDescription)

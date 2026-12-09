@@ -27,20 +27,27 @@ extension IncomesSampleData {
     static func makePreviewContext(
         profile: SampleDataOperations.Profile
     ) throws -> Context {
+        try makePreviewContext { context in
+            try SampleDataOperations.seedAndSave(context: context, profile: profile)
+        }.environment
+    }
+
+    /// Shares the isolated preview environment setup with capture scenarios.
+    static func makePreviewContext<Fixture>(
+        seed: (ModelContext) throws -> Fixture
+    ) throws -> (environment: Context, fixture: Fixture) {
         let modelContainer = try IncomesPlatformEnvironmentFactory.makePreviewModelContainer()
         let logging = MainActor.assumeIsolated {
             IncomesLogging.makePreviewBootstrap()
         }
-        try SampleDataOperations.seedAndSave(
-            context: modelContainer.mainContext,
-            profile: profile
-        )
-        return MainActor.assumeIsolated {
+        let fixture = try seed(modelContainer.mainContext)
+        let environment = MainActor.assumeIsolated {
             IncomesPlatformEnvironmentFactory.make(
                 modelContainer: modelContainer,
                 platformMode: .preview,
                 logging: logging
             )
         }
+        return (environment, fixture)
     }
 }
