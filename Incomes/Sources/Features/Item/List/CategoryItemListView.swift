@@ -13,6 +13,9 @@ struct CategoryItemListView {
     @Environment(\.ledgerIdentifier)
     private var ledgerIdentifier
 
+    @Environment(MainNavigationRouter.self)
+    private var router: MainNavigationRouter?
+
     @Environment(Tag.self)
     private var tag
     @Environment(IncomesTipController.self)
@@ -56,8 +59,12 @@ extension CategoryItemListView: View {
             tipController.donateDidViewItemList()
         }
         .sheet(isPresented: $isRenameSheetPresented) {
+            let sourceID = currentTag.persistentModelID
             CategoryRenameSheet(initialName: currentTag.displayName) { renamed in
                 renamedTag = renamed
+                if router?.selectedTag?.persistentModelID == sourceID {
+                    router?.selectedTag = renamed
+                }
             }
             .incomesSheetPresentation()
         }

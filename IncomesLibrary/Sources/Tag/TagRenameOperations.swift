@@ -63,6 +63,88 @@ public enum TagRenameOperations {
         )
     }
 
+    /// Prepares an interactive rename or merge and records the displayed membership for save-time review.
+    public static func previewReviewedCategoryRename(
+        context: ModelContext,
+        tag: Tag,
+        to newName: String,
+        ledgerIdentifier: LedgerIdentifier = .default
+    ) throws -> TagRenamePreview {
+        try validateCategoryRenameSource(tag)
+        let members = TagQueryOperations.items(for: tag, ledgerIdentifier: ledgerIdentifier)
+        guard let name = normalizedCategoryRenameTarget(newName), name != tag.name else {
+            return try previewCategoryRename(
+                context: context, tag: tag, to: newName, ledgerIdentifier: ledgerIdentifier
+            )
+        }
+        let destinations = try context.fetch(.tags(.nameIs(name, type: .category)))
+        let localDestinations = destinations.filter { destination in
+            !TagQueryOperations.items(for: destination, ledgerIdentifier: ledgerIdentifier).isEmpty
+        }
+        let destination = localDestinations.first ?? destinations.first
+        let destinationItems = destination.map { target in
+            TagQueryOperations.items(for: target, ledgerIdentifier: ledgerIdentifier)
+        } ?? []
+        let sourceIDs = Set(members.map(\.persistentModelID))
+        let destinationIDs = Set(destinationItems.map(\.persistentModelID))
+        // Ambiguous physical duplicates are not resolved by renaming a single visible category.
+        guard localDestinations.count <= 1,
+              sourceIDs.isDisjoint(with: destinationIDs),
+              members.allSatisfy(isUnambiguousCategoryMember) else {
+            return .init(
+                normalizedTargetName: name,
+                affectedItemCount: members.count,
+                validationError: .duplicateTargetName,
+                isUnchanged: false
+            )
+        }
+        return .init(
+            normalizedTargetName: name,
+            affectedItemCount: members.count,
+            validationError: nil,
+            isUnchanged: false,
+            review: .init(
+                sourceID: tag.persistentModelID,
+                sourceName: tag.name,
+                sourceItemIDs: sourceIDs,
+                destinationID: destination?.persistentModelID,
+                destinationItemIDs: destinationIDs,
+                ledgerIdentifier: ledgerIdentifier
+            )
+        )
+    }
+
+    /// Saves the reviewed interactive rename, including a merge only when its membership still matches.
+    @discardableResult
+    public static func renameReviewedCategoryAndSave(
+        context: ModelContext,
+        preview: TagRenamePreview,
+        ledgerIdentifier: LedgerIdentifier = .default
+    ) throws -> Tag {
+        try ItemMutationSupport.performAndSave(context: context, pendingChangesError: TagRenameError.pendingChanges) {
+            guard preview.canApply, let review = preview.review,
+                  review.ledgerIdentifier == ledgerIdentifier,
+                  let name = preview.normalizedTargetName,
+                  let tag = try TagQueryOperations.getByPersistentID(context: context, persistentID: review.sourceID),
+                  tag.name == review.sourceName,
+                  try previewReviewedCategoryRename(
+                    context: context, tag: tag, to: name, ledgerIdentifier: ledgerIdentifier
+                  ) == preview else {
+                throw ItemMutationError.targetsChanged
+            }
+            try LedgerOperations.requireAvailable(ledgerIdentifier, context: context)
+            let destination = try review.destinationID.flatMap { identifier in
+                try TagQueryOperations.getByPersistentID(context: context, persistentID: identifier)
+            }
+            guard review.destinationID == nil || destination != nil else {
+                throw ItemMutationError.targetsChanged
+            }
+            return try applyReviewedCategoryRename(
+                context: context, tag: tag, destination: destination, name: name, ledgerIdentifier: ledgerIdentifier
+            )
+        }
+    }
+
     /// Renames within one book and returns the category used by its affected Items.
     @discardableResult
     public static func renameCategory(
@@ -137,6 +219,33 @@ public enum TagRenameOperations {
 }
 
 private extension TagRenameOperations {
+    static func applyReviewedCategoryRename(
+        context: ModelContext,
+        tag: Tag,
+        destination: Tag?,
+        name: String,
+        ledgerIdentifier: LedgerIdentifier
+    ) throws -> Tag {
+        let members = TagQueryOperations.items(for: tag)
+        if destination == nil, members.allSatisfy({ $0.ledgerIdentifier == ledgerIdentifier }) {
+            tag.rename(storedName: name)
+            return tag
+        }
+        let target = try destination ?? Tag.create(context: context, name: name, type: .category)
+        for item in members where item.ledgerIdentifier == ledgerIdentifier {
+            let retainedTags = (item.tags ?? []).filter { memberTag in
+                memberTag.id != tag.id
+            }
+            item.modify(tags: retainedTags + [target])
+        }
+        TagMutationOperations.deleteUnused(tags: [tag])
+        return target
+    }
+
+    static func isUnambiguousCategoryMember(_ item: Item) -> Bool {
+        (item.tags ?? []).filter { $0.type == .category }.count == 1
+    }
+
     static func validateCategoryRenameSource(
         _ tag: Tag
     ) throws {
