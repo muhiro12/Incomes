@@ -55,6 +55,8 @@ extension IncomesRoute: MHDeepLinkRoute {
             .init(pathComponents: ["settings"])
         case .settingsSubscription:
             .init(pathComponents: ["settings", "subscription"])
+        case .settingsNotifications:
+            .init(pathComponents: ["settings", "notifications"])
         case .settingsAnnouncements(let id):
             .init(
                 pathComponents: ["settings", "announcements"],
@@ -225,6 +227,8 @@ extension IncomesRoute: MHDeepLinkRoute {
         switch settingsDetail.lowercased() {
         case "subscription":
             return .settingsSubscription
+        case "notifications":
+            return .settingsNotifications
         case "announcements":
             return .settingsAnnouncements(id: queryItems.first { $0.name == "id" }?.value)
         case "license":

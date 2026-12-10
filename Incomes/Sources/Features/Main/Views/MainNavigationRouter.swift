@@ -42,6 +42,7 @@ final class MainNavigationRouter {
     var appliesInitialSearchText = false
     var sheetRoute: MainNavigationSheetRoute?
     var fullScreenRoute: MainNavigationFullScreenRoute?
+    var showsCoverNotificationSettings = false
     var settingsDestination: SettingsNavigationDestination?
 
     @ObservationIgnored private var needsInitialSelection = true
@@ -94,7 +95,9 @@ final class MainNavigationRouter {
             route: route,
             context: context
         )
-        needsInitialSelection = false
+        if route != .settingsNotifications {
+            needsInitialSelection = false
+        }
     }
 
     func navigate(
@@ -138,6 +141,10 @@ private extension MainNavigationRouter {
         route: IncomesRoute,
         context: ModelContext
     ) throws {
+        if route == .settingsNotifications, fullScreenRoute != nil {
+            showsCoverNotificationSettings = true
+            return
+        }
         let outcome = try MainNavigationOperations.execute(
             route: route,
             context: context,
@@ -154,7 +161,8 @@ private extension MainNavigationRouter {
             self.predicate = predicate
             dismissItemDetail()
             appliesInitialSearchText = query?.isEmpty == false
-        case .settings, .settingsSubscription, .settingsLicense, .settingsDebug, .settingsAnnouncements:
+        case .settings, .settingsSubscription, .settingsLicense, .settingsDebug, .settingsAnnouncements,
+             .settingsNotifications:
             sheetRoute = .settings
             settingsDestination = settingsDestination(for: outcome)
         case .yearlyDuplication:
@@ -182,6 +190,8 @@ private extension MainNavigationRouter {
             .license
         case .settingsDebug:
             .debug
+        case .settingsNotifications:
+            .notifications
         case .settingsAnnouncements(let id):
             .announcements(id)
         default:

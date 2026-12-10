@@ -8,30 +8,11 @@ final class SettingsScreenModel {
         case deleteDebugData
     }
 
-    enum AuthorizationPresentation: Equatable {
-        case authorized
-        case denied
-        case notDetermined
-    }
-
     var destructiveAction: DestructiveAction?
 
     private(set) var hasDuplicateTags = false
     private(set) var hasOrphanTags = false
     private(set) var hasDebugData = false
-
-    func authorizationPresentation(
-        for state: NotificationService.AuthorizationState
-    ) -> AuthorizationPresentation {
-        switch state {
-        case .authorized:
-            .authorized
-        case .denied:
-            .denied
-        case .notDetermined:
-            .notDetermined
-        }
-    }
 
     func loadStatus(
         context: ModelContext

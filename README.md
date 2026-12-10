@@ -198,7 +198,8 @@ from the configuration. Fetch and validation failures preserve read history.
 Subscribers and free users see the same feed.
 
 Settings > Push notification settings has independent choices for upcoming
-payments and announcements. Both default to on. On upgrade, a previous
+payments and announcements. The iOS in-app notification settings action opens
+this same screen. Both choices default to on. On upgrade, a previous
 payment notification opt-out also initializes announcements to off. Denying
 iOS permission shows both choices as off while preserving them for later.
 Opening notification settings requests undecided permission immediately.

@@ -276,7 +276,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         Task {
             logger.info("notification.settings_route_requested")
             await routeDestination.setPendingURL(
-                MainNavigationOperations.preferredURL(for: .settings)
+                MainNavigationOperations.preferredURL(for: .settingsNotifications)
             )
         }
     }

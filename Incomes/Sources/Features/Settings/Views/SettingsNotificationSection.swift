@@ -6,20 +6,20 @@ struct SettingsNotificationSection: View {
     private var announcementNotifications: Bool
     @State private var isPermissionAlertPresented = false
 
-    let authorizationPresentation: SettingsScreenModel.AuthorizationPresentation
+    let authorizationState: NotificationService.AuthorizationState
     let sendTestNotification: () -> Void
     let openSystemSettings: () -> Void
     let requestPermission: () async -> Void
 
     init(
         notificationSettings: Binding<NotificationSettings>,
-        authorizationPresentation: SettingsScreenModel.AuthorizationPresentation,
+        authorizationState: NotificationService.AuthorizationState,
         sendTestNotification: @escaping () -> Void,
         openSystemSettings: @escaping () -> Void,
         requestPermission: @escaping () async -> Void
     ) {
         _notificationSettings = notificationSettings
-        self.authorizationPresentation = authorizationPresentation
+        self.authorizationState = authorizationState
         self.sendTestNotification = sendTestNotification
         self.openSystemSettings = openSystemSettings
         self.requestPermission = requestPermission
@@ -32,7 +32,7 @@ extension SettingsNotificationSection {
             Toggle("Upcoming payments", isOn: effective($notificationSettings.isEnabled))
             Toggle("Announcements", isOn: effective($announcementNotifications))
         } footer: {
-            SettingsNotificationAuthorizationFooter(authorizationPresentation: authorizationPresentation)
+            SettingsNotificationAuthorizationFooter(authorizationState: authorizationState)
         }
         .alert("Allow notifications for Incomes?", isPresented: $isPermissionAlertPresented) {
             Button("Open Notification Settings", action: openSystemSettings)
@@ -43,7 +43,7 @@ extension SettingsNotificationSection {
             Text("In iOS Settings, go to Notifications > Incomes and turn on Allow Notifications.")
         }
 
-        if authorizationPresentation == .authorized, notificationSettings.isEnabled {
+        if authorizationState == .authorized, notificationSettings.isEnabled {
             Section {
                 SettingsNotificationDetailsRows(notificationSettings: $notificationSettings)
                 Button(action: sendTestNotification) {
@@ -60,9 +60,9 @@ extension SettingsNotificationSection {
 
     private func effective(_ saved: Binding<Bool>) -> Binding<Bool> {
         .init {
-            authorizationPresentation == .authorized && saved.wrappedValue
+            authorizationState == .authorized && saved.wrappedValue
         } set: { enabled in
-            switch authorizationPresentation {
+            switch authorizationState {
             case .authorized:
                 saved.wrappedValue = enabled
             case .denied:
@@ -78,7 +78,7 @@ extension SettingsNotificationSection {
     Form {
         SettingsNotificationSection(
             notificationSettings: .constant(.init()),
-            authorizationPresentation: .authorized,
+            authorizationState: .authorized,
             sendTestNotification: { /* Preview */ },
             openSystemSettings: { /* Preview */ },
             requestPermission: { /* Preview */ }
@@ -90,7 +90,7 @@ extension SettingsNotificationSection {
     Form {
         SettingsNotificationSection(
             notificationSettings: .constant(.init()),
-            authorizationPresentation: .denied,
+            authorizationState: .denied,
             sendTestNotification: { /* Preview */ },
             openSystemSettings: { /* Preview */ },
             requestPermission: { /* Preview */ }

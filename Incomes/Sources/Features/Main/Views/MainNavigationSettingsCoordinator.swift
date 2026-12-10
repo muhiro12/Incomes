@@ -39,6 +39,7 @@ extension IncomesRoute {
         switch self {
         case .settings,
              .settingsSubscription,
+             .settingsNotifications,
              .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug:

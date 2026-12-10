@@ -190,6 +190,7 @@ enum IncomesPlatformEnvironmentFactory {
             routePipeline: routePipeline,
             lifecyclePlan: .init(
                 commonTasks: [
+                    routePipeline.task(),
                     .init(name: "loadRemoteConfiguration") {
                         try? await remoteConfigurationService.load()
                     },
@@ -198,9 +199,6 @@ enum IncomesPlatformEnvironmentFactory {
                     }
                 ],
                 activeTasks: [
-                    routePipeline.task(
-                        name: "synchronizePendingRoutes"
-                    ),
                     .init(name: "requestReview") {
                         if !notificationService.suppressActivationReview {
                             _ = await reviewFlow.requestIfNeeded()

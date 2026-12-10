@@ -8,9 +8,11 @@ enum MainNavigationRouteExecutor {
         ledgerIdentifier: LedgerIdentifier
     ) throws -> MainNavigationRouteOutcome {
         switch route {
-        case .home,
-             .settings,
+        case .home:
+            return try fallbackHomeDestination(context: context, ledgerIdentifier: ledgerIdentifier)
+        case .settings,
              .settingsSubscription,
+             .settingsNotifications,
              .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
@@ -47,12 +49,12 @@ private extension MainNavigationRouteExecutor {
         ledgerIdentifier: LedgerIdentifier
     ) throws -> MainNavigationRouteOutcome {
         switch route {
-        case .home, .ledger:
-            return try fallbackHomeDestination(context: context, ledgerIdentifier: ledgerIdentifier)
         case .settings:
             return .settings
         case .settingsSubscription:
             return .settingsSubscription
+        case .settingsNotifications:
+            return .settingsNotifications
         case .settingsAnnouncements(let id):
             return .settingsAnnouncements(id: id)
         case .settingsLicense:

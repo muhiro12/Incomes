@@ -121,12 +121,15 @@ struct MainNavigationView: View {
             }
         )
         .fullScreenCover(item: $router.fullScreenRoute) { fullScreenRoute in
-            switch fullScreenRoute {
-            case .duplicateTags:
-                DuplicateTagNavigationView()
-            case .orphanTags:
-                OrphanTagNavigationView()
+            Group {
+                switch fullScreenRoute {
+                case .duplicateTags:
+                    DuplicateTagNavigationView()
+                case .orphanTags:
+                    OrphanTagNavigationView()
+                }
             }
+            .notificationSettingsSheet(isPresented: $router.showsCoverNotificationSettings)
         }
         .onChange(of: yearTags) {
             tipController.refreshHasAnyItems(!yearTags.isEmpty)

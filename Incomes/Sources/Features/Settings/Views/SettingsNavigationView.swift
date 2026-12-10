@@ -73,6 +73,8 @@ private extension SettingsNavigationView {
             SettingsAdvancedListView(navigateToRoute: navigateToRoute)
         case .subscription:
             StoreListView()
+        case .notifications:
+            SettingsNotificationsView()
         case .announcements(let id):
             RemoteAnnouncementsView(announcementID: id)
         case .license:
@@ -120,6 +122,9 @@ private extension SettingsNavigationView {
         if incomingDestination == .subscription {
             isSubscriptionPresented = true
         } else {
+            if incomingDestination == .notifications {
+                isSubscriptionPresented = false
+            }
             path = navigationPath(for: incomingDestination)
         }
         self.incomingDestination = nil
@@ -138,6 +143,7 @@ private extension SettingsNavigationView {
         case .root:
             []
         case .subscription,
+             .notifications,
              .announcements,
              .license,
              .advanced:

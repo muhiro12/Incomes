@@ -1,6 +1,7 @@
 enum SettingsNavigationDestination: Hashable {
     case root
     case advanced
+    case notifications
     case subscription
     case announcements(String?)
     case license
