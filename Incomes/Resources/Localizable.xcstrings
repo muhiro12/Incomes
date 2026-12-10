@@ -1359,40 +1359,6 @@
         }
       }
     },
-    "Allow notifications in iOS Settings to receive the notifications you choose in Incomes." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow notifications in iOS Settings to receive the notifications you choose in Incomes."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite las notificaciones en los ajustes de iOS para recibir las que elijas en Incomes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez les notifications dans les réglages iOS pour recevoir celles que vous choisissez dans Incomes."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSの設定で通知を許可すると、Incomesで選んだ通知を受け取れます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 iOS 设置中允许通知，即可接收你在 Incomes 中选择的通知。"
-          }
-        }
-      }
-    },
     "Already Negative From" : {
       "localizations" : {
         "en" : {
@@ -4552,6 +4518,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前"
+          }
+        }
+      }
+    },
+    "In iOS Settings, go to Notifications > Incomes and turn on Allow Notifications." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iOS Settings, go to Notifications > Incomes and turn on Allow Notifications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los ajustes de iOS, ve a Notificaciones > Incomes y activa Permitir notificaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les réglages iOS, accédez à Notifications > Incomes et activez « Autoriser les notifications »."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSの「設定」→「通知」→「Incomes」で「通知を許可」をオンにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iOS“设置”中，前往“通知”>“Incomes”，然后打开“允许通知”。"
           }
         }
       }

@@ -40,7 +40,7 @@ extension SettingsNotificationSection {
                 // Dismiss without changing either preference.
             }
         } message: {
-            Text("Allow notifications in iOS Settings to receive the notifications you choose in Incomes.")
+            Text("In iOS Settings, go to Notifications > Incomes and turn on Allow Notifications.")
         }
 
         if authorizationPresentation == .authorized, notificationSettings.isEnabled {
