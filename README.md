@@ -197,6 +197,25 @@ still be read again while active. A successful fetch removes read IDs withdrawn
 from the configuration. Fetch and validation failures preserve read history.
 Subscribers and free users see the same feed.
 
+Settings > Push notification settings has independent choices for upcoming
+payments and announcements. The iOS in-app notification settings action opens
+this same screen. Both choices default to on. On upgrade, a previous
+payment notification opt-out also initializes announcements to off. Denying
+iOS permission shows both choices as off while preserving them for later.
+Opening notification settings requests undecided permission immediately.
+Saving an item can request it after two seconds when the default book has at
+least ten items and a schedulable payment. This takes priority over a review
+request for that save.
+
+An eligible unread announcement can also request permission while the app is
+active. Leaving with unread announcements schedules one local reminder for
+23 hours later. Each notice must be visible both at departure and at delivery
+under the last fetched publication, including its 24-hour freshness limit.
+Returning cancels the reservation. A device that has not fetched a notice
+cannot schedule it. Each ID is reminded at most once per device. Tapping a
+single notice opens its body if still active; multiple notices open the list.
+Viewing a body is what marks it as read.
+
 Use the [MHPlatform announcement format](https://github.com/muhiro12/MHPlatform/blob/1.25.0/Designs/Architecture/announcements.md)
 for localized plain text, stable IDs, optional UTC start/end times, and app
 version bounds. Validate the document with `mh-validate-remote-config

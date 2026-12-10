@@ -3,16 +3,11 @@ import SwiftData
 import SwiftUI
 
 struct SettingsListView {
-    @Environment(NotificationService.self)
-    private var notificationService
     @Environment(IncomesTipController.self)
     private var tipController
 
     @Environment(\.selectedLedgerIdentifier)
     private var selectedLedgerIdentifier
-
-    @Environment(\.scenePhase)
-    private var scenePhase
 
     @Query private var yearTags: [Tag]
 
@@ -22,10 +17,7 @@ struct SettingsListView {
     private var isICloudOn: Bool
     @AppStorage(\.currencyCode, default: "")
     private var currencyCode: String
-    @AppStorage(\.notificationSettings, default: .init())
-    private var notificationSettings: NotificationSettings
 
-    @State private var model: SettingsScreenModel = .init()
     @State private var errorMessage: String?
 
     private let navigateToRoute: (IncomesRoute) -> Void
@@ -42,15 +34,13 @@ struct SettingsListView {
 
 extension SettingsListView: View {
     var body: some View {
-        @Bindable var model = model
-
         List {
             SettingsSubscriptionSection(
                 isSubscribeOn: isSubscribeOn,
                 isICloudOn: $isICloudOn,
                 openSubscription: openSubscription
             )
-            preferencesSection(model: model)
+            preferencesSection
             SettingsDataNavigationSection(
                 selectedLedgerIdentifier: selectedLedgerIdentifier,
                 duplicateYearItems: duplicateYearItems
@@ -69,19 +59,6 @@ extension SettingsListView: View {
         .toolbar {
             ToolbarItem {
                 CloseButton()
-            }
-        }
-        .task {
-            model.apply(notificationSettings: notificationSettings)
-            await notificationService.refreshAuthorizationStatus()
-        }
-        .onChange(of: scenePhase) {
-            guard scenePhase == .active else {
-                return
-            }
-
-            Task {
-                await notificationService.refreshAuthorizationStatus()
             }
         }
     }
@@ -109,59 +86,16 @@ private extension SettingsListView {
         )
     }
 
-    var notificationSettingsBinding: Binding<NotificationSettings> {
-        .init(
-            get: {
-                notificationSettings
-            },
-            set: { newSettings in
-                guard newSettings != notificationSettings else {
-                    return
-                }
-
-                notificationSettings = newSettings
-                withAnimation {
-                    model.apply(notificationSettings: newSettings)
-                }
-                Task {
-                    await SettingsActionCoordinator.refreshNotifications(
-                        notificationService: notificationService
-                    )
-                }
-            }
-        )
-    }
-
-    func notificationLink(model: SettingsScreenModel) -> some View {
-        NavigationLink {
-            Form {
-                SettingsNotificationSection(
-                    notificationSettings: notificationSettingsBinding,
-                    isNotificationEnabled: model.isNotificationEnabled,
-                    authorizationPresentation: model.authorizationPresentation(
-                        for: notificationService.authorizationState
-                    ),
-                    sendTestNotification: {
-                        notificationService.sendTestNotification()
-                    },
-                    openSystemSettings: openSystemSettings
-                )
-            }
-            .navigationTitle("Push notification settings")
-            .navigationBarTitleDisplayMode(.inline)
-        } label: {
-            Label("Push notification settings", systemImage: "bell.badge")
-        }
-    }
-
-    func preferencesSection(model: SettingsScreenModel) -> some View {
+    var preferencesSection: some View {
         Section("Preferences") {
             Picker("Currency Code", selection: $currencyCode) {
                 ForEach(CurrencyCode.allCases, id: \.rawValue) { code in
                     Text(code.displayName)
                 }
             }
-            notificationLink(model: model)
+            NavigationLink(value: SettingsNavigationDestination.notifications) {
+                Label("Push notification settings", systemImage: "bell.badge")
+            }
             Button("Show tips again", action: resetTips)
         }
     }
@@ -182,12 +116,5 @@ private extension SettingsListView {
     func openSubscription() {
         tipController.donateDidOpenSubscription()
         navigateToRoute(.settingsSubscription)
-    }
-
-    func openSystemSettings() {
-        guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else {
-            return
-        }
-        UIApplication.shared.open(settingsURL)
     }
 }

@@ -15,18 +15,26 @@ public final class IncomesAnnouncements {
         let items: [PublishedItem]
     }
 
+    /// Remind around the next day's usage time, within the feed's 24-hour lifetime.
+    public static let reminderDelay: TimeInterval = 82_800
+
     private static let maximumAge: TimeInterval = 86_400
 
     /// Supplies localized announcements within the current visibility and freshness windows.
     public let store = makeStore()
 
+    /// Invoked after the validated feed and read history have been reconciled.
+    @ObservationIgnored public var didReceivePublication: (() -> Void)?
+
     private let preferences: MHPreferenceStore?
+    private var delivery: AnnouncementDeliveryState
     private var readIDs: Set<String>
     @ObservationIgnored private var publishedIDs = Set<String>()
 
     /// Omit preferences for an isolated, in-memory preview.
     public init(preferences: MHPreferenceStore? = nil) {
         self.preferences = preferences
+        delivery = preferences?.codable(for: \.announcementDelivery) ?? .init()
         readIDs = preferences?.codable(for: \.readAnnouncementIDs) ?? []
     }
 
@@ -37,6 +45,7 @@ public final class IncomesAnnouncements {
 
     /// Reconciles device-local read history with a validated publication.
     public func receive(_ response: MHRemoteConfigResponse<MHRemoteConfigSection<MHAnnouncementFeed>>) {
+        defer { didReceivePublication?() }
         store.receive(response)
         switch response.value {
         case let .value(feed):
@@ -67,6 +76,58 @@ public final class IncomesAnnouncements {
             return
         }
         updateReadIDs(readIDs.union([id]))
+    }
+
+    /// Returns unread notices visible both at departure and at the expected delivery time.
+    public func reminderCandidates(
+        at departure: Date,
+        visible: (Date) -> [MHAnnouncement]
+    ) -> [MHAnnouncement] {
+        guard preferences?.bool(for: \.announcementNotifications) == true else {
+            return []
+        }
+        let coveredIDs = delivery.notifiedIDs.union(delivery.inferredDelivery?.ids ?? [])
+        let ids = Set(visible(departure).map(\.id))
+        return visible(departure.addingTimeInterval(Self.reminderDelay)).filter { notice in
+            ids.contains(notice.id) && publishedIDs.contains(notice.id) && !readIDs.contains(notice.id)
+                && !coveredIDs.contains(notice.id)
+        }
+    }
+
+    /// Persist only after the system accepts a request.
+    public func rememberReservation(ids: [String], date: Date) {
+        delivery.reservation = .init(ids: ids, date: date)
+        preferences?.setCodable(delivery, for: \.announcementDelivery)
+    }
+
+    /// A tap provides evidence even if the system has already removed the delivered notification.
+    public func recordDelivery(ids: [String]) {
+        delivery.notifiedIDs.formUnion(ids)
+        preferences?.setCodable(delivery, for: \.announcementDelivery)
+    }
+
+    /// The system calls the delegate instead of presenting a reminder while the app is active.
+    public func suppressForegroundReservation(date: Date) {
+        if delivery.reservation?.date == date {
+            delivery.reservation = nil
+        } else if delivery.inferredDelivery?.date == date {
+            delivery.inferredDelivery = nil
+        } else {
+            return
+        }
+        preferences?.setCodable(delivery, for: \.announcementDelivery)
+    }
+
+    /// A user may have cleared the delivered notification before returning to the app.
+    public func reconcileReservation(at date: Date, isPending: Bool, deliveredIDs: [String]) {
+        delivery.notifiedIDs.formUnion(deliveredIDs)
+        if let reservation = delivery.reservation, !isPending, date >= reservation.date {
+            // A late foreground delegate callback can disprove this inference.
+            delivery.notifiedIDs.formUnion(delivery.inferredDelivery?.ids ?? [])
+            delivery.inferredDelivery = reservation
+        }
+        delivery.reservation = nil
+        preferences?.setCodable(delivery, for: \.announcementDelivery)
     }
 
     private func updateReadIDs(_ ids: Set<String>) {

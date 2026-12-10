@@ -114,6 +114,56 @@ struct RemoteAnnouncementStoreTests {
         #expect(reopened.unreadCount(in: visible) == 2)
     }
 
+    @Test
+    func reminderRequiresVisibilityAtBothEndsAndPreservesReadAndDeliveryHistorySeparately() throws {
+        let suite = "reminder.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = MHPreferenceStore(userDefaults: defaults)
+        let response = MHRemoteConfigResponse(
+            value: MHRemoteConfigSection.value(try decodeFeed()), fetchedAt: fetchedAt
+        )
+        func load() -> IncomesAnnouncements {
+            let announcements = IncomesAnnouncements(preferences: preferences)
+            announcements.receive(response)
+            return announcements
+        }
+        func candidates(_ announcements: IncomesAnnouncements, after delay: TimeInterval = 1) -> [String] {
+            announcements.reminderCandidates(at: fetchedAt.addingTimeInterval(delay)) { date in
+                announcements.store.visibleAnnouncements(
+                    installedVersion: MHAppVersion("6.4"), at: date, appLanguage: "en", preferredLanguages: ["en"]
+                )
+            }
+            .map(\.id)
+        }
+        let announcements = load()
+        #expect(candidates(announcements) == ["general"])
+        #expect(candidates(announcements, after: 3_600).isEmpty)
+        let deadline = fetchedAt.addingTimeInterval(1 + IncomesAnnouncements.reminderDelay)
+        announcements.rememberReservation(ids: ["general"], date: deadline)
+        let reopened = load()
+        reopened.reconcileReservation(at: fetchedAt, isPending: true, deliveredIDs: [])
+        #expect(candidates(reopened) == ["general"])
+        reopened.rememberReservation(ids: ["general"], date: deadline)
+        reopened.suppressForegroundReservation(date: deadline)
+        reopened.reconcileReservation(at: deadline, isPending: false, deliveredIDs: [])
+        #expect(candidates(reopened) == ["general"])
+        reopened.rememberReservation(ids: ["general"], date: deadline)
+        reopened.reconcileReservation(at: deadline, isPending: false, deliveredIDs: [])
+        #expect(candidates(load()).isEmpty)
+        let afterReconciliation = load()
+        afterReconciliation.suppressForegroundReservation(date: deadline)
+        #expect(candidates(afterReconciliation) == ["general"])
+        afterReconciliation.rememberReservation(ids: ["general"], date: deadline)
+        afterReconciliation.reconcileReservation(at: deadline, isPending: false, deliveredIDs: ["general"])
+        afterReconciliation.suppressForegroundReservation(date: deadline)
+        #expect(candidates(load()).isEmpty)
+        let visible = reopened.store.visibleAnnouncements(
+            installedVersion: nil, at: fetchedAt, appLanguage: "en", preferredLanguages: ["en"]
+        )
+        #expect(reopened.unreadCount(in: visible) == 1)
+    }
+
     private func decodeFeed() throws -> MHAnnouncementFeed {
         let json = """
         {"schemaVersion":1,"defaultLanguage":"en","items":[

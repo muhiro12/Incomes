@@ -55,6 +55,13 @@ extension IncomesRoute: MHDeepLinkRoute {
             .init(pathComponents: ["settings"])
         case .settingsSubscription:
             .init(pathComponents: ["settings", "subscription"])
+        case .settingsNotifications:
+            .init(pathComponents: ["settings", "notifications"])
+        case .settingsAnnouncements(let id):
+            .init(
+                pathComponents: ["settings", "announcements"],
+                queryItems: id.map { [.init(name: "id", value: $0)] } ?? []
+            )
         case .settingsLicense:
             .init(pathComponents: ["settings", "license"])
         case .settingsDebug:
@@ -133,7 +140,7 @@ extension IncomesRoute: MHDeepLinkRoute {
                 from: routeSegments
             )
         case "settings":
-            return Self.parseSettingsRoute(from: routeSegments)
+            return Self.parseSettingsRoute(from: routeSegments, queryItems: queryItems)
         case "year-summary":
             return Self.parseYearSummaryRoute(from: routeSegments)
         case "yearly-duplication":
@@ -205,7 +212,10 @@ extension IncomesRoute: MHDeepLinkRoute {
         return route
     }
 
-    private static func parseSettingsRoute(from segments: ArraySlice<String>) -> IncomesRoute? {
+    private static func parseSettingsRoute(
+        from segments: ArraySlice<String>,
+        queryItems: [URLQueryItem]
+    ) -> IncomesRoute? {
         guard segments.count <= RoutePathSegmentCount.single else {
             return nil
         }
@@ -217,6 +227,10 @@ extension IncomesRoute: MHDeepLinkRoute {
         switch settingsDetail.lowercased() {
         case "subscription":
             return .settingsSubscription
+        case "notifications":
+            return .settingsNotifications
+        case "announcements":
+            return .settingsAnnouncements(id: queryItems.first { $0.name == "id" }?.value)
         case "license":
             return .settingsLicense
         case "debug":

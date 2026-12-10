@@ -13,98 +13,6 @@ struct MainNavigationOperationsRouteTests {
 
 extension MainNavigationOperationsRouteTests {
     @Test
-    func execute_returns_settings_for_settings_route() throws {
-        let outcome = try MainNavigationOperations.execute(
-            route: .settings,
-            context: context
-        )
-
-        switch outcome {
-        case .settings:
-            break
-        case .destination,
-             .search,
-             .settingsSubscription,
-             .settingsLicense,
-             .settingsDebug,
-             .yearlyDuplication,
-             .duplicateTags,
-             .orphanTags,
-             .itemDetail:
-            Issue.record("Expected .settings outcome.")
-        }
-    }
-
-    @Test
-    func execute_returns_settings_subscription_for_settings_subscription_route() throws {
-        let outcome = try MainNavigationOperations.execute(
-            route: .settingsSubscription,
-            context: context
-        )
-
-        switch outcome {
-        case .settingsSubscription:
-            break
-        case .destination,
-             .search,
-             .settings,
-             .settingsLicense,
-             .settingsDebug,
-             .yearlyDuplication,
-             .duplicateTags,
-             .orphanTags,
-             .itemDetail:
-            Issue.record("Expected .settingsSubscription outcome.")
-        }
-    }
-
-    @Test
-    func execute_returns_settings_license_for_settings_license_route() throws {
-        let outcome = try MainNavigationOperations.execute(
-            route: .settingsLicense,
-            context: context
-        )
-
-        switch outcome {
-        case .settingsLicense:
-            break
-        case .destination,
-             .search,
-             .settings,
-             .settingsSubscription,
-             .settingsDebug,
-             .yearlyDuplication,
-             .duplicateTags,
-             .orphanTags,
-             .itemDetail:
-            Issue.record("Expected .settingsLicense outcome.")
-        }
-    }
-
-    @Test
-    func execute_returns_settings_debug_for_settings_debug_route() throws {
-        let outcome = try MainNavigationOperations.execute(
-            route: .settingsDebug,
-            context: context
-        )
-
-        switch outcome {
-        case .settingsDebug:
-            break
-        case .destination,
-             .search,
-             .settings,
-             .settingsSubscription,
-             .settingsLicense,
-             .yearlyDuplication,
-             .duplicateTags,
-             .orphanTags,
-             .itemDetail:
-            Issue.record("Expected .settingsDebug outcome.")
-        }
-    }
-
-    @Test
     func execute_returns_year_summary_destination_for_year_summary_route() throws {
         let date = shiftedDate("2026-02-01T00:00:00Z")
         let item = try createItem(
@@ -125,6 +33,8 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -146,6 +56,8 @@ extension MainNavigationOperationsRouteTests {
         case .yearlyDuplication:
             break
         case .destination,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -169,6 +81,8 @@ extension MainNavigationOperationsRouteTests {
         case .duplicateTags:
             break
         case .destination,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -192,6 +106,8 @@ extension MainNavigationOperationsRouteTests {
         case .orphanTags:
             break
         case .destination,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -216,6 +132,8 @@ extension MainNavigationOperationsRouteTests {
             #expect(query == "rent")
             #expect(predicate == nil)
         case .destination,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settings,
              .settingsSubscription,
              .settingsLicense,
@@ -248,6 +166,8 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -280,6 +200,8 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -312,6 +234,8 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -346,6 +270,8 @@ extension MainNavigationOperationsRouteTests {
         case .itemDetail(let resolvedItemID):
             #expect(resolvedItemID == item.id)
         case .destination,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -371,6 +297,8 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsNotifications,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,

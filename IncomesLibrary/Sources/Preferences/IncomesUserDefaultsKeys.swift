@@ -4,6 +4,8 @@ public enum IncomesUserDefaultsKeys {
         case isSubscribeOn = "a018f613"
         case isICloudOn = "X7b9C4tZ"
         case allowsUnverifiedEditing = "u8E4q2Nr"
+        case announcementNotifications = "v7Hk2Pm9"
+        case announcementDelivery = "f3Vt6Qk8"
         case readAnnouncementIDs = "m2W7k4Pa"
         case currencyCode = "R8k2Z3tL"
         case lastLaunchedAppVersion = "j4N7v2Qk"

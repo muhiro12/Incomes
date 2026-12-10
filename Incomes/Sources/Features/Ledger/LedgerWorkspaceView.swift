@@ -16,6 +16,8 @@ struct LedgerWorkspaceView: View {
     @SceneStorage("LedgerWorkspace.selectedIdentifier")
     private var selectedIdentifier = "default"
     @State private var isManagementPresented = false
+    @State private var showsManagementNotificationSettings = false
+    @State private var showsUnassignedNotificationSettings = false
     @State private var router: MainNavigationRouter = .init()
 
     var body: some View {
@@ -48,9 +50,21 @@ struct LedgerWorkspaceView: View {
             }
         }
         .mhRouteHandler(routeInbox) { route in
+            let selected = LedgerIdentifier(rawValue: selectedIdentifier)
+            if route == .settingsNotifications {
+                if isManagementPresented {
+                    showsManagementNotificationSettings = true
+                    return
+                }
+                if selected == .unassigned {
+                    showsUnassignedNotificationSettings = true
+                    return
+                }
+            }
             let owner = MainNavigationOperations.ledgerIdentifier(
                 forExternalRoute: route,
-                context: context
+                context: context,
+                currentLedgerIdentifier: selected
             )
             if router.ledgerIdentifier != owner {
                 router = .init(ledgerIdentifier: owner)
@@ -72,6 +86,7 @@ struct LedgerWorkspaceView: View {
             Group {
                 if identifier == .unassigned {
                     UnassignedItemsView(ledgers: ledgers, ledgerMenu: menu)
+                        .notificationSettingsSheet(isPresented: $showsUnassignedNotificationSettings)
                 } else {
                     LedgerContentView(
                         ledgerIdentifier: identifier,
@@ -95,6 +110,7 @@ struct LedgerWorkspaceView: View {
                             }
                         }
                 }
+                .notificationSettingsSheet(isPresented: $showsManagementNotificationSettings)
             }
 
         case .failure(let error):

@@ -9,13 +9,7 @@ struct ActiveAnnouncements<Content: View>: View {
 
     var body: some View {
         TimelineView(.everyMinute) { _ in
-            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-            let announcements = remoteConfigurationService.announcements.store.visibleAnnouncements(
-                installedVersion: version.flatMap(MHAppVersion.init),
-                at: .now,
-                appLanguage: Bundle.main.preferredLocalizations.first,
-                preferredLanguages: Locale.preferredLanguages
-            )
+            let announcements = remoteConfigurationService.visibleAnnouncements(at: .now)
             content(announcements, remoteConfigurationService.announcements.unreadCount(in: announcements))
         }
     }

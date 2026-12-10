@@ -5,6 +5,7 @@
 //  Created by Codex on 2026/03/05.
 //
 
+import Foundation
 import Observation
 import SwiftData
 
@@ -41,6 +42,7 @@ final class MainNavigationRouter {
     var appliesInitialSearchText = false
     var sheetRoute: MainNavigationSheetRoute?
     var fullScreenRoute: MainNavigationFullScreenRoute?
+    var showsCoverNotificationSettings = false
     var settingsDestination: SettingsNavigationDestination?
 
     @ObservationIgnored private var needsInitialSelection = true
@@ -67,7 +69,8 @@ final class MainNavigationRouter {
     /// Initializes each router once so reappearing views keep the user's selection.
     func loadInitialState(
         restoredRoute: IncomesRoute?,
-        context: ModelContext
+        context: ModelContext,
+        date: Date = .now
     ) throws {
         guard needsInitialSelection else {
             return
@@ -75,6 +78,7 @@ final class MainNavigationRouter {
         selection = try MainNavigationOperations.initialSelection(
             context: context,
             restoredRoute: restoredRoute,
+            date: date,
             ledgerIdentifier: ledgerIdentifier
         )
         needsInitialSelection = false
@@ -91,7 +95,9 @@ final class MainNavigationRouter {
             route: route,
             context: context
         )
-        needsInitialSelection = false
+        if route != .settingsNotifications {
+            needsInitialSelection = false
+        }
     }
 
     func navigate(
@@ -135,6 +141,10 @@ private extension MainNavigationRouter {
         route: IncomesRoute,
         context: ModelContext
     ) throws {
+        if route == .settingsNotifications, fullScreenRoute != nil {
+            showsCoverNotificationSettings = true
+            return
+        }
         let outcome = try MainNavigationOperations.execute(
             route: route,
             context: context,
@@ -151,18 +161,10 @@ private extension MainNavigationRouter {
             self.predicate = predicate
             dismissItemDetail()
             appliesInitialSearchText = query?.isEmpty == false
-        case .settings:
+        case .settings, .settingsSubscription, .settingsLicense, .settingsDebug, .settingsAnnouncements,
+             .settingsNotifications:
             sheetRoute = .settings
-            settingsDestination = .root
-        case .settingsSubscription:
-            sheetRoute = .settings
-            settingsDestination = .subscription
-        case .settingsLicense:
-            sheetRoute = .settings
-            settingsDestination = .license
-        case .settingsDebug:
-            sheetRoute = .settings
-            settingsDestination = .debug
+            settingsDestination = settingsDestination(for: outcome)
         case .yearlyDuplication:
             settingsDestination = nil
             sheetRoute = .yearlyDuplication
@@ -175,6 +177,25 @@ private extension MainNavigationRouter {
         case .itemDetail(let itemID):
             settingsDestination = nil
             try presentItemDetail(itemID, context: context)
+        }
+    }
+
+    private func settingsDestination(for outcome: MainNavigationRouteOutcome) -> SettingsNavigationDestination? {
+        switch outcome {
+        case .settings:
+            .root
+        case .settingsSubscription:
+            .subscription
+        case .settingsLicense:
+            .license
+        case .settingsDebug:
+            .debug
+        case .settingsNotifications:
+            .notifications
+        case .settingsAnnouncements(let id):
+            .announcements(id)
+        default:
+            nil
         }
     }
 

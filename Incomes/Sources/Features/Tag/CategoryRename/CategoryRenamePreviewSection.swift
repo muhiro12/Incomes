@@ -5,7 +5,7 @@ struct CategoryRenamePreviewSection: View {
     let trimmedDraftName: String
     let previewResult: Result<TagRenamePreview, TagRenameError>
 
-    var body: some View {
+    @ViewBuilder var body: some View {
         Section {
             CategoryRenamePreviewRow(
                 title: "Current name",
@@ -36,6 +36,14 @@ struct CategoryRenamePreviewSection: View {
             } else if preview?.isUnchanged == true {
                 Text("This name is unchanged.")
             }
+        }
+        if let preview, preview.isMerge, let name = preview.normalizedTargetName {
+            CategoryRenameMergeSection(
+                sourceName: currentName,
+                destinationName: name,
+                sourceCount: preview.affectedItemCount,
+                destinationCount: preview.destinationItemCount
+            )
         }
     }
 

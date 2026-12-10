@@ -2,8 +2,14 @@ import SwiftData
 
 public extension MainNavigationOperations {
     /// Legacy date-based system links address the original book; item links carry physical identity.
-    static func ledgerIdentifier(forExternalRoute route: IncomesRoute, context: ModelContext)
-    -> LedgerIdentifier {
+    static func ledgerIdentifier(
+        forExternalRoute route: IncomesRoute,
+        context: ModelContext,
+        currentLedgerIdentifier: LedgerIdentifier = .default
+    ) -> LedgerIdentifier {
+        if route == .settingsNotifications {
+            return currentLedgerIdentifier
+        }
         let explicitIdentifier: String?
         switch route {
         case .ledger(let value), .ledgerMonth(let value, _, _):

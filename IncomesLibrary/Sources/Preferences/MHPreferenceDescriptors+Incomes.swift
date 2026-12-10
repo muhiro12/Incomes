@@ -29,6 +29,20 @@ public extension MHPreferenceDescriptors {
         )
     }
 
+    /// Whether to remind this person about unread announcements.
+    var announcementNotifications: MHBoolPreferenceDescriptor {
+        .init(
+            storageKey: IncomesUserDefaultsKeys.Standard.announcementNotifications.rawValue,
+            defaultSelection: .standard,
+            default: true
+        )
+    }
+
+    /// Tracks a single pending reminder and the announcements already covered.
+    var announcementDelivery: MHCodablePreferenceDescriptor<AnnouncementDeliveryState> {
+        .init(storageKey: IncomesUserDefaultsKeys.Standard.announcementDelivery.rawValue, defaultSelection: .standard)
+    }
+
     /// IDs of published announcements already viewed on this device.
     var readAnnouncementIDs: MHCodablePreferenceDescriptor<Set<String>> {
         .init(

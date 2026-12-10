@@ -67,6 +67,7 @@ struct IncomesApp: App {
         IncomesAppGroupUserDefaultsCleanup.removeUnknownKeys()
 
         let preferenceStore = MHPreferenceStore()
+        IncomesPreferenceLifecycle.initializeAnnouncementNotifications(in: preferenceStore)
         let logging = IncomesLogging.makeBootstrap()
         let startupLogger = IncomesLogging.logger(
             logging: logging,

@@ -92,11 +92,16 @@ saves the item. The inference intent is hidden from Shortcuts discovery. See
 
 ### 7. Notifications and reminder scheduling
 
-- Let users enable or disable upcoming payment notifications.
+- Let users enable upcoming payment and announcement notifications independently.
 - Let users set a minimum outgo threshold.
 - Let users choose how many days before the due date to notify.
 - Let users choose the delivery time.
-- Request notification permission when reminders are registered.
+- Request undecided permission on entering notification settings, when a
+  fetched announcement qualifies for a reminder, or two seconds after a save
+  with at least ten default-book items and a schedulable payment.
+- Schedule one reminder 23 hours after leaving eligible unread announcements.
+  Returning cancels the reservation. A single notice opens its body while
+  multiple notices open the list.
 - Register upcoming payment reminders using shared planning logic.
 - Send a test notification from Settings.
 - Deep-link from a notification to either:

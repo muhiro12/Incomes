@@ -23,20 +23,35 @@ final class NotificationService: NSObject {
         case denied
     }
 
-    private let modelContainer: ModelContainer
+    let permitsSystemRequests: Bool
+    let remoteConfiguration: RemoteConfigurationService
+    var reminderTask: Task<Void, Never>?
+    var reminderRevision = 0
+    var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    var paymentPermissionTask: Task<Void, Never>?
+    var requestingPermission = false
+    var suppressActivationReview = false
+    private var paymentRegistration: Task<Void, Never>?
+    private var registrationRevision = 0
+
+    let modelContainer: ModelContainer
     private let logger: MHLogger
     let routeLogger: MHLogger
     let routeDestination: any MHDeepLinkURLDestination
 
     private(set) var hasNotification = false
     private(set) var shouldShowNotification = false
-    private(set) var authorizationState: AuthorizationState = .notDetermined
+    var authorizationState: AuthorizationState = .notDetermined
 
     init(
         modelContainer: ModelContainer,
+        permitsSystemRequests: Bool,
+        remoteConfiguration: RemoteConfigurationService,
         routeDestination: any MHDeepLinkURLDestination,
         logging: MHLoggingBootstrap
     ) {
+        self.permitsSystemRequests = permitsSystemRequests
+        self.remoteConfiguration = remoteConfiguration
         self.modelContainer = modelContainer
         logger = IncomesLogging.logger(
             logging: logging,
@@ -55,8 +70,27 @@ final class NotificationService: NSObject {
     }
 
     func register() async {
+        registrationRevision += 1
+        let revision = registrationRevision
+        let previous = paymentRegistration
+        let task = Task {
+            await previous?.value
+            guard revision == registrationRevision else {
+                return
+            }
+            await replacePaymentReminders()
+        }
+        paymentRegistration = task
+        await task.value
+        if revision == registrationRevision {
+            paymentRegistration = nil
+        }
+    }
+
+    private func replacePaymentReminders() async {
         let center = UNUserNotificationCenter.current()
-        let requests = buildUpcomingPaymentReminders()
+        await refreshAuthorizationStatus()
+        let requests = authorizationState == .authorized ? buildUpcomingPaymentReminders() : []
         let matcher = MHNotificationIdentifierMatcher(
             prefixes: UpcomingPaymentNotificationPresentation.managedRequestIdentifierPrefixes
         )
@@ -64,18 +98,6 @@ final class NotificationService: NSObject {
             "notification.register_requested",
             metadata: IncomesLogging.metadata(
                 ("request_count", IncomesLogging.count(requests.count))
-            )
-        )
-
-        let status = await MHNotificationOrchestrator.requestAuthorizationIfNeeded(
-            center: center,
-            options: [.badge, .sound, .alert, .carPlay, .providesAppNotificationSettings]
-        )
-        authorizationState = .init(status: status)
-        logger.notice(
-            "notification.authorization_updated",
-            metadata: IncomesLogging.metadata(
-                ("authorization_status", authorizationState.logValue)
             )
         )
 
@@ -93,7 +115,7 @@ final class NotificationService: NSObject {
     }
 
     func update() async {
-        await refreshAuthorizationStatus()
+        await register()
         let deliveredIdentifiers = await deliveredNotificationIdentifiers()
         hasNotification = !deliveredIdentifiers.isEmpty
         logger.info(
@@ -202,8 +224,16 @@ private extension NotificationService {
 extension NotificationService: UNUserNotificationCenterDelegate {
     func userNotificationCenter(
         _: UNUserNotificationCenter,
-        willPresent _: UNNotification
+        willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
+        if notification.request.identifier == Self.reminderIdentifier {
+            if let deadline = notification.request.content.userInfo[Self.reminderDateKey] as? Double {
+                remoteConfiguration.announcements.suppressForegroundReservation(
+                    date: Date(timeIntervalSinceReferenceDate: deadline)
+                )
+            }
+            return []
+        }
         await MainActor.run {
             hasNotification = true
             logger.info("notification.will_present")
@@ -215,6 +245,15 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         _: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
+        if response.notification.request.identifier == Self.reminderIdentifier {
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+                if let ids = response.notification.request.content.userInfo[Self.idsKey] as? [String] {
+                    remoteConfiguration.announcements.recordDelivery(ids: ids)
+                }
+                await deliverNotificationRoute(from: response)
+            }
+            return
+        }
         await MainActor.run {
             shouldShowNotification = true
             logger.notice(
@@ -237,35 +276,14 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         Task {
             logger.info("notification.settings_route_requested")
             await routeDestination.setPendingURL(
-                MainNavigationOperations.preferredURL(for: .settings)
+                MainNavigationOperations.preferredURL(for: .settingsNotifications)
             )
         }
     }
 }
 
-private extension NotificationService {
-    func registerNotificationCategories() {
-        MHNotificationOrchestrator.registerCategories(
-            [
-                .init(
-                    identifier: UpcomingPaymentNotificationIdentifiers.categoryIdentifier,
-                    actions: [
-                        .init(
-                            identifier: NotificationRoutePayload.viewItemActionIdentifier,
-                            title: String(localized: "View Item")
-                        ),
-                        .init(
-                            identifier: NotificationRoutePayload.viewMonthActionIdentifier,
-                            title: String(localized: "View Month")
-                        )
-                    ]
-                )
-            ],
-            center: UNUserNotificationCenter.current()
-        )
-    }
-
-    func buildNotificationRequest(
+extension NotificationService {
+    private func buildNotificationRequest(
         presentation: UpcomingPaymentNotificationPresentation,
         trigger: UNNotificationTrigger
     ) -> UNNotificationRequest {
@@ -301,13 +319,13 @@ private extension NotificationService {
         )
     }
 
-    func buildUserInfo(
+    private func buildUserInfo(
         for presentation: UpcomingPaymentNotificationPresentation
     ) -> [AnyHashable: Any] {
         NotificationRoutePayload.userInfo(for: presentation)
     }
 
-    func buildUpcomingPaymentReminders() -> [UNNotificationRequest] {
+    private func buildUpcomingPaymentReminders() -> [UNNotificationRequest] {
         let settings = currentNotificationSettings()
         guard let plans = try? UpcomingPaymentOperations.build(
             context: modelContainer.mainContext,
@@ -338,7 +356,7 @@ private extension NotificationService {
         }
     }
 
-    func relativeDueText(for daysUntilDue: Int) -> String {
+    private func relativeDueText(for daysUntilDue: Int) -> String {
         switch daysUntilDue {
         case ...0:
             return String(localized: "Due today")
@@ -360,7 +378,7 @@ private extension NotificationService {
         return settings
     }
 
-    func notificationInterruptionLevel(
+    private func notificationInterruptionLevel(
         from interruptionLevel: UpcomingPaymentNotificationPresentation.InterruptionLevel
     ) -> UNNotificationInterruptionLevel {
         switch interruptionLevel {
@@ -369,7 +387,7 @@ private extension NotificationService {
         }
     }
 
-    func deliveredNotificationIdentifiers() async -> [String] {
+    private func deliveredNotificationIdentifiers() async -> [String] {
         let notifications = await UNUserNotificationCenter.current().deliveredNotifications()
         return notifications
             .map(\.request.identifier)
