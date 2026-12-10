@@ -30,6 +30,22 @@ struct IncomesPreferenceLifecycleTests {
     }
 
     @Test
+    func announcementChoiceInheritsAnOldOptOutOnlyOnce() throws {
+        let suite = "announcement-choice.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = MHPreferenceStore(userDefaults: defaults)
+        var settings = NotificationSettings()
+        settings.isEnabled = false
+        preferences.set(settings.rawValue, for: \.notificationSettings)
+        IncomesPreferenceLifecycle.initializeAnnouncementNotifications(in: preferences)
+        #expect(!preferences.bool(for: \.announcementNotifications))
+        preferences.set(true, for: \.announcementNotifications)
+        IncomesPreferenceLifecycle.initializeAnnouncementNotifications(in: preferences)
+        #expect(preferences.bool(for: \.announcementNotifications))
+    }
+
+    @Test
     func registry_allowlistsEveryAppOwnedStandardKey() {
         let registry = IncomesPreferenceLifecycle.registry
         let allowlistedStorageKeys = Set(

@@ -17,6 +17,8 @@ public enum MainNavigationRouteOutcome {
     case settings
     /// Opens the subscription settings screen.
     case settingsSubscription
+    /// Opens a single active announcement or the current announcements list.
+    case settingsAnnouncements(id: String?)
     /// Opens the license settings screen.
     case settingsLicense
     /// Opens the debug settings screen.

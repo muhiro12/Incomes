@@ -14,20 +14,11 @@ final class SettingsScreenModel {
         case notDetermined
     }
 
-    var isNotificationEnabled = true
     var destructiveAction: DestructiveAction?
 
     private(set) var hasDuplicateTags = false
     private(set) var hasOrphanTags = false
     private(set) var hasDebugData = false
-
-    func apply(notificationSettings: NotificationSettings) {
-        guard isNotificationEnabled != notificationSettings.isEnabled else {
-            return
-        }
-
-        isNotificationEnabled = notificationSettings.isEnabled
-    }
 
     func authorizationPresentation(
         for state: NotificationService.AuthorizationState

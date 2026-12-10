@@ -11,7 +11,7 @@ struct SettingsNotificationAuthorizationFooter: View {
         case .denied:
             Text("Notifications are currently denied in iOS Settings.")
         case .notDetermined:
-            Text("Notification permission will be requested when reminders are registered.")
+            Text("Choose whether to allow notifications from Incomes.")
         }
     }
 }

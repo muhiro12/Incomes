@@ -3,6 +3,7 @@ public enum IncomesRoute: Equatable, Sendable {
     case home
     case settings
     case settingsSubscription
+    case settingsAnnouncements(id: String?)
     case settingsLicense
     case settingsDebug
     case yearSummary(Int)

@@ -14,6 +14,27 @@ extension NotificationService {
         routeLogger
     }
 
+    func registerNotificationCategories() {
+        MHNotificationOrchestrator.registerCategories(
+            [
+                .init(
+                    identifier: UpcomingPaymentNotificationIdentifiers.categoryIdentifier,
+                    actions: [
+                        .init(
+                            identifier: NotificationRoutePayload.viewItemActionIdentifier,
+                            title: String(localized: "View Item")
+                        ),
+                        .init(
+                            identifier: NotificationRoutePayload.viewMonthActionIdentifier,
+                            title: String(localized: "View Month")
+                        )
+                    ]
+                )
+            ],
+            center: UNUserNotificationCenter.current()
+        )
+    }
+
     func deliverNotificationRoute(
         from response: UNNotificationResponse
     ) async {

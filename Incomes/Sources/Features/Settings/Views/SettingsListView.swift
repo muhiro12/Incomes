@@ -72,7 +72,6 @@ extension SettingsListView: View {
             }
         }
         .task {
-            model.apply(notificationSettings: notificationSettings)
             await notificationService.refreshAuthorizationStatus()
         }
         .onChange(of: scenePhase) {
@@ -120,9 +119,6 @@ private extension SettingsListView {
                 }
 
                 notificationSettings = newSettings
-                withAnimation {
-                    model.apply(notificationSettings: newSettings)
-                }
                 Task {
                     await SettingsActionCoordinator.refreshNotifications(
                         notificationService: notificationService
@@ -137,15 +133,24 @@ private extension SettingsListView {
             Form {
                 SettingsNotificationSection(
                     notificationSettings: notificationSettingsBinding,
-                    isNotificationEnabled: model.isNotificationEnabled,
                     authorizationPresentation: model.authorizationPresentation(
                         for: notificationService.authorizationState
                     ),
                     sendTestNotification: {
                         notificationService.sendTestNotification()
                     },
-                    openSystemSettings: openSystemSettings
+                    openSystemSettings: openSystemSettings,
+                    requestPermission: notificationService.requestSettingsPermissionIfNeeded
                 )
+            }
+            .task(id: scenePhase) {
+                guard scenePhase == .active else {
+                    return
+                }
+                await notificationService.refreshAuthorizationStatus()
+                if notificationService.authorizationState == .notDetermined {
+                    await notificationService.requestSettingsPermissionIfNeeded()
+                }
             }
             .navigationTitle("Push notification settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -185,7 +190,7 @@ private extension SettingsListView {
     }
 
     func openSystemSettings() {
-        guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else {
+        guard let settingsURL = URL(string: UIApplication.openNotificationSettingsURLString) else {
             return
         }
         UIApplication.shared.open(settingsURL)

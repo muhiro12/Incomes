@@ -12,6 +12,15 @@ public enum IncomesPreferenceLifecycle {
     /// Complete current storage allowlist and migration-state slot for app startup.
     public static let registry = makeRegistry()
 
+    /// Carry the previous notification choice forward once, before either category can be edited.
+    public static func initializeAnnouncementNotifications(in preferences: MHPreferenceStore) {
+        guard !preferences.contains(MHPreferenceDescriptors().announcementNotifications) else {
+            return
+        }
+        let previous = preferences.string(for: \.notificationSettings).flatMap(NotificationSettings.init(rawValue:))
+        preferences.set(previous?.isEnabled ?? true, for: \.announcementNotifications)
+    }
+
     /// Adds platform-owned storage to the startup allowlist without importing its SDKs.
     public static func makeRegistry(
         preserving additionalDescriptors: [MHRawStorageDescriptor] = []
@@ -48,6 +57,8 @@ private extension IncomesPreferenceLifecycle {
             MHBoolPreferenceDescriptor.diagnosticMode,
             descriptors.allowsUnverifiedEditing,
             descriptors.readAnnouncementIDs,
+            descriptors.announcementNotifications,
+            descriptors.announcementDelivery,
             descriptors.currencyCode,
             descriptors.lastLaunchedAppVersion,
             descriptors.notificationSettings,

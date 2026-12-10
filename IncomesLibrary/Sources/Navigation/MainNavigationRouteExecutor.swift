@@ -11,6 +11,7 @@ enum MainNavigationRouteExecutor {
         case .home,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -52,6 +53,8 @@ private extension MainNavigationRouteExecutor {
             return .settings
         case .settingsSubscription:
             return .settingsSubscription
+        case .settingsAnnouncements(let id):
+            return .settingsAnnouncements(id: id)
         case .settingsLicense:
             return .settingsLicense
         case .settingsDebug:

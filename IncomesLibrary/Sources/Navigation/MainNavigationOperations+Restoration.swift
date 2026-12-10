@@ -82,6 +82,7 @@ private extension MainNavigationOperations {
              .ledgerMonth,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,

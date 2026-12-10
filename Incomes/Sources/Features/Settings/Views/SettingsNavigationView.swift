@@ -73,8 +73,18 @@ private extension SettingsNavigationView {
             SettingsAdvancedListView(navigateToRoute: navigateToRoute)
         case .subscription:
             StoreListView()
+        case .announcements(let id):
+            RemoteAnnouncementsView(announcementID: id)
         case .license:
             LicenseView()
+        case .debug, .debugDiagnostics, .debugNaturalLanguageSearch, .debugAllItems, .debugAllTags, .debugTag:
+            debugDestinationView(destination)
+        }
+    }
+
+    @ViewBuilder
+    func debugDestinationView(_ destination: SettingsNavigationDestination) -> some View {
+        switch destination {
         case .debug:
             DebugNavigationView(navigateToDestination: navigateToDestination)
         case .debugDiagnostics:
@@ -98,6 +108,8 @@ private extension SettingsNavigationView {
             )
         case .debugTag(let tagID):
             DebugTagItemListView(tagID: tagID)
+        default:
+            EmptyView()
         }
     }
 
@@ -126,6 +138,7 @@ private extension SettingsNavigationView {
         case .root:
             []
         case .subscription,
+             .announcements,
              .license,
              .advanced:
             [destination]

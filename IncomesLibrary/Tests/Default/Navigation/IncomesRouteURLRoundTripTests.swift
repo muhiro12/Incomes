@@ -54,6 +54,8 @@ struct IncomesRouteURLRoundTripTests {
             .home,
             .settings,
             .settingsSubscription,
+            .settingsAnnouncements(id: "plan/12 & update"),
+            .settingsAnnouncements(id: nil),
             .settingsLicense,
             .settingsDebug,
             .yearSummary(2_026),

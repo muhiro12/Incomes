@@ -10,7 +10,7 @@ enum ItemMutationAdapterFactory {
             notificationService: notificationService,
             additionalSteps: [
                 successHapticStep(),
-                reviewRequestStep(logger: reviewLogger)
+                reviewRequestStep(logger: reviewLogger, notificationService: notificationService)
             ]
         )
     }
@@ -53,13 +53,13 @@ private extension ItemMutationAdapterFactory {
         }
     }
 
-    static func reviewRequestStep(logger: MHLogger) -> MHMutationStep {
-        MHReviewFlow(
-            policy: IncomesReviewSupport.policy(for: .itemMutation),
-            logger: logger
-        )
-        .step(
-            name: "scheduleReviewRequest"
-        )
+    static func reviewRequestStep(logger: MHLogger, notificationService: NotificationService) -> MHMutationStep {
+        .mainActor(name: "schedulePostSaveRequest") {
+            guard !notificationService.schedulePaymentPermissionIfNeeded() else {
+                return
+            }
+            _ = await MHReviewFlow(policy: IncomesReviewSupport.policy(for: .itemMutation), logger: logger)
+                .requestIfNeeded()
+        }
     }
 }

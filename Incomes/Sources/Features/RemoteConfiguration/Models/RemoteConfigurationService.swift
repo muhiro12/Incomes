@@ -27,6 +27,16 @@ final class RemoteConfigurationService {
         self.announcements = announcements
     }
 
+    func visibleAnnouncements(at date: Date) -> [MHAnnouncement] {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        return announcements.store.visibleAnnouncements(
+            installedVersion: version.flatMap(MHAppVersion.init),
+            at: date,
+            appLanguage: Bundle.main.preferredLocalizations.first,
+            preferredLanguages: Locale.preferredLanguages
+        )
+    }
+
     func load() async throws {
         guard scheduledUpdates.isEnabled, isLoading == false else {
             return

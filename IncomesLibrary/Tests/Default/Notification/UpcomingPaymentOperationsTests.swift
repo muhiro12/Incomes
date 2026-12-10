@@ -18,6 +18,38 @@ struct UpcomingPaymentOperationsTests {
     }
 
     @Test
+    func paymentPermissionRequiresTenItemsAndASchedulablePayment() throws {
+        let now = shiftedDate("2024-01-01T00:00:00Z")
+        var settings = NotificationSettings()
+        settings.thresholdAmount = 500
+        func add(outgo: Decimal, ledgerIdentifier: LedgerIdentifier = .default) throws {
+            _ = try createItem(
+                context: context,
+                input: .init(
+                    date: shiftedDate("2024-01-20T00:00:00Z"),
+                    content: "Plan",
+                    income: .zero,
+                    outgo: outgo,
+                    category: "Bills",
+                    priority: 0,
+                    ledgerIdentifier: ledgerIdentifier
+                )
+            )
+        }
+        let other = try LedgerOperations.create(context: context, name: "Savings")
+        for _ in 0..<8 {
+            try add(outgo: 1)
+        }
+        try add(outgo: 500, ledgerIdentifier: other.id)
+        try add(outgo: 500)
+        #expect(try !UpcomingPaymentOperations.canRequestPermission(context: context, settings: settings, now: now))
+        try add(outgo: 1)
+        #expect(try UpcomingPaymentOperations.canRequestPermission(context: context, settings: settings, now: now))
+        settings.thresholdAmount = 501
+        #expect(try !UpcomingPaymentOperations.canRequestPermission(context: context, settings: settings, now: now))
+    }
+
+    @Test
     func build_returns_empty_when_disabled() throws {
         _ = try createItem(
             context: context,

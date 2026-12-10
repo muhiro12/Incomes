@@ -154,18 +154,9 @@ private extension MainNavigationRouter {
             self.predicate = predicate
             dismissItemDetail()
             appliesInitialSearchText = query?.isEmpty == false
-        case .settings:
+        case .settings, .settingsSubscription, .settingsLicense, .settingsDebug, .settingsAnnouncements:
             sheetRoute = .settings
-            settingsDestination = .root
-        case .settingsSubscription:
-            sheetRoute = .settings
-            settingsDestination = .subscription
-        case .settingsLicense:
-            sheetRoute = .settings
-            settingsDestination = .license
-        case .settingsDebug:
-            sheetRoute = .settings
-            settingsDestination = .debug
+            settingsDestination = settingsDestination(for: outcome)
         case .yearlyDuplication:
             settingsDestination = nil
             sheetRoute = .yearlyDuplication
@@ -178,6 +169,23 @@ private extension MainNavigationRouter {
         case .itemDetail(let itemID):
             settingsDestination = nil
             try presentItemDetail(itemID, context: context)
+        }
+    }
+
+    private func settingsDestination(for outcome: MainNavigationRouteOutcome) -> SettingsNavigationDestination? {
+        switch outcome {
+        case .settings:
+            .root
+        case .settingsSubscription:
+            .subscription
+        case .settingsLicense:
+            .license
+        case .settingsDebug:
+            .debug
+        case .settingsAnnouncements(let id):
+            .announcements(id)
+        default:
+            nil
         }
     }
 

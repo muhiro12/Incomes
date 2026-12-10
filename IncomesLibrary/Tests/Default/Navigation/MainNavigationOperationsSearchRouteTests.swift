@@ -30,6 +30,7 @@ struct MainNavigationOperationsSearchRouteTests {
             }
             #expect(resolvedTag.persistentModelID == tag.persistentModelID)
         case .destination,
+             .settingsAnnouncements,
              .settings,
              .settingsSubscription,
              .settingsLicense,

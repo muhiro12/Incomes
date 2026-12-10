@@ -92,6 +92,19 @@ public enum UpcomingPaymentOperations {
         })
     }
 
+    /// Delay the first permission request until a person has a populated default book and a schedulable payment.
+    public static func canRequestPermission(
+        context: ModelContext,
+        settings: NotificationSettings,
+        now: Date = .now
+    ) throws -> Bool {
+        let minimumItemCount = 10
+        guard settings.isEnabled, try ItemQueryOperations.allItemsCount(context: context) >= minimumItemCount else {
+            return false
+        }
+        return try !build(context: context, settings: settings, now: now).isEmpty
+    }
+
     /// Builds sorted notification presentations for planned payments.
     public static func notificationPresentations(
         plans: [PlannedPayment],

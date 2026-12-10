@@ -23,6 +23,7 @@ extension MainNavigationOperationsRouteTests {
         case .settings:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settingsSubscription,
              .settingsLicense,
@@ -46,6 +47,7 @@ extension MainNavigationOperationsRouteTests {
         case .settingsSubscription:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsLicense,
@@ -69,6 +71,7 @@ extension MainNavigationOperationsRouteTests {
         case .settingsLicense:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -92,6 +95,7 @@ extension MainNavigationOperationsRouteTests {
         case .settingsDebug:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -125,6 +129,7 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -146,6 +151,7 @@ extension MainNavigationOperationsRouteTests {
         case .yearlyDuplication:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -169,6 +175,7 @@ extension MainNavigationOperationsRouteTests {
         case .duplicateTags:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -192,6 +199,7 @@ extension MainNavigationOperationsRouteTests {
         case .orphanTags:
             break
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -216,6 +224,7 @@ extension MainNavigationOperationsRouteTests {
             #expect(query == "rent")
             #expect(predicate == nil)
         case .destination,
+             .settingsAnnouncements,
              .settings,
              .settingsSubscription,
              .settingsLicense,
@@ -248,6 +257,7 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -280,6 +290,7 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -312,6 +323,7 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,
@@ -346,6 +358,7 @@ extension MainNavigationOperationsRouteTests {
         case .itemDetail(let resolvedItemID):
             #expect(resolvedItemID == item.id)
         case .destination,
+             .settingsAnnouncements,
              .search,
              .settings,
              .settingsSubscription,
@@ -371,6 +384,7 @@ extension MainNavigationOperationsRouteTests {
         case .search,
              .settings,
              .settingsSubscription,
+             .settingsAnnouncements,
              .settingsLicense,
              .settingsDebug,
              .yearlyDuplication,

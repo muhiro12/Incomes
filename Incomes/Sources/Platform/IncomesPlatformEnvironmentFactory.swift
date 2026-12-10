@@ -35,11 +35,6 @@ enum IncomesPlatformEnvironmentFactory {
             routeInbox: routeInbox,
             logging: logging
         )
-        let notificationService = NotificationService(
-            modelContainer: modelContainer,
-            routeDestination: routePipeline.inbox,
-            logging: logging
-        )
         let remoteConfigurationService = RemoteConfigurationService(
             logger: IncomesLogging.logger(
                 logging: logging,
@@ -51,6 +46,18 @@ enum IncomesPlatformEnvironmentFactory {
                 ? IncomesAnnouncements()
                 : IncomesRemoteUpdateConfiguration.announcements
         )
+        let notificationService = NotificationService(
+            modelContainer: modelContainer,
+            permitsSystemRequests: platformMode == .production,
+            remoteConfiguration: remoteConfigurationService,
+            routeDestination: routePipeline.inbox,
+            logging: logging
+        )
+        if platformMode == .production {
+            remoteConfigurationService.announcements.didReceivePublication = { [weak notificationService] in
+                Task { await notificationService?.requestAnnouncementPermissionIfNeeded() }
+            }
+        }
         let tipController = makeTipController(for: platformMode)
         let reviewFlow = IncomesReviewSupport.flow(
             context: .appActivation,
@@ -194,7 +201,11 @@ enum IncomesPlatformEnvironmentFactory {
                     routePipeline.task(
                         name: "synchronizePendingRoutes"
                     ),
-                    reviewFlow.task(name: "requestReview")
+                    .init(name: "requestReview") {
+                        if !notificationService.suppressActivationReview {
+                            _ = await reviewFlow.requestIfNeeded()
+                        }
+                    }
                 ],
                 skipFirstActivePhase: true
             )
