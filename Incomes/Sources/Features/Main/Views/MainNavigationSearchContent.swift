@@ -62,6 +62,6 @@ private extension MainNavigationSearchContent {
         .padding(.horizontal)
         .padding(.top, Constants.cancellationBarTopPadding)
         .padding(.bottom, Constants.cancellationBarBottomPadding)
-        .background(.bar)
+        .background(.bar, ignoresSafeAreaEdges: [])
     }
 }
