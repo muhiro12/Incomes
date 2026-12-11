@@ -26,9 +26,12 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
                 ledgerMenu.toolbarButton
             }
         }
+        // On iOS 26 and later, searchable provides its own toolbar search control.
         if isCompact {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Search", systemImage: "magnifyingglass", action: openSearch)
+            if #unavailable(iOS 26.0) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Search", systemImage: "magnifyingglass", action: openSearch)
+                }
             }
         }
         TodayStatusToolbarItem()

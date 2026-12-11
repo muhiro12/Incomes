@@ -60,7 +60,6 @@ extension SearchListView {
             applyCurrencyFilter: applyCurrencyFilter
         )
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle("Search")
         .onChange(of: predicate) {
             if predicate != nil {
                 tipController.donateDidApplySearch()
@@ -131,5 +130,6 @@ private extension SearchListView {
             selection: .constant(.all),
             searchText: .constant("")
         )
+        .navigationTitle("Search")
     }
 }
