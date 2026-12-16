@@ -92,9 +92,10 @@ and widgets.
 ## MHDesign Adoption
 
 - `Incomes`, `Watch`, and `Widgets` adopt only the `MHDesign` product from
-  MHUI 2.6 or later.
+  MHUI 2.7 or later.
 - The app keeps native SwiftUI containers and its existing presentation styles.
-  Package updates do not opt the app into the full MHUI theme or chrome.
+  The `mhPresentation(.plain)` option applies to themed MHUI components.
+  Native lists and forms already use system styling without that dependency.
 - Every surface reads `MHDesignMetrics.standard`, the shared eight-point
   baseline, from the environment default. The app does not pin earlier
   package values; review affected layouts when MHDesign changes that baseline.

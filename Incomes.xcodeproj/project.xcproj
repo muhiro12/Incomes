@@ -35,7 +35,7 @@
       "kind": "remote",
       "repository": "https://github.com/muhiro12/MHUI",
       "version": {
-        "up-to-next-major-version": "2.6.0",
+        "up-to-next-major-version": "2.7.0",
       },
     },
   ],
