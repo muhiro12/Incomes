@@ -42,3 +42,21 @@ token and a foreign Origin are rejected, that the sample call returns a
 balance, and that a missing or non-sample ledger is rejected. No real
 financial data is needed. Stop the probe and remove the test configuration
 when done.
+
+## Verification on Xcode 27.3
+
+The repository rules and the full Incomes Debug compile for **My Mac
+(Designed for iPad)** passed with signing disabled for compilation only.
+The normal signed build stopped because the existing Watch provisioning
+profile did not include the selected development certificate. A disposable
+project copy with only the Watch dependency and embedding removed built
+and passed code signature verification. No project or account signing
+settings were changed to obtain that result.
+
+Launching the resulting raw iOS bundle through Launch Services returned
+`kLSExecutableIncorrectFormat`. This does not establish whether Xcode's
+Run action can launch it on the Designed for iPad destination. Local
+Codex-to-Incomes calls, runtime authorization, and listener lifecycle
+remain unverified. Run from Xcode before treating this as a viable product
+feature. App Store or TestFlight distribution and iCloud behavior were
+not tested.
