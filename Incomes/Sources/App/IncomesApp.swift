@@ -70,7 +70,7 @@ struct IncomesApp: App {
     init() {
         #if DEBUG
         #if os(macOS)
-        precondition(DevelopmentStorage.current == .isolated, "Mac Debug requires isolated storage")
+        precondition(MHUserDefaultsSelection.incomes == .suite("Incomes.Development"))
         isLocalMCPProbe = IncomesLocalMCPProbe.shouldLaunch
         if isLocalMCPProbe {
             screenshotView = nil

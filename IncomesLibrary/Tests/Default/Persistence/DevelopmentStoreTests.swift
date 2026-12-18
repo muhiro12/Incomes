@@ -84,23 +84,16 @@ struct DevelopmentStoreTests {
         }
     }
 
-    @Test(arguments: [false, true])
-    func developmentHostsUseTheSameUnsyncedFileInTheirOwnDirectory(isolated: Bool) throws {
+    @Test
+    func widgetsReadTheDevelopmentStoreWithoutChangingReleasedRecords() throws {
         let shared = try persistentTestDirectory(fileManager: .default)
-        let local = try persistentTestDirectory(fileManager: .default)
-        let storage = DevelopmentStorage(isolated: isolated)
-        var requestedSharedDirectory = false
-        func sharedDirectory() -> URL {
-            requestedSharedDirectory = true
-            return shared
-        }
-
-        let url = storage.databaseURL(sharedDirectory: sharedDirectory(), localDirectory: local)
-        #expect(requestedSharedDirectory == !isolated)
-        #expect(url == (isolated ? local : shared).appendingPathComponent("Incomes-Development.sqlite"))
+        let url = Database.storeURL(in: shared)
+        #expect(url == shared.appendingPathComponent("Incomes-Development.sqlite"))
         let development = try open(url)
         #expect(development.configurations.allSatisfy { $0.cloudKitContainerIdentifier == nil })
-        #expect(try ItemQueryOperations.allItemsCount(context: development.mainContext) == 217)
+        let widget = try ModelContainerFactory.readOnly(at: Database.storeURL(in: shared))
+        #expect(widget.configurations.allSatisfy { !$0.allowsSave && $0.cloudKitContainerIdentifier == nil })
+        #expect(try ItemQueryOperations.allItemsCount(context: widget.mainContext) == 217)
         let released = try ModelContainerFactory.make(
             configuration: .init(url: shared.appendingPathComponent(Database.fileName), cloudKitDatabase: .none)
         )
@@ -130,7 +123,7 @@ struct DevelopmentStoreTests {
 
     private func withStore(_ body: (URL) throws -> Void) throws {
         let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("Incomes-Development.sqlite"))
+        try body(Database.storeURL(in: directory))
     }
 }
 #endif

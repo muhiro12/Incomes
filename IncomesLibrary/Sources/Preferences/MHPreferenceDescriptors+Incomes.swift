@@ -1,14 +1,16 @@
+import Foundation
 import MHPlatformCore
 
 public extension MHUserDefaultsSelection {
     /// The host selects the preference domain for all app-owned descriptors.
-    static var incomes: Self {
+    static let incomes: Self = {
         #if DEBUG
-        DevelopmentStorage.current.preferences
-        #else
-        .standard
+        if let suite = Bundle.main.object(forInfoDictionaryKey: "IncomesDevelopmentPreferencesSuite") as? String {
+            return .suite(suite)
+        }
         #endif
-    }
+        return .standard
+    }()
 }
 
 /// App-owned preference descriptors backed by `UserDefaults`.

@@ -53,14 +53,6 @@ struct IncomesPreferenceLifecycleTests {
         #expect(registry.descriptors.allSatisfy { $0.defaultSelection == expected })
     }
 
-    #if DEBUG
-    @Test
-    func isolatedPreferencesDoNotUseStandardDefaults() {
-        #expect(DevelopmentStorage(isolated: false).preferences == .standard)
-        #expect(DevelopmentStorage(isolated: true).preferences == .suite("Incomes.Development"))
-    }
-    #endif
-
     @Test
     func registry_allowlistsEveryAppOwnedStandardKey() {
         let registry = IncomesPreferenceLifecycle.registry

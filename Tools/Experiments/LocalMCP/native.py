@@ -13,27 +13,31 @@ from check import HOST, PORT, run_client
 from run import finish, listeners
 
 APP_ID = "com.muhiro12.Incomes"
-REQUIRED = {
+DEBUG_CAPABILITIES = {
     "com.apple.security.app-sandbox",
     "com.apple.security.get-task-allow",
-    "com.apple.security.network.server",
 }
+REQUIRED = DEBUG_CAPABILITIES | {"com.apple.security.network.server"}
 
 
 def check_native(info, signed):
     if (info.get("CFBundleIdentifier") != APP_ID or
             info.get("CFBundleDisplayName") != "Incomes (Debug)" or
-            info.get("IncomesIsolatedDevelopmentStorage") is not True or
+            info.get("IncomesDevelopmentPreferencesSuite") != "Incomes.Development" or
             info.get("CFBundleExecutable") != "Incomes" or
             info.get("CFBundleSupportedPlatforms") != ["MacOSX"]):
         raise ValueError("Expected the native Incomes development app")
     if {"CFBundleURLTypes", "UTExportedTypeDeclarations", "CFBundleDocumentTypes"} & info.keys():
         raise ValueError("Unexpected URL or document registration")
-    if not all(signed.get(key) is True for key in REQUIRED):
-        raise ValueError("Expected a sandboxed Debug build with local server access")
-    allowed = REQUIRED | {
-        "com.apple.security.network.client",
-        "com.apple.security.files.user-selected.read-write",
+    check_signature(signed, APP_ID, REQUIRED, {
+        "com.apple.security.network.client", "com.apple.security.files.user-selected.read-write",
+    })
+
+
+def check_signature(signed, bundle_id, required, optional):
+    if not all(signed.get(key) is True for key in required):
+        raise ValueError("Missing required development capabilities")
+    allowed = required | optional | {
         "com.apple.developer.team-identifier",
         "com.apple.application-identifier",
     }
@@ -41,15 +45,22 @@ def check_native(info, signed):
         raise ValueError("Unexpected signed capabilities")
     if "com.apple.application-identifier" in signed:
         team = signed.get("com.apple.developer.team-identifier")
-        if not team or signed["com.apple.application-identifier"] != f"{team}.{APP_ID}":
+        if not team or signed["com.apple.application-identifier"] != f"{team}.{bundle_id}":
             raise ValueError("Unexpected signed identity")
+
+
+def signed_entitlements(bundle):
+    return plistlib.loads(subprocess.check_output(["codesign", "-d", "--entitlements", "-", "--xml", bundle]))
 
 
 def verified_executable(app):
     contents = app.resolve(strict=True) / "Contents"
     subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
-    signed = subprocess.check_output(["codesign", "-d", "--entitlements", "-", "--xml", app])
-    check_native(plistlib.loads((contents / "Info.plist").read_bytes()), plistlib.loads(signed))
+    check_native(plistlib.loads((contents / "Info.plist").read_bytes()), signed_entitlements(app))
+    for plugin in (contents / "PlugIns").glob("*"):
+        if plugin.name != "Widgets.appex":
+            raise ValueError("Unexpected embedded extension")
+        check_signature(signed_entitlements(plugin), APP_ID + ".Widgets", DEBUG_CAPABILITIES, set())
     return contents / "MacOS/Incomes"
 
 

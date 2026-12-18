@@ -59,20 +59,15 @@ that already holds records leaves those records untouched.
 Seeding writes into the context it receives. Store selection keeps development
 records separate from released financial records:
 
-- All persistent DEBUG hosts use `Incomes-Development.sqlite` with CloudKit
-  disabled. The host chooses where to keep it. The library uses the same
-  creation, seeding and validation rules for either location.
-- The native Mac Debug build sets `IncomesIsolatedDevelopmentStorage` in
-  its Info.plist. It uses Application Support without resolving the App Group.
-  It has no App Group or CloudKit entitlements. The bundle ID stays the same.
-  App settings, log snapshots and pending intent routes use the
+- The iOS and Mac apps open `Incomes-Development.sqlite` in the App Group
+  in Debug, with CloudKit disabled. Only the app creates and seeds the file.
+  Debug widgets read it without saving or migrating. App Intents use the
+  host's development container. Watch uses an in-memory snapshot from the phone.
+- Mac Debug has access to the App Group, but no CloudKit entitlement.
+  It leaves earlier local development files in Application Support untouched.
+  App settings, log snapshots and pending intent routes still use the
   `Incomes.Development` defaults suite. Startup cleans only that suite.
   Tips use a separate datastore, and Debug leaves system notifications alone.
-- Normal iOS DEBUG startup opens `Incomes-Development.sqlite` in the App Group,
-  with CloudKit disabled, and seeds the standard profile only when creating that
-  database file. No launch arguments are needed. DEBUG widgets read this same
-  development file; App Intents use the host's development container. Watch
-  continues to receive phone snapshots in its isolated in-memory store.
 - Release continues to use `Incomes.sqlite` and its existing iCloud preference.
   DEBUG startup never relocates, copies, or opens the released or legacy store.
   Existing development records previously stored there remain in that file.

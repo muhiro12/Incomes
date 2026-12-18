@@ -1,10 +1,13 @@
 """Negative checks that never install or launch an app."""
 
+from pathlib import Path
+import plistlib
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
 from check import check_actions
-from native import APP_ID, REQUIRED, check_native
+from native import APP_ID, DEBUG_CAPABILITIES, REQUIRED, check_native, verified_executable
 from prepare import BUNDLE, NAME, sample_project
 from run import finish, listeners
 from verify import check
@@ -67,7 +70,7 @@ class NativeIsolationTests(unittest.TestCase):
     info = {
         "CFBundleIdentifier": APP_ID,
         "CFBundleDisplayName": "Incomes (Debug)",
-        "IncomesIsolatedDevelopmentStorage": True,
+        "IncomesDevelopmentPreferencesSuite": "Incomes.Development",
         "CFBundleExecutable": "Incomes",
         "CFBundleSupportedPlatforms": ["MacOSX"],
     }
@@ -76,11 +79,27 @@ class NativeIsolationTests(unittest.TestCase):
     def test_debug_identity(self):
         check_native(self.info, self.signed)
 
+    @patch("native.subprocess.run")
+    @patch("native.signed_entitlements")
+    def test_probe_also_requires_isolated_widgets(self, entitlements, _verify):
+        with TemporaryDirectory() as directory:
+            app = Path(directory) / "Incomes.app"
+            contents = app / "Contents"
+            (contents / "PlugIns" / "Widgets.appex").mkdir(parents=True)
+            (contents / "Info.plist").write_bytes(plistlib.dumps(self.info))
+            widget = dict.fromkeys(DEBUG_CAPABILITIES, True)
+            entitlements.side_effect = [self.signed, widget]
+            verified_executable(app)
+            widget["com.apple.security.application-groups"] = ["group.com.muhiro12.Incomes"]
+            entitlements.side_effect = [self.signed, widget]
+            with self.assertRaises(ValueError):
+                verified_executable(app)
+
     def test_rejects_production_and_shared_registrations(self):
         for key, value in (
             ("CFBundleIdentifier", "other"),
             ("CFBundleDisplayName", "Incomes"),
-            ("IncomesIsolatedDevelopmentStorage", False),
+            ("IncomesDevelopmentPreferencesSuite", "other"),
             ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
             ("CFBundleURLTypes", [{}]),
             ("UTExportedTypeDeclarations", [{}]),

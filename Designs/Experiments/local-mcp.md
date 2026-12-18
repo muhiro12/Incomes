@@ -1,24 +1,31 @@
 # Local MCP experiment
 
 The single Incomes app target builds a native Mac app with a loopback MCP
-server. Only the macOS build links the Swift MCP SDK and SwiftNIO. Watch
-and Widgets remain iOS dependencies. The original Designed for iPad build
+server. Only the macOS app links the Swift MCP SDK and SwiftNIO. Both apps
+embed Widgets. Only iOS embeds Watch. The original Designed for iPad build
 is a comparison point for this experiment.
 
 ## Check the native Mac build
 
-Build the Incomes scheme for My Mac in Debug with signing enabled. Run
-the following commands with the path to the built development app.
+Normal Debug builds share the development database with Widgets. For this
+in-memory probe only, build a separate signed copy without App Group access.
+Run it through the script so the app skips normal startup.
 
 ```sh
 python3 Tools/Experiments/LocalMCP/test_isolation.py
-python3 Tools/Experiments/LocalMCP/native.py /path/to/Debug/Incomes.app
+probe=$(mktemp -d)
+xcodebuild -project Incomes.xcodeproj -scheme Incomes -configuration Debug \
+  -destination 'platform=macOS' -derivedDataPath "$probe" \
+  CODE_SIGN_ENTITLEMENTS= REGISTER_APP_GROUPS=NO CODE_SIGN_IDENTITY=- \
+  CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+python3 Tools/Experiments/LocalMCP/native.py "$probe/Build/Products/Debug/Incomes.app"
 ```
 
 Debug and Release share a bundle ID. The runner verifies the signature,
 Debug display name, sandbox and signed capabilities before launching
-the executable. It rejects distribution builds and App Group access. The probe uses an in-memory preview with three sample
-items and no CloudKit. Two separate Codex clients discover the catalog
+the executable. It rejects distribution builds and App Group access in
+either the host or its embedded widgets. The probe uses an in-memory preview
+with three sample items and no CloudKit. Two separate Codex clients discover the catalog
 and read the sample count and balance. The runner then stops its own
 process and checks the port. This check requires macOS 26 or later for
 the full set of intelligence tools. Normal launch leaves MCP disabled.

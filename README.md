@@ -33,8 +33,8 @@ subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
 - **Watch** – a watchOS companion that mirrors upcoming payments, settings, and
   read-only diagnostics while staying in sync with the phone via
   WatchConnectivity snapshots.
-- **Widgets** – a WidgetKit bundle that surfaces balances, upcoming
-  transactions, and monthly breakdowns on the Home Screen and StandBy.
+- **Widgets** – one WidgetKit bundle for iOS, iPadOS and macOS that surfaces
+  balances, upcoming transactions, and monthly breakdowns.
 - **IncomesLibrary** – the shared domain layer containing the SwiftData models,
   balance calculator, notification planner, and sync payloads used by every
   target.
@@ -116,6 +116,8 @@ Follow these steps to run a local build:
 3. If you are shipping a fork with your own identifiers, update
    `IncomesLibrary/Sources/Persistence/AppGroup.swift`,
    `Incomes/Configurations/Incomes.entitlements`,
+   `Incomes/Configurations/IncomesMac.entitlements`,
+   `Incomes/Configurations/IncomesMacDebug.entitlements`,
    `Watch/Configurations/Watch.entitlements`,
    `Widgets/Configurations/Widgets.entitlements`, and
    `Incomes/Sources/Platform/IncomesMonetizationConfiguration.swift`.
@@ -127,13 +129,15 @@ Follow these steps to run a local build:
 ### Native Mac development
 
 Choose the **Incomes** scheme, **My Mac** and **Debug**. Debug and Release
-use the same bundle ID. **Incomes (Debug)** opens a separate, local-only
-SwiftData file and keeps app preferences in a dedicated defaults suite.
-It has no App Group, iCloud, push, associated domains or product URL
-registrations. System notifications are disabled in this configuration.
+use the same bundle ID and App Group. As on iOS, **Incomes (Debug)** opens
+`Incomes-Development.sqlite` with CloudKit disabled. Widgets read the matching
+file for their build. Sign both targets for the existing App Group.
+Mac Debug keeps app preferences in a dedicated defaults suite. It has no
+iCloud, push, associated domains or product URL registrations. System
+notifications are disabled in this configuration.
 The [local MCP probe](Designs/Experiments/local-mcp.md) uses in-memory
-fixtures. Only the native Mac build links MCP and SwiftNIO. The iOS app
-embeds Watch and Widgets.
+fixtures. Only the native Mac app links MCP and SwiftNIO. Both platforms
+embed Widgets. Only iOS embeds Watch.
 
 The OS still sees the same app identity. Use the Xcode destination and
 configuration to choose the build. A local Release run or profiling
@@ -299,7 +303,7 @@ active integration's tool inventory:
 - Public library APIs, `*Operations`, shared sync or wire contracts, SwiftData
   schema, or adapter-facing contracts: also build the `Incomes` consumer scheme.
 - App compile checks: build `Incomes` on a discovered iOS Simulator.
-- Widgets changes: build `Widgets` on a discovered iOS Simulator.
+- Widgets changes: build `Widgets` on a discovered iOS Simulator and macOS.
 - Watch changes: build `Watch` on a discovered watchOS Simulator. Product
   linkage changes also need an `Incomes` embedding build; paired-device
   delivery remains separate runtime evidence.
