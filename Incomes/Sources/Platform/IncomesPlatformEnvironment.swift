@@ -31,7 +31,7 @@ extension View {
             .mhAppRuntimeEnvironment(environment.runtimeBootstrap)
     }
 
-    private func incomesBasePlatformEnvironment(
+    func incomesBasePlatformEnvironment(
         _ environment: IncomesPlatformEnvironment
     ) -> some View {
         modelContainer(environment.modelContainer)

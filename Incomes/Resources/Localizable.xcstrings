@@ -338,40 +338,7 @@
         }
       }
     },
-    "A client on this Mac can read all ledgers for 10 minutes or until you leave this screen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A client on this Mac can read all ledgers for 10 minutes or until you leave this screen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un cliente de este Mac puede leer todos los libros durante 10 minutos o hasta que salgas de esta pantalla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un client sur ce Mac peut lire tous les registres pendant 10 minutes ou jusqu’à ce que vous quittiez cet écran."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このMac上のクライアントが、10分間またはこの画面を離れるまで、すべての帳簿を読み取れます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Mac 上的客户端可读取所有账本，直到 10 分钟后或你离开此屏幕。"
-          }
-        }
-      }
-    },
+
     "A subscription enables creating and editing additional ledgers. Existing ledgers remain available to view, switch, and export after it ends." : {
       "localizations" : {
         "en" : {
@@ -1257,6 +1224,40 @@
         }
       }
     },
+    "Allow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        }
+      }
+    },
     "Allow Editing" : {
       "localizations" : {
         "en" : {
@@ -1393,36 +1394,71 @@
         }
       }
     },
-    "Allow Once" : {
+
+    "Allow this MCP client?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Once"
+            "value" : "Allow this MCP client?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permitir una vez"
+            "value" : "¿Permitir el acceso a este cliente MCP?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser une fois"
+            "value" : "Autoriser ce client MCP ?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回のみ許可"
+            "value" : "このMCPクライアントを許可しますか？"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许一次"
+            "value" : "允许此 MCP 客户端访问吗？"
+          }
+        }
+      }
+    },
+    "Allowed Clients" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed Clients"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clientes permitidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clients autorisés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可済みのクライアント"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许的客户端"
           }
         }
       }
@@ -3944,36 +3980,71 @@
         }
       }
     },
-    "Copy Access Token" : {
+
+    "Copied" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy Access Token"
+            "value" : "Copied"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar token de acceso"
+            "value" : "Copiado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier le jeton d’accès"
+            "value" : "Copié"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクセストークンをコピー"
+            "value" : "コピーしました"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制访问令牌"
+            "value" : "已拷贝"
+          }
+        }
+      }
+    },
+    "Copy Codex Setup Command" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Codex Setup Command"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar comando de configuración de Codex"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la commande de configuration de Codex"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codexの設定コマンドをコピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝 Codex 设置命令"
           }
         }
       }
@@ -4114,40 +4185,7 @@
         }
       }
     },
-    "Copy Token Again" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy Token Again"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a copiar el token"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recopier le jeton"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トークンをもう一度コピー"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "再次复制令牌"
-          }
-        }
-      }
-    },
+
     "Copy Version" : {
       "localizations" : {
         "en" : {
@@ -4216,36 +4254,37 @@
         }
       }
     },
-    "Couldn’t start MCP. Check that the port is available." : {
+
+    "Couldn’t update MCP settings. Try again." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t start MCP. Check that the port is available."
+            "value" : "Couldn’t update MCP settings. Try again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se ha podido iniciar MCP. Comprueba que el puerto esté disponible."
+            "value" : "No se pudo actualizar la configuración de MCP. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de démarrer MCP. Vérifiez que le port est disponible."
+            "value" : "Impossible de mettre à jour les réglages MCP. Réessayez."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MCPを開始できませんでした。ポートが使用可能か確認してください。"
+            "value" : "MCPの設定を更新できませんでした。もう一度お試しください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法启动 MCP。请检查端口是否可用。"
+            "value" : "无法更新 MCP 设置。请重试。"
           }
         }
       }
@@ -4726,6 +4765,40 @@
         }
       }
     },
+    "MCP clients can read all ledgers, add items and rename ledgers without asking again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP clients can read all ledgers, add items and rename ledgers without asking again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los clientes MCP autorizados pueden leer todos los libros, añadir movimientos y cambiar el nombre de los libros sin volver a pedir permiso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clients MCP autorisés peuvent lire tous les registres, ajouter des opérations et renommer les registres sans autre confirmation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可したMCPクライアントは、追加の確認なしで全帳簿の読み取り、明細の追加、帳簿名の変更ができます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许的 MCP 客户端无需再次确认即可读取所有账本、添加明细和重命名账本。"
+          }
+        }
+      }
+    },
     "Open Notification Settings" : {
       "localizations" : {
         "en" : {
@@ -4756,6 +4829,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开通知设置"
+          }
+        }
+      }
+    },
+    "Revoke Access" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke Access"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar acceso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Révoquer l’accès"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可を取り消す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销访问权限"
+          }
+        }
+      }
+    },
+    "Run the command once in Terminal. Keep Incomes open while using MCP." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run the command once in Terminal. Keep Incomes open while using MCP."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta el comando una vez en Terminal. Mantén Incomes abierto mientras uses MCP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécutez la commande une fois dans Terminal. Gardez Incomes ouvert pendant l’utilisation de MCP."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルでコマンドを一度実行してください。MCPの使用中はIncomesを開いておいてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在终端中运行一次此命令。使用 MCP 时请保持 Incomes 打开。"
+          }
+        }
+      }
+    },
+    "Team ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Team ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del equipo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifiant d’équipe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "团队 ID"
+          }
+        }
+      }
+    },
+    "Turning off MCP revokes access for all clients." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning off MCP revokes access for all clients."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desactivar MCP se revoca el acceso de todos los clientes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver MCP révoque l’accès de tous les clients."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCPをオフにすると、すべてのクライアントの許可が取り消されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 MCP 将撤销所有客户端的访问权限。"
           }
         }
       }
@@ -12146,40 +12355,7 @@
         }
       }
     },
-    "Only share the token with a trusted client. It can add items and rename ledgers without further confirmation." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only share the token with a trusted client. It can add items and rename ledgers without further confirmation."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparte el token solo con un cliente de confianza. Puede añadir movimientos y cambiar el nombre de los libros sin pedir otra confirmación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne partagez le jeton qu’avec un client de confiance. Il peut ajouter des opérations et renommer les registres sans autre confirmation."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トークンは信頼できるクライアントにのみ渡してください。明細の追加や帳簿名の変更は、追加の確認なしで実行されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请仅将令牌提供给受信任的客户端。客户端无需再次确认即可添加明细和重命名账本。"
-          }
-        }
-      }
-    },
+
     "Open" : {
       "localizations" : {
         "en" : {
@@ -17116,74 +17292,8 @@
         }
       }
     },
-    "Start MCP" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start MCP"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar MCP"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer MCP"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MCPを開始"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "启动 MCP"
-          }
-        }
-      }
-    },
-    "Stop MCP" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop MCP"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detener MCP"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrêter MCP"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MCPを停止"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止 MCP"
-          }
-        }
-      }
-    },
+
+
     "Subscription" : {
       "localizations" : {
         "en" : {

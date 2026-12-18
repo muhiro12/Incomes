@@ -43,12 +43,6 @@
       "version": {
         "up-to-next-major-version": "1.0.0",
       },
-    }, {
-      "kind": "remote",
-      "repository": "https://github.com/apple/swift-nio.git",
-      "version": {
-        "up-to-next-major-version": "2.65.0",
-      },
     },
   ],
   "files": [
@@ -142,18 +136,6 @@
           "product-name": "MHDesign",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "package": "swift-nio",
-          "product-name": "NIOCore",
-          "build-phase": { "build-phase": "frameworks", "platforms": [ "macos" ] },
-        }, {
-          "package": "swift-nio",
-          "product-name": "NIOHTTP1",
-          "build-phase": { "build-phase": "frameworks", "platforms": [ "macos" ] },
-        }, {
-          "package": "swift-nio",
-          "product-name": "NIOPosix",
-          "build-phase": { "build-phase": "frameworks", "platforms": [ "macos" ] },
-        }, {
           "package": "swift-sdk",
           "product-name": "MCP",
           "build-phase": { "build-phase": "frameworks", "platforms": [ "macos" ] },
@@ -173,7 +155,6 @@
         "DEVELOPMENT_ASSET_PATHS": "",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
-        "ENABLE_INCOMING_NETWORK_CONNECTIONS[sdk=macosx*]": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES[sdk=macosx*]": "readwrite",

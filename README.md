@@ -135,9 +135,9 @@ file for their build. Sign both targets for the existing App Group.
 Mac Debug keeps app preferences in a dedicated defaults suite. It has no
 iCloud, push, associated domains or product URL registrations. System
 notifications are disabled in this configuration.
-The [local MCP probe](Designs/Experiments/local-mcp.md) uses in-memory
-fixtures. Only the native Mac app links MCP and SwiftNIO. Both platforms
-embed Widgets. Only iOS embeds Watch.
+Only the native Mac app includes [local MCP](Designs/Experiments/local-mcp.md).
+The opt-in stdio connection uses the open app. Its separate test host uses
+in-memory fixtures. Both platforms embed Widgets. Only iOS embeds Watch.
 
 The OS still sees the same app identity. Use the Xcode destination and
 configuration to choose the build. A local Release run or profiling

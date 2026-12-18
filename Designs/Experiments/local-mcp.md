@@ -1,114 +1,73 @@
-# Local MCP experiment
+# Local MCP on Mac
 
-The single Incomes app target builds a native Mac app with a loopback MCP
-server. Only the macOS app links the Swift MCP SDK and SwiftNIO. Both apps
-embed Widgets. Only iOS embeds Watch. The original Designed for iPad build
-is a comparison point for this experiment.
+Incomes uses the same app and ledger store for manual and MCP actions.
+Only the native Mac build includes the MCP adapter. The listener is off by
+default. It uses a Unix domain socket in the app sandbox and opens no TCP port.
 
-## Try stdio without opening the installed app
+## Set up a client
 
-On macOS with Xcode, Python 3 and a signed `codex` executable on PATH, run
+1. Open Incomes on Mac. Turn on **Settings → MCP**.
+2. For Codex, copy the setup command and run it once in Terminal. It registers
+   the current executable with the argument `--mcp`. Repeat setup if the app
+   moves. Other clients can launch the same executable with that argument.
+3. Keep Incomes running. Start or reconnect the client. Listing tools needs
+   no approval. On the first tool call, check the signing identifier and
+   Team ID in Incomes before allowing access. Cancel unexpected requests.
+4. Revoke individual clients in **Settings → MCP**, or turn MCP off to
+   disconnect all clients and forget their permissions. Quitting Incomes
+   ends connections and keeps the permissions. Clients may need to reconnect
+   after relaunch.
+
+An approved client can read all ledgers, add items and rename ledgers without
+another prompt. The ledger creation compatibility warning still applies.
+Revocation cannot undo completed writes or retrieve data sent to the client.
+Only allow clients you trust with all ledger data and their connected services.
+
+## Access and lifecycle
+
+The client starts a second instance of the same executable in stdio mode.
+It only forwards bytes to the open app. It skips app startup, migrations,
+CloudKit and SwiftData. Both sides check the socket peer's audit token and
+code directory hash. The app checks the relay's immediate parent using
+Security.framework. It requires a valid Developer ID Application signature
+with hardened runtime and remembers the approved Team ID and signing
+identifier locally. Debug and Release have separate sockets and permissions.
+A different signing identity needs fresh approval. Unsigned clients and
+some wrappers or alternative distribution channels may not work.
+
+The identifier is chosen by the signer. Incomes does not maintain a list
+of approved vendors. The check identifies the immediate parent, without
+establishing who controls its pipes or directs the signed process. A program
+driving an approved client can use that client's access. The sandbox does
+not grant general inspection of another process's file descriptors.
+
+Only explicitly registered, discoverable App Intents appear. Hidden
+operations such as deletion, file export and applying an import are excluded.
+Use IDs from the open store, local dates as YYYY-MM-DD and decimal strings
+in the current currency. Omit the optional ledger to use the default.
+Tool annotations inform client approval policies. The app serializes
+operations. Check the resulting state before retrying an interrupted write.
+
+## Test without opening the installed app
+
+With Xcode, Python 3 and a Developer ID signed `codex` executable on PATH, run
 
 ```sh
 python3 -B Tools/Experiments/LocalMCP/test_isolation.py
 python3 -B Tools/Experiments/LocalMCP/stdio_probe.py
 ```
 
-The runner creates a temporary Mac app with its own bundle ID and a
-command-line entry point instead of the normal app launch sequence. It
-verifies the signature and sandbox and rejects shared storage, iCloud,
-network entitlements and embedded extensions. It creates one temporary
-Codex configuration pointing directly at the executable inside the bundle.
-Two fresh Codex app-server processes use that configuration without a
-bearer token, clipboard, loopback port or model turn.
+The runner builds a separate, sandboxed Mac app without app groups, iCloud,
+network entitlements or extensions. It checks the signature before launch,
+uses a temporary Codex home and requests no model turn. A fixture answers
+approval prompts. The host seeds three in-memory items on each launch.
+The test exercises discovery, denial, approval, item creation, ledger
+rename, the ledger warning, reconnection after host restart, revocation
+on an active connection and disabling access. It also checks that a direct
+Python client claiming to be Codex cannot connect. Run IDs isolate sample
+permissions. An interrupted run can leave its file in the sample sandbox.
 
-Both clients discover the app's tool catalog. The sample allows only
-`get_ledger_balance` and `get_all_items_count` on three in-memory items.
-On the first read, the sample simulates user approval for a parent with
-an Apple-anchored signature, the signing identifier `codex` and a leaf
-certificate with an organizational unit. This check does not pin OpenAI's
-Team ID. The sample saves the parent's designated code requirement in its
-sandbox. The second process must satisfy that saved requirement. Successful
-reuse consumes it. A random run ID isolates each test. An interrupted run
-can leave an unused requirement in the sample sandbox.
-
-Before, between and after the two clients, a Python process reports
-`codex` as its MCP client name. The probe checks that it cannot read
-the sample, that discovery and rejected calls leave SwiftData unopened,
-and that closing stdin ends the host.
-
-This experiment identifies the immediate parent only. The Python runner
-itself drives the signed Codex process. A signature cannot establish who
-directed that process or who controls the pipes. The simulated approval
-is unsuitable for real ledgers. The installed app still uses temporary
-HTTP access and has no stdio entry point.
-
-## Check the native Mac HTTP build
-
-Normal Debug builds share the development database with Widgets. For this
-in-memory probe only, build a separate signed copy without App Group access.
-Run it through the script so the app skips normal startup.
-
-```sh
-python3 Tools/Experiments/LocalMCP/test_isolation.py
-probe=$(mktemp -d)
-xcodebuild -project Incomes.xcodeproj -scheme Incomes -configuration Debug \
-  -destination 'platform=macOS' -derivedDataPath "$probe" \
-  CODE_SIGN_ENTITLEMENTS= REGISTER_APP_GROUPS=NO CODE_SIGN_IDENTITY=- \
-  CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
-python3 Tools/Experiments/LocalMCP/native.py "$probe/Build/Products/Debug/Incomes.app"
-```
-
-Debug and Release share a bundle ID. The runner verifies the signature,
-Debug display name, sandbox and signed capabilities before launching
-the executable. It rejects distribution builds and App Group access in
-either the host or its embedded widgets. The probe uses an in-memory preview
-with three sample items and no CloudKit. Two separate Codex clients discover the catalog
-and read the sample count and balance. The runner then stops its own
-process and checks the port. Normal launch leaves MCP disabled.
-
-## Check an installed build with explicit user access
-
-Use a native Mac build matching this checkout. Earlier TestFlight builds
-have a different catalog and approval policy. This path uses the app's
-current ledgers and normal sync settings. A client with the token can read
-all ledgers, add items and rename ledgers without another prompt in Incomes.
-Only grant access to a trusted local client.
-
-1. Open Settings → MCP in Incomes on Mac.
-   Choose Start MCP and leave that screen open. Copy the access token.
-2. From the repository root, run the command below. Paste the token at
-   the hidden prompt. Avoid pasting a token into a chat or shell history.
-3. Confirm that both clients discover the catalog. The flag below skips
-   all tool calls. Omitting it also reads the default ledger balance.
-   The check prints no financial values, requests no model turn, performs
-   no edits and leaves no persistent Codex configuration.
-4. Choose Stop MCP. The token also expires after ten minutes, on leaving
-   the screen or when the scene enters the background. Starting again
-   issues a new token. Stopping access cannot undo a committed edit or
-   retrieve data already sent to a client.
-
-```sh
-python3 Tools/Experiments/LocalMCP/check.py --live --catalog-only
-```
-
-The Streamable HTTP endpoint is `http://127.0.0.1:18765/mcp`. Configure
-a bearer token through the client's environment. The clipboard copy is
-local to this device. While running, the app clears its unchanged copy
-after one minute. The listener is off by default. The native Mac Release
-build offers the same opt-in access to the current store.
-
-The catalog registers only explicitly listed, discoverable App Intents.
-It excludes standalone entity searches and hidden actions such as deletion,
-export and applying an import. Import preview remains available. Supply
-IDs from the current store, local dates as YYYY-MM-DD and monetary amounts
-as decimal strings in the current currency. Omit the optional ledger to
-use the default. Display actions show their results in the app. Navigation
-can end the grant. Tool annotations describe reads, additions, renames and
-UI effects so clients can apply their own approval policies. These hints
-do not enforce access control. Incomes keeps the ledger creation warning
-required by the intent. Calls are serialized. Check the resulting state
-before retrying an interrupted write.
+The older HTTP adapter is retained only in the following iOS experiment.
 
 ## Reproduce the original Designed for iPad experiment
 

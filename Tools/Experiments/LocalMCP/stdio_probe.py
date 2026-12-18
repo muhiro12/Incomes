@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import uuid
 
-from check import SERVER, check_codex, public_tools
+from check import SERVER, check_codex
 from native import check_signature, signed_entitlements
 from prepare import PROJECT, ROOT, copy_integration_sources
 
@@ -93,91 +93,81 @@ def verified_command(directory):
         raise ValueError("Unexpected embedded extension")
     subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
     check_identity(plistlib.loads((contents / "Info.plist").read_bytes()), signed_entitlements(app))
-    return [str(contents / "MacOS" / NAME), "--stdio", str(uuid.uuid4())]
+    return str(contents / "MacOS" / NAME)
 
 
-def check_transport(command, environment, *, saved):
-    # Inspect stderr separately. A listing or a rejected request must not initialize SwiftData.
-    init = {"method": "initialize", "id": 1, "params": {
+def check_untrusted(executable, environment):
+    request = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
         "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "codex", "version": "1"},
     }}
+    with subprocess.Popen([executable, "--mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, env=environment) as relay:
+        try:
+            print(json.dumps(request), file=relay.stdin, flush=True)
+            # Keep stdin open until rejection. EOF alone can cancel initialization.
+            if relay.wait(timeout=10) != 0 or relay.stdout.read():
+                raise RuntimeError("Expected a clean rejection of the direct Python client")
+        finally:
+            if relay.poll() is None:
+                relay.kill()
+    print("Direct client identifying as Codex rejected.")
 
-    def exchange(calls):
-        requests = [init, {"method": "notifications/initialized"}, {"method": "tools/list", "id": 2}]
-        requests.extend({"method": "tools/call", "id": index, "params": {"name": tool, "arguments": args}}
-                        for index, (tool, args) in enumerate(calls, start=3))
-        replies = {}
-        with subprocess.Popen(command, env=environment, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, text=True) as host:
+
+def run_codex(home, environment, mode, revoke=None):
+    with subprocess.Popen(["codex", "app-server"], cwd=home, env=environment, text=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        try:
+            check_codex(process, home, mode, revoke=revoke)
+        finally:
+            process.stdin.close()
             try:
-                for request in requests:
-                    print(json.dumps({"jsonrpc": "2.0", **request}), file=host.stdin, flush=True)
-                    if "id" not in request:
-                        continue
-                    if not select.select([host.stdout], [], [], 10)[0]:
-                        raise TimeoutError(f"No response to {request['method']}")
-                    reply = json.loads(host.stdout.readline())
-                    if reply.get("id") != request["id"]:
-                        raise RuntimeError(f"Unexpected response to {request['method']}")
-                    replies[reply["id"]] = reply
-                # The SDK can cancel outstanding requests when input ends.
-                extra, diagnostics = host.communicate(timeout=5)
-                if host.returncode != 0 or extra:
-                    raise RuntimeError("Unexpected output or exit after EOF")
-            finally:
-                if host.poll() is None:
-                    host.kill()
-        if "Incomes sample opened" in diagnostics:
-            raise RuntimeError("Unexpected sample store initialization")
-        tools = {tool["name"]: tool["annotations"] for tool in replies[2]["result"]["tools"]}
-        if set(tools) != public_tools():
-            raise RuntimeError("Unexpected stdio catalog")
-        for name, read_only, destructive in (
-            ("get_ledger_balance", True, None),
-            ("create_item", False, False),
-            ("rename_ledger", False, True),
-            ("show_items", False, False),
-        ):
-            hints = tools[name]
-            if hints["readOnlyHint"] != read_only or (
-                destructive is not None and hints["destructiveHint"] != destructive
-            ):
-                raise RuntimeError(f"Unexpected annotations for {name}")
-        return replies
-
-    item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Denied"}
-    denied = exchange([
-        ("create_item", item), ("delete_item", {}), ("export_data", {}), ("get_all_items_count", {}),
-    ])
-    if [denied[index]["error"]["code"] for index in (3, 4, 5)] != [-32600, -32602, -32602]:
-        raise RuntimeError("Expected a blocked sample write and two unregistered tools")
-    reason = "Different parent signature." if saved else "No sample approval."
-    if denied[6]["error"]["code"] != -32600 or reason not in denied[6]["error"]["message"]:
-        raise RuntimeError("Unexpected approval state for the client claiming to be Codex")
-    print(f"Direct client identifying as Codex denied before opening a store (saved grant: {saved}).")
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
 
 
 def exercise(directory):
-    command = verified_command(directory)
+    executable = verified_command(directory)
+    run = str(uuid.uuid4())
     with tempfile.TemporaryDirectory() as home:
         environment = {"HOME": home, "CODEX_HOME": home, "PATH": os.environ["PATH"], "TMPDIR": home}
         Path(home, "config.toml").write_text(
-            f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(command[0])}\nargs = {json.dumps(command[1:])}\n'
+            f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(executable)}\nargs = ["--mcp"]\n'
         )
-        for saved in (False, True):
-            check_transport(command, environment, saved=saved)
-            with subprocess.Popen(["codex", "app-server"], cwd=home, env=environment, text=True,
-                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+        for mode in ("deny", "allow", "resume"):
+            with subprocess.Popen([executable, "--host", run, mode], env=environment,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as host:
+                def expect(event):
+                    if not select.select([host.stdout], [], [], 12)[0] or host.stdout.readline().strip() != event:
+                        raise RuntimeError(f"Missing host event {event} during {mode}")
+
+                def control(command):
+                    host.stdin.write(command + b"\n")
+                    expect(b"done")
+
                 try:
-                    check_codex(process, home, "native")
+                    expect(b"ready")
+                    check_untrusted(executable, environment)
+                    if mode == "deny":
+                        run_codex(home, environment, "catalog")
+                        run_codex(home, environment, "declined")
+                        expect(b"prompt")
+                    elif mode == "allow":
+                        run_codex(home, environment, "approved")
+                        expect(b"prompt")
+                        expect(b"ledger")
+                    else:
+                        run_codex(home, environment, "native", revoke=lambda: control(b"revoke"))
+                        run_codex(home, environment, "declined")
+                        expect(b"prompt")
+                        control(b"disable")
+                    host.stdin.write(b"stop\n")
+                    if host.wait(timeout=10) or host.stdout.read():
+                        raise RuntimeError(f"Unexpected approval or exit during {mode}")
                 finally:
-                    process.stdin.close()
-                    try:
-                        process.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
-        print("Two fresh Codex clients used the same configuration without a bearer token.")
-        check_transport(command, environment, saved=False)
+                    if host.poll() is None:
+                        host.kill()
+        print("Discovery, denial, first approval, saved approval after relaunch, revocation and disable passed.")
 
 
 def main():

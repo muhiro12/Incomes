@@ -74,7 +74,7 @@ def check_http(token):
     print("Oldest session expired and deleted sessions rejected")
 
 
-def check_codex(process, home, mode):
+def check_codex(process, home, mode, *, revoke=None):
     def timeout(signum, frame):
         raise TimeoutError("Timed out waiting for Codex")
 
@@ -116,7 +116,7 @@ def check_codex(process, home, mode):
     if mode != "sample":
         if len(servers) != 1:
             raise RuntimeError("Expected one Incomes server")
-        return check_actions(send, thread_id, servers[0]["tools"], mode)
+        return check_actions(send, thread_id, servers[0]["tools"], mode, revoke=revoke)
     if len(servers) != 1 or set(servers[0]["tools"]) != {TOOL}:
         raise RuntimeError("Expected only the sample balance tool")
     print(f"Codex discovered {TOOL}")
@@ -145,7 +145,7 @@ def public_tools():
     return tools
 
 
-def check_actions(send, thread_id, tools, mode):
+def check_actions(send, thread_id, tools, mode, *, revoke=None):
     expected = public_tools()
     if set(tools) != expected:
         raise RuntimeError(f"Missing {sorted(expected - set(tools))}, unexpected {sorted(set(tools) - expected)}")
@@ -163,6 +163,27 @@ def check_actions(send, thread_id, tools, mode):
                 raise RuntimeError(f"Tool failed: {tool}")
             return json.loads(response["content"][0]["text"])
 
+    if mode == "declined":
+        call("get_all_items_count", error=-32600)
+        call("get_all_items_count", error=-32600)
+        return
+    if mode == "approved":
+        for name, read_only, destructive in (
+            ("get_ledger_balance", True, None), ("create_item", False, False),
+            ("rename_ledger", False, True), ("show_items", False, False),
+        ):
+            hints = tools[name]["annotations"]
+            if hints["readOnlyHint"] != read_only or (
+                destructive is not None and hints["destructiveHint"] != destructive
+            ):
+                raise RuntimeError(f"Unexpected annotations for {name}")
+        call("create_ledger", {"name": "Declined"}, -32600)
+        item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Test"}
+        call("create_item", item)
+        call("rename_ledger", {"ledger": "default", "name": "Sample"})
+        if call("get_all_items_count") != 4 or call("get_ledgers")[0]["name"] != "Sample":
+            raise RuntimeError("The approved writes did not round-trip")
+        return
     balance = call("get_ledger_balance", {"ledger": "default"})
     if not Decimal(balance["amount"]).is_finite() or not balance["currencyCode"]:
         raise RuntimeError("Unexpected balance format")
@@ -171,6 +192,16 @@ def check_actions(send, thread_id, tools, mode):
         if call("get_all_items_count") != 3:
             raise RuntimeError("Expected only the three minimal fixtures")
         print("Native in-memory catalog and three sample items verified", flush=True)
+        if revoke:
+            revoke()
+            try:
+                call("get_all_items_count")
+            except RuntimeError as error:
+                if "Codex failed mcpServer/tool/call" not in str(error) and "Tool failed" not in str(error):
+                    raise
+            else:
+                raise RuntimeError("A revoked connection could still read")
+            print("Revocation also blocked the existing connection", flush=True)
         return
     if mode == "stop":
         call("create_ledger", {"name": "Cancelled"}, -32600)

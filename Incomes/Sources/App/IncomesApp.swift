@@ -12,29 +12,19 @@ import SwiftData
 import SwiftUI
 import TipKit
 
+#if !os(macOS)
 @main
+#endif
 struct IncomesApp: App {
     @State private var startupCoordinator: IncomesStartupCoordinator?
 
     #if DEBUG
     private let screenshotView: IncomesScreenshotView?
-
-    #if os(macOS)
-    private let isLocalMCPProbe: Bool
-    #endif
     #endif
 
     var body: some Scene {
         WindowGroup {
-            #if os(macOS) && DEBUG
-            if isLocalMCPProbe {
-                IncomesLocalMCPProbe()
-            } else {
-                standardContent
-            }
-            #else
             standardContent
-            #endif
         }
     }
 
@@ -71,12 +61,6 @@ struct IncomesApp: App {
         #if DEBUG
         #if os(macOS)
         precondition(MHUserDefaultsSelection.incomes == .suite("Incomes.Development"))
-        isLocalMCPProbe = IncomesLocalMCPProbe.shouldLaunch
-        if isLocalMCPProbe {
-            screenshotView = nil
-            _startupCoordinator = .init(wrappedValue: nil)
-            return
-        }
         #endif
         if IncomesScreenshotSupport.isEnabled {
             screenshotView = .init()

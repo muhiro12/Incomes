@@ -8,7 +8,6 @@ import unittest
 from unittest.mock import Mock, patch
 
 from check import check_actions, public_tools
-from native import APP_ID, DEBUG_CAPABILITIES, REQUIRED, check_native, verified_executable
 from prepare import BUNDLE, NAME, prepare, sample_project
 from run import finish, listeners
 import stdio_probe
@@ -68,59 +67,6 @@ class IsolationTests(unittest.TestCase):
             self.assertNotIn("platforms", member["build-phase"])
 
 
-class NativeIsolationTests(unittest.TestCase):
-    info = {
-        "CFBundleIdentifier": APP_ID,
-        "CFBundleDisplayName": "Incomes (Debug)",
-        "IncomesDevelopmentPreferencesSuite": "Incomes.Development",
-        "CFBundleExecutable": "Incomes",
-        "CFBundleSupportedPlatforms": ["MacOSX"],
-    }
-    signed = dict.fromkeys(REQUIRED, True)
-
-    def test_debug_identity(self):
-        check_native(self.info, self.signed)
-
-    @patch("native.subprocess.run")
-    @patch("native.signed_entitlements")
-    def test_probe_also_requires_isolated_widgets(self, entitlements, _verify):
-        with TemporaryDirectory() as directory:
-            app = Path(directory) / "Incomes.app"
-            contents = app / "Contents"
-            (contents / "PlugIns" / "Widgets.appex").mkdir(parents=True)
-            (contents / "Info.plist").write_bytes(plistlib.dumps(self.info))
-            widget = dict.fromkeys(DEBUG_CAPABILITIES, True)
-            entitlements.side_effect = [self.signed, widget]
-            verified_executable(app)
-            widget["com.apple.security.application-groups"] = ["group.com.muhiro12.Incomes"]
-            entitlements.side_effect = [self.signed, widget]
-            with self.assertRaises(ValueError):
-                verified_executable(app)
-
-    def test_rejects_production_and_shared_registrations(self):
-        for key, value in (
-            ("CFBundleIdentifier", "other"),
-            ("CFBundleDisplayName", "Incomes"),
-            ("IncomesDevelopmentPreferencesSuite", "other"),
-            ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
-            ("CFBundleURLTypes", [{}]),
-            ("UTExportedTypeDeclarations", [{}]),
-        ):
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                check_native({**self.info, key: value}, self.signed)
-
-    def test_requires_isolation_in_the_signature(self):
-        for key in REQUIRED:
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                check_native(self.info, {**self.signed, key: False})
-        for key in ("com.apple.security.application-groups",
-                    "com.apple.developer.icloud-container-identifiers",
-                    "com.apple.developer.icloud-services",
-                    "com.apple.application-identifier", "keychain-access-groups"):
-            with self.subTest(key=key), self.assertRaises(ValueError):
-                check_native(self.info, {**self.signed, key: ["shared"]})
-
-
 class StdioIsolationTests(unittest.TestCase):
     info = {
         "CFBundleIdentifier": stdio_probe.BUNDLE,
@@ -132,7 +78,7 @@ class StdioIsolationTests(unittest.TestCase):
     def test_standalone_host_only(self):
         stdio_probe.check_identity(self.info, self.sandbox)
         for key, value in (
-            ("CFBundleIdentifier", APP_ID),
+            ("CFBundleIdentifier", "com.muhiro12.Incomes"),
             ("CFBundleExecutable", "Incomes"),
             ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
             ("CFBundleURLTypes", [{}]),
@@ -158,13 +104,46 @@ class StdioIsolationTests(unittest.TestCase):
             self.assertNotIn("CODE_SIGN_ENTITLEMENTS", app["build-settings"])
             sources = project.parent / "Incomes"
             self.assertTrue((sources / "StdioSample.swift").is_file())
-            self.assertFalse(list(sources.rglob("IncomesApp.swift")))
+            for filename in ("IncomesApp.swift", "IncomesMCPEntry.swift", "IncomesLocalMCPServer.swift"):
+                self.assertFalse(list(sources.rglob(filename)))
+            self.assertTrue(list(sources.rglob("IncomesMCPSocket.swift")))
+
+    def test_signed_identity_must_match_sample(self):
+        signed = {**self.sandbox, "com.apple.developer.team-identifier": "TEAM",
+                  "com.apple.application-identifier": "TEAM." + stdio_probe.BUNDLE}
+        stdio_probe.check_identity(self.info, signed)
+        with self.assertRaises(ValueError):
+            stdio_probe.check_identity(self.info, {**signed, "com.apple.application-identifier": "TEAM.other"})
+
+    def test_rejects_embedded_plugins_before_launch(self):
+        with TemporaryDirectory() as directory:
+            app = Path(directory) / "BuildData/Build/Products/Debug" / f"{stdio_probe.NAME}.app"
+            (app / "Contents/PlugIns").mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                stdio_probe.verified_command(Path(directory))
+
+    def test_http_fixture_dependencies_are_not_in_the_mac_host(self):
+        products = [m["product-name"] for m in stdio_probe.project_spec()["targets"][0]["package-product-members"]]
+        self.assertIn("MCP", products)
+        self.assertFalse(any(name.startswith("NIO") for name in products))
+
+    @patch("stdio_probe.subprocess.Popen")
+    def test_negative_connection_requires_clean_exit_and_no_reply(self, popen):
+        relay = popen.return_value.__enter__.return_value
+        for status, output in ((0, "unexpected reply"), (1, "")):
+            relay.wait.return_value = status
+            relay.stdout.read.return_value = output
+            with self.subTest(status=status), self.assertRaises(RuntimeError):
+                stdio_probe.check_untrusted("fixture", {})
 
     def test_ios_integration_keeps_its_own_entry_point(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             prepare(root, integration=True)
             self.assertTrue((root / "Incomes/IntegrationApp.swift").is_file())
+            names = [path.name for path in (root / "Incomes").rglob("*.swift")]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertTrue((root / "Incomes/HTTP/IncomesLocalMCPAccess.swift").is_file())
             self.assertFalse((root / "Incomes/StdioSample.swift").exists())
             self.assertIn("GADApplicationIdentifier", plistlib.loads((root / "Host.plist").read_bytes()))
 

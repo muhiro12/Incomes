@@ -29,7 +29,11 @@ def sample_project(integration=False):
     if integration:
         products.update({"MHDesign", "MHPlatform"})
     members = [m for m in target["package-product-members"] if m["product-name"] in products]
-    # This disposable iOS host tests the transport that the product ships on Mac only.
+    # The original HTTP transport and NIO dependencies now live only in this experiment.
+    original["packages"].append({"kind": "remote", "repository": "https://github.com/apple/swift-nio.git",
+                                 "version": {"up-to-next-major-version": "2.65.0"}})
+    members.extend({"package": "swift-nio", "product-name": name, "build-phase": {"build-phase": "frameworks"}}
+                   for name in ("NIOCore", "NIOHTTP1", "NIOPosix"))
     for member in members:
         member["build-phase"].pop("platforms", None)
     if {m["product-name"] for m in members} != products:
@@ -123,8 +127,10 @@ def sample_project(integration=False):
 
 def copy_integration_sources(sources, entry):
     # Only the test host initializes the in-memory store and registers dependencies.
-    shutil.copytree(ROOT / "Incomes/Sources", sources / "Sources",
-                    ignore=shutil.ignore_patterns("IncomesApp.swift"))
+    excluded = ["IncomesApp.swift", "IncomesMCPEntry.swift"]
+    if entry == "IntegrationApp.swift":
+        excluded.append("IncomesLocalMCPAccess.swift")
+    shutil.copytree(ROOT / "Incomes/Sources", sources / "Sources", ignore=shutil.ignore_patterns(*excluded))
     shutil.copytree(ROOT / "Incomes/Resources/Assets.xcassets", sources / "Assets.xcassets")
     shutil.copyfile(HERE / entry, sources / entry)
     # A disposable version cannot satisfy the product's remote minimum-version check.
@@ -144,6 +150,7 @@ def prepare(directory, integration=False):
     sources.mkdir()
     if integration:
         copy_integration_sources(sources, "IntegrationApp.swift")
+        shutil.copytree(HERE / "HTTP", sources / "HTTP")
         # The ads dependency checks for an application ID at load time. Use its test ID.
         (directory / "Host.plist").write_bytes(plistlib.dumps({
             "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
@@ -152,7 +159,7 @@ def prepare(directory, integration=False):
         for filename in ("IncomesLocalMCPServer.swift",
                          "IncomesLocalMCPHTTPHandler.swift",
                          "IncomesLocalMCPSessions.swift"):
-            shutil.copyfile(ROOT / "Incomes/Sources/Platform/LocalMCP" / filename, sources / filename)
+            shutil.copyfile(HERE / "HTTP" / filename, sources / filename)
         shutil.copyfile(ROOT / "Incomes/Sources/App/IncomesLibrary.swift", sources / "IncomesLibrary.swift")
         shutil.copyfile(HERE / "IncomesLocalMCPProbe.swift", sources / "IncomesLocalMCPProbe.swift")
         shutil.copyfile(HERE / "SampleApp.swift", sources / "SampleApp.swift")
