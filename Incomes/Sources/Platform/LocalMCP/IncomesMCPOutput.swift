@@ -14,7 +14,11 @@ enum IncomesMCPOutput {
             "content": .string(item.content),
             "income": .string(item.income.description),
             "outgo": .string(item.outgo.description),
-            "netIncome": .string(item.netIncome.description)
+            "netIncome": .string(item.netIncome.description),
+            "category": item.category.map(MCP.Value.string) ?? .null,
+            "priority": .int(item.priority),
+            "repeatID": .string(item.repeatID.uuidString),
+            "ledger": .string(item.ledgerIdentifier.rawValue)
         ]
     }
 

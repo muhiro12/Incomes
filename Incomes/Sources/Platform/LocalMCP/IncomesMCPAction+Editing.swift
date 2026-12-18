@@ -105,7 +105,7 @@ extension IncomesMCPAction {
             intent.category = try input.string(.category)
             intent.priority = try input.integer(.priority)
             intent.scope = try input.choice(.scope)
-            let result = try await intent.perform()
+            let result = try await intent.perform(reviewedScope: input.reviewedScope)
             let value = result.value
             return value.map(IncomesMCPOutput.item) ?? .null
         }

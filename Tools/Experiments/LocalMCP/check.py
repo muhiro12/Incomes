@@ -188,7 +188,13 @@ def check_actions(send, thread_id, tools, mode):
     saved = call("get_items", {"date": item["date"]})
     if saved != [created] or created["content"] != "probe":
         raise RuntimeError("Created item did not round-trip")
-    updated = call("update_item", {**item, "item": created["id"], "content": "updated"})
+    call("update_item", {**item, "item": created["id"], "content": "stale-write"}, -32600)
+    changed, = call("get_items", {"date": item["date"]})
+    if changed != {**created, "priority": created["priority"] + 1}:
+        raise RuntimeError("A stale approval overwrote a concurrent edit")
+    if call("get_repeat_items_count", {"repeatID": created["repeatID"]}) != 1:
+        raise RuntimeError("Incorrect repeat membership")
+    updated = call("update_item", {**item, "item": created["id"], "content": "updated", "scope": "allItems"})
     if updated["content"] != "updated" or call("show_items", {"date": item["date"]}) != [updated]:
         raise RuntimeError("Updated item did not round-trip")
     if not call("search_tags", {"query": "Test"}):
@@ -213,7 +219,7 @@ def check_actions(send, thread_id, tools, mode):
     if restored["content"] != "updated":
         raise RuntimeError("Import failed")
     call("delete_item", {"item": restored["id"]})
-    print("Validation, denial, CRUD, display, tags and file round-trip passed", flush=True)
+    print("Validation, denial, stale approval, CRUD, display, tags and file round-trip passed", flush=True)
 
 
 def run_client(mode="sample"):

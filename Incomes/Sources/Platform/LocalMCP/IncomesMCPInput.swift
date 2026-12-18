@@ -17,6 +17,7 @@ struct IncomesMCPInput {
 
     let services: Services
     let access: IncomesLocalMCPAccess
+    private(set) var reviewedScope: ItemEditScopeReview?
     let arguments: [String: MCP.Value]
 
     var context: ModelContext {
@@ -143,6 +144,10 @@ struct IncomesMCPInput {
             }
         }
         self.arguments = resolved
+        if resolved["scope"] != nil {
+            let value: ItemMutationScopeIntentValue = try choice(.scope)
+            reviewedScope = try ItemEditScopeReview(context: context, item: item.model(in: context), scope: value.scope)
+        }
     }
 
     static func dateFormatter() -> DateFormatter {

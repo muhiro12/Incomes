@@ -40,6 +40,11 @@ struct UpdateItemIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some ReturnsValue<ItemEntity> {
+        try await perform(reviewedScope: nil)
+    }
+
+    @MainActor
+    func perform(reviewedScope: ItemEditScopeReview?) async throws -> some ReturnsValue<ItemEntity> {
         try ItemIntentFormInputSupport.validate(
             formInput: formInput,
             income: income,
@@ -59,7 +64,8 @@ struct UpdateItemIntent: AppIntent {
             context: context,
             item: model,
             formInputData: formInput.assigning(to: model.ledgerIdentifier),
-            dependencies: mutationDependencies
+            dependencies: mutationDependencies,
+            reviewedScope: reviewedScope
         )
         return .result(value: try ItemEntity.make(from: model))
     }
