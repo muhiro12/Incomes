@@ -48,14 +48,18 @@ struct IncomesPreferenceLifecycleTests {
     @Test
     func startupCleanupOnlyTouchesTheConfiguredPreferences() {
         let registry = IncomesPreferenceLifecycle.registry
-        #if os(macOS) && DEBUG
-        let expected = MHUserDefaultsSelection.suite("Incomes.Development")
-        #else
-        let expected = MHUserDefaultsSelection.standard
-        #endif
+        let expected = MHUserDefaultsSelection.incomes
         #expect(registry.migrationStateDescriptor.defaultSelection == expected)
         #expect(registry.descriptors.allSatisfy { $0.defaultSelection == expected })
     }
+
+    #if DEBUG
+    @Test
+    func isolatedPreferencesDoNotUseStandardDefaults() {
+        #expect(DevelopmentStorage(isolated: false).preferences == .standard)
+        #expect(DevelopmentStorage(isolated: true).preferences == .suite("Incomes.Development"))
+    }
+    #endif
 
     @Test
     func registry_allowlistsEveryAppOwnedStandardKey() {
@@ -85,16 +89,17 @@ struct IncomesPreferenceLifecycleTests {
         userDefaults.set("JPY", forKey: currencyKey)
         userDefaults.set(true, forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey)
         userDefaults.set(true, forKey: editingKey)
-        #if os(macOS) && DEBUG
-        let route = IncomesPreferenceLifecycle.developmentRoute
-        #expect(route.defaultSelection == .incomes)
+        let route = MHRawStorageDescriptor(
+            storageKey: IncomesUserDefaultsKeys.AppGroup.pendingDeepLinkURL.rawValue,
+            defaultSelection: .incomes
+        )
         userDefaults.set("pending", forKey: route.storageKey)
-        #endif
         userDefaults.set("obsolete", forKey: "unknown-key")
 
         let registry = IncomesPreferenceLifecycle.makeRegistry(
             preserving: [
-                .init(storageKey: consentKey, defaultSelection: .standard)
+                .init(storageKey: consentKey, defaultSelection: .standard),
+                route
             ]
         )
         let report = MHUserDefaultsCleanupService.removeUnknownKeys(
@@ -107,9 +112,7 @@ struct IncomesPreferenceLifecycleTests {
         #expect(userDefaults.string(forKey: currencyKey) == "JPY")
         #expect(userDefaults.bool(forKey: editingKey))
         #expect(userDefaults.bool(forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey))
-        #if os(macOS) && DEBUG
         #expect(userDefaults.string(forKey: route.storageKey) == "pending")
-        #endif
         #expect(report.removedStorageKeys == ["unknown-key"])
     }
 }

@@ -70,6 +70,7 @@ struct IncomesApp: App {
     init() {
         #if DEBUG
         #if os(macOS)
+        precondition(DevelopmentStorage.current == .isolated, "Mac Debug requires isolated storage")
         isLocalMCPProbe = IncomesLocalMCPProbe.shouldLaunch
         if isLocalMCPProbe {
             screenshotView = nil
@@ -86,7 +87,9 @@ struct IncomesApp: App {
         #endif
 
         #if os(macOS) && DEBUG
-        let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously()
+        let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously(
+            preserving: [IncomesIntentRouteStore.descriptor]
+        )
         #else
         let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously(
             preserving: MHAdsConsentStorage.currentDescriptors()

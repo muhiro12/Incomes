@@ -1,10 +1,10 @@
 import MHPlatformCore
 
 public extension MHUserDefaultsSelection {
-    /// Keep app-owned Mac Debug settings out of the distributed app's standard domain.
+    /// The host selects the preference domain for all app-owned descriptors.
     static var incomes: Self {
-        #if os(macOS) && DEBUG
-        .suite("Incomes.Development")
+        #if DEBUG
+        DevelopmentStorage.current.preferences
         #else
         .standard
         #endif

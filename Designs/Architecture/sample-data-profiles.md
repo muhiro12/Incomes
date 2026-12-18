@@ -59,8 +59,12 @@ that already holds records leaves those records untouched.
 Seeding writes into the context it receives. Store selection keeps development
 records separate from released financial records:
 
-- Native macOS DEBUG uses `Incomes-Development.sqlite` in Application Support,
-  without App Group or CloudKit entitlements. The bundle ID stays the same.
+- All persistent DEBUG hosts use `Incomes-Development.sqlite` with CloudKit
+  disabled. The host chooses where to keep it. The library uses the same
+  creation, seeding and validation rules for either location.
+- The native Mac Debug build sets `IncomesIsolatedDevelopmentStorage` in
+  its Info.plist. It uses Application Support without resolving the App Group.
+  It has no App Group or CloudKit entitlements. The bundle ID stays the same.
   App settings, log snapshots and pending intent routes use the
   `Incomes.Development` defaults suite. Startup cleans only that suite.
   Tips use a separate datastore, and Debug leaves system notifications alone.

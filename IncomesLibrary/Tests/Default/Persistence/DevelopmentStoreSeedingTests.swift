@@ -63,7 +63,8 @@ struct DevelopmentStoreSeedingTests {
     }
 
     @Test(arguments: ["Incomes.sqlite", "Incomes-Development.sqlite"])
-    func publicEntryRejectsOtherStoreLocationsWithoutMutation(fileName: String) throws {
+    func rejectsOtherStoreLocationsWithoutMutation(fileName: String) throws {
+        let expectedURL = try developmentURL()
         let directory = try persistentTestDirectory(fileManager: .default)
         let url = directory.appendingPathComponent(fileName)
         let container = try ModelContainerFactory.make(configuration: .init(url: url, cloudKitDatabase: .none))
@@ -71,7 +72,7 @@ struct DevelopmentStoreSeedingTests {
         let values = ItemExportOperations.fileItems(items: try container.mainContext.fetch(.allLedgerItems()))
 
         #expect(throws: DevelopmentStoreError.invalidSampleDataTarget) {
-            try DevelopmentStore.seedIfEmpty(context: container.mainContext, profile: .standard)
+            try DevelopmentStore.seedIfEmpty(context: container.mainContext, profile: .standard, at: expectedURL)
         }
 
         #expect(!container.mainContext.hasChanges)

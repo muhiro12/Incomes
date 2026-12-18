@@ -16,14 +16,6 @@ public enum IncomesPreferenceLifecycle {
         defaultSelection: .incomes
     )
 
-    #if os(macOS) && DEBUG
-    /// Mac development builds deliver intent routes without the shared defaults suite.
-    public static let developmentRoute = MHRawStorageDescriptor(
-        storageKey: IncomesUserDefaultsKeys.AppGroup.pendingDeepLinkURL.rawValue,
-        defaultSelection: .incomes
-    )
-    #endif
-
     /// Complete current storage allowlist and migration-state slot for app startup.
     public static let registry = makeRegistry()
 
@@ -80,9 +72,9 @@ private extension IncomesPreferenceLifecycle {
             IncomesLogSnapshotStorage.descriptors.current,
             IncomesLogSnapshotStorage.descriptors.previous
         ]
-        #if os(macOS) && DEBUG
-        return appDescriptors + [developmentRoute]
-        #else
+        guard MHUserDefaultsSelection.incomes == .standard else {
+            return appDescriptors
+        }
         let externalDescriptors = storeKitStorageKeys.map { storageKey in
             MHRawStorageDescriptor(
                 storageKey: storageKey,
@@ -90,6 +82,5 @@ private extension IncomesPreferenceLifecycle {
             )
         }
         return appDescriptors + externalDescriptors
-        #endif
     }
 }

@@ -67,6 +67,7 @@ class NativeIsolationTests(unittest.TestCase):
     info = {
         "CFBundleIdentifier": APP_ID,
         "CFBundleDisplayName": "Incomes (Debug)",
+        "IncomesIsolatedDevelopmentStorage": True,
         "CFBundleExecutable": "Incomes",
         "CFBundleSupportedPlatforms": ["MacOSX"],
     }
@@ -79,6 +80,7 @@ class NativeIsolationTests(unittest.TestCase):
         for key, value in (
             ("CFBundleIdentifier", "other"),
             ("CFBundleDisplayName", "Incomes"),
+            ("IncomesIsolatedDevelopmentStorage", False),
             ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
             ("CFBundleURLTypes", [{}]),
             ("UTExportedTypeDeclarations", [{}]),

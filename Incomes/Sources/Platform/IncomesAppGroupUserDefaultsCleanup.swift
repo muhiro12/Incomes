@@ -19,7 +19,7 @@ enum IncomesAppGroupUserDefaultsCleanup {
 
 private extension IncomesAppGroupUserDefaultsCleanup {
     static let knownDescriptors: [MHRawStorageDescriptor] = [
-        IncomesIntentRouteStore.appGroupStorageDescriptor
+        IncomesIntentRouteStore.descriptor
     ]
 }
 #endif

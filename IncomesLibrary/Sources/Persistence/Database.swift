@@ -9,12 +9,12 @@ import Foundation
 
 /// Shared database file locations used by the app and extensions.
 public enum Database {
-    #if os(macOS) && DEBUG
-    /// The development Mac app has no App Group or iCloud entitlements.
-    public static let url = URL.applicationSupportDirectory.appendingPathComponent("Incomes-Development.sqlite")
-    #elseif DEBUG
-    /// Unsynced development SQLite store shared by DEBUG hosts and extensions.
-    public static let url = AppGroup.containerURL.appendingPathComponent("Incomes-Development.sqlite")
+    #if DEBUG
+    /// The host chooses the directory. Every development build uses the same file name.
+    public static let url = DevelopmentStorage.current.databaseURL(
+        sharedDirectory: AppGroup.containerURL,
+        localDirectory: URL.applicationSupportDirectory
+    )
     #else
     /// Released SQLite store shared by the host app and extensions.
     public static let url = AppGroup.containerURL.appendingPathComponent(fileName)

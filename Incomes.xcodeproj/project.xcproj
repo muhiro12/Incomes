@@ -63,6 +63,7 @@
         {
           "target": "Incomes",
           "exclusions": [
+            "Configurations/Info-Mac-Debug.plist",
             "Configurations/Info-Mac.plist",
             "Configurations/Info.plist",
           ],
@@ -182,7 +183,7 @@
         "GENERATE_INFOPLIST_FILE": "YES",
         "INCOMES_MAC_EXCLUSIONS": "PhoneWatchBridge.swift CameraPicker.swift ItemFormInputAssistCameraButton.swift",
         "INFOPLIST_FILE": "Incomes/Configurations/Info.plist",
-        "INFOPLIST_FILE[config=Debug][sdk=macosx*]": "",
+        "INFOPLIST_FILE[config=Debug][sdk=macosx*]": "Incomes/Configurations/Info-Mac-Debug.plist",
         "INFOPLIST_FILE[config=Release][sdk=macosx*]": "Incomes/Configurations/Info-Mac.plist",
         "INFOPLIST_KEY_CFBundleDisplayName[config=Debug][sdk=macosx*]": "Incomes (Debug)",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",

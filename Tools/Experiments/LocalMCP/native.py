@@ -23,6 +23,7 @@ REQUIRED = {
 def check_native(info, signed):
     if (info.get("CFBundleIdentifier") != APP_ID or
             info.get("CFBundleDisplayName") != "Incomes (Debug)" or
+            info.get("IncomesIsolatedDevelopmentStorage") is not True or
             info.get("CFBundleExecutable") != "Incomes" or
             info.get("CFBundleSupportedPlatforms") != ["MacOSX"]):
         raise ValueError("Expected the native Incomes development app")
