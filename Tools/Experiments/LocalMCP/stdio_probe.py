@@ -9,6 +9,7 @@ import select
 import shutil
 import subprocess
 import tempfile
+import uuid
 
 from check import SERVER, check_codex, public_tools
 from native import check_signature, signed_entitlements
@@ -92,16 +93,16 @@ def verified_command(directory):
         raise ValueError("Unexpected embedded extension")
     subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
     check_identity(plistlib.loads((contents / "Info.plist").read_bytes()), signed_entitlements(app))
-    return [str(contents / "MacOS" / NAME), "--stdio"]
+    return [str(contents / "MacOS" / NAME), "--stdio", str(uuid.uuid4())]
 
 
-def check_transport(command, environment):
+def check_transport(command, environment, *, saved):
     # Inspect stderr separately. A listing or a rejected request must not initialize SwiftData.
     init = {"method": "initialize", "id": 1, "params": {
-        "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "probe", "version": "1"},
+        "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "codex", "version": "1"},
     }}
 
-    def exchange(calls, opened):
+    def exchange(calls):
         requests = [init, {"method": "notifications/initialized"}, {"method": "tools/list", "id": 2}]
         requests.extend({"method": "tools/call", "id": index, "params": {"name": tool, "arguments": args}}
                         for index, (tool, args) in enumerate(calls, start=3))
@@ -126,7 +127,7 @@ def check_transport(command, environment):
             finally:
                 if host.poll() is None:
                     host.kill()
-        if diagnostics.splitlines().count("Incomes sample opened") != int(opened):
+        if "Incomes sample opened" in diagnostics:
             raise RuntimeError("Unexpected sample store initialization")
         tools = {tool["name"]: tool["annotations"] for tool in replies[2]["result"]["tools"]}
         if set(tools) != public_tools():
@@ -145,13 +146,15 @@ def check_transport(command, environment):
         return replies
 
     item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Denied"}
-    denied = exchange([("create_item", item), ("delete_item", {}), ("export_data", {})], False)
+    denied = exchange([
+        ("create_item", item), ("delete_item", {}), ("export_data", {}), ("get_all_items_count", {}),
+    ])
     if [denied[index]["error"]["code"] for index in (3, 4, 5)] != [-32600, -32602, -32602]:
         raise RuntimeError("Expected a blocked sample write and two unregistered tools")
-    reads = exchange([("get_all_items_count", {}), ("get_ledger_balance", {"ledger": "default"})], True)
-    if any(reads[index]["result"].get("isError") for index in (3, 4)):
-        raise RuntimeError("Unexpected sample read failure")
-    print("Discovery and a denied write opened no store. Two reads shared one fixture. EOF stopped both hosts.")
+    reason = "Different parent signature." if saved else "No sample approval."
+    if denied[6]["error"]["code"] != -32600 or reason not in denied[6]["error"]["message"]:
+        raise RuntimeError("Unexpected approval state for the client claiming to be Codex")
+    print(f"Direct client identifying as Codex denied before opening a store (saved grant: {saved}).")
 
 
 def exercise(directory):
@@ -159,9 +162,10 @@ def exercise(directory):
     with tempfile.TemporaryDirectory() as home:
         environment = {"HOME": home, "CODEX_HOME": home, "PATH": os.environ["PATH"], "TMPDIR": home}
         Path(home, "config.toml").write_text(
-            f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(command[0])}\nargs = ["--stdio"]\n'
+            f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(command[0])}\nargs = {json.dumps(command[1:])}\n'
         )
-        for _ in range(2):
+        for saved in (False, True):
+            check_transport(command, environment, saved=saved)
             with subprocess.Popen(["codex", "app-server"], cwd=home, env=environment, text=True,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
                 try:
@@ -173,7 +177,7 @@ def exercise(directory):
                     except subprocess.TimeoutExpired:
                         process.kill()
         print("Two fresh Codex clients used the same configuration without a bearer token.")
-        check_transport(command, environment)
+        check_transport(command, environment, saved=False)
 
 
 def main():

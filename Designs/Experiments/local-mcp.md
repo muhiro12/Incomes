@@ -7,7 +7,7 @@ is a comparison point for this experiment.
 
 ## Try stdio without opening the installed app
 
-On macOS 26 or later, with Xcode, Python 3 and `codex` on PATH, run
+On macOS with Xcode, Python 3 and a signed `codex` executable on PATH, run
 
 ```sh
 python3 -B Tools/Experiments/LocalMCP/test_isolation.py
@@ -24,14 +24,24 @@ bearer token, clipboard, loopback port or model turn.
 
 Both clients discover the app's tool catalog. The sample allows only
 `get_ledger_balance` and `get_all_items_count` on three in-memory items.
-Separate protocol checks verify that discovery and a rejected write leave
-the store unopened, both reads reuse one store, and closing stdin ends the
-process. The runner removes its build and client configuration on exit.
+On the first read, the sample simulates user approval for a parent with
+an Apple-anchored signature, the signing identifier `codex` and a leaf
+certificate with an organizational unit. This check does not pin OpenAI's
+Team ID. The sample saves the parent's designated code requirement in its
+sandbox. The second process must satisfy that saved requirement. Successful
+reuse consumes it. A random run ID isolates each test. An interrupted run
+can leave an unused requirement in the sample sandbox.
 
-This tests transport and startup only. Any process able to launch the
-sample can read its fixtures. Access to real ledgers would require an
-authorization decision in Incomes. The installed app and its HTTP grants
-are unchanged.
+Before, between and after the two clients, a Python process reports
+`codex` as its MCP client name. The probe checks that it cannot read
+the sample, that discovery and rejected calls leave SwiftData unopened,
+and that closing stdin ends the host.
+
+This experiment identifies the immediate parent only. The Python runner
+itself drives the signed Codex process. A signature cannot establish who
+directed that process or who controls the pipes. The simulated approval
+is unsuitable for real ledgers. The installed app still uses temporary
+HTTP access and has no stdio entry point.
 
 ## Check the native Mac HTTP build
 
