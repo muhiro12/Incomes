@@ -27,7 +27,23 @@ adding the launch argument `--incomes-local-mcp-probe` and the environment
 variable `INCOMES_MCP_TOKEN` with a fresh random value of at least 32 bytes.
 Do not commit the token or run settings.
 
-Register an isolated Codex MCP configuration for the test:
+With the same token exported in the shell, run the following from the
+repository root with Python 3 and `codex` on PATH.
+
+```sh
+python3 Tools/Experiments/LocalMCP/check.py
+```
+
+Run this against a dedicated probe. The check deliberately cycles through
+five sessions, expiring older clients. It checks missing and incorrect
+tokens, foreign Origin and Host headers, malformed initialization,
+session retirement and deletion.
+It then runs two separate `codex app-server` processes with temporary
+`CODEX_HOME` directories and ephemeral threads. Each must discover just
+`get_sample_ledger_balance`, return `175500` for `{"ledger":"sample"}`
+and reject missing, non-sample and extra arguments with `-32602`.
+The check makes direct tool calls without a model turn. For manual
+testing, use this temporary Codex configuration.
 
 ```toml
 [mcp_servers.incomes_sample]
@@ -35,28 +51,39 @@ url = "http://127.0.0.1:18765/mcp"
 bearer_token_env_var = "INCOMES_MCP_TOKEN"
 ```
 
-Pass the same token in the Codex process environment. The tool
-`get_sample_ledger_balance` requires the argument `{"ledger":"sample"}`.
-Confirm normal app launch does not start a listener; verify that a wrong
-token and a foreign Origin are rejected, that the sample call returns a
-balance, and that a missing or non-sample ledger is rejected. No real
-financial data is needed. Stop the probe and remove the test configuration
-when done.
+Verify that port 18765 is closed on normal startup and after stopping
+the probe. Remove the temporary run settings and unset the token.
+
+## Session lifetime
+
+Clients that initialize with a handshake get separate SDK servers and
+transports. A client may disappear without sending DELETE. To allow
+reconnection without restarting the app, the probe keeps the four most
+recently opened sessions. Opening a fifth retires the oldest even if it
+is still in use. Stateless requests share a separate server. All servers
+read the same in-memory sample.
 
 ## Verification on Xcode 27.3
 
-The repository rules and the full Incomes Debug compile for **My Mac
-(Designed for iPad)** passed with signing disabled for compilation only.
-The normal signed build stopped because the existing Watch provisioning
-profile did not include the selected development certificate. A disposable
-project copy with only the Watch dependency and embedding removed built
-and passed code signature verification. No project or account signing
-settings were changed to obtain that result.
+Repository rules and the full Debug build for iPad Simulator passed.
+To exercise the transport on iPadOS 27.2 Simulator, a disposable copy
+replaced only the `isiOSAppOnMac` condition with `true`. The probe bound
+to IPv4 loopback. With Codex CLI 0.177.4, the second client originally
+failed with a missing session ID. The check above passed after separating
+sessions. The listener closed on process termination.
+With the original platform check restored, the Simulator
+left the port closed both on normal startup and when launched with
+the probe argument and token.
 
-Launching the resulting raw iOS bundle through Launch Services returned
-`kLSExecutableIncorrectFormat`. This does not establish whether Xcode's
-Run action can launch it on the Designed for iPad destination. Local
-Codex-to-Incomes calls, runtime authorization, and listener lifecycle
-remain unverified. Run from Xcode before treating this as a viable product
-feature. App Store or TestFlight distribution and iCloud behavior were
-not tested.
+On **My Mac (Designed for iPad)** the full signed build stopped because
+the Watch provisioning profile did not include the selected development
+certificate. A disposable project copy omitting the Watch dependency and
+embedding built with signing enabled. During Xcode MCP Run, the Mac
+installation service rejected the Xcode Service connection
+(`IDEInstallLocalMacService` code `-99`) before the app could start.
+No signing or account settings were changed.
+
+The remaining check is to run the signed app from the Xcode GUI on
+Designed for iPad, repeat the script and check the listener at startup
+and shutdown. Simulator results do not establish Mac runtime viability.
+Distribution and iCloud behavior remain outside this experiment.

@@ -79,18 +79,6 @@ struct IncomesLocalMCPProbe: View {
         return server
     }
 
-    private static func makeStatefulTransport() -> StatefulHTTPServerTransport {
-        .init(
-            validators: [
-                OriginValidator.localhost(port: port),
-                AcceptHeaderValidator(mode: .requiresEventStream),
-                ContentTypeValidator(),
-                ProtocolVersionValidator(),
-                SessionValidator()
-            ]
-        )
-    }
-
     private static func makeStatelessTransport() -> StatelessHTTPServerTransport {
         .init(
             validators: [
@@ -124,19 +112,19 @@ struct IncomesLocalMCPProbe: View {
         }
 
         let container = try Self.makeSampleContainer()
-        let stateful = Self.makeStatefulTransport()
+        let sessions = IncomesLocalMCPSessions {
+            await Self.makeServer(container: container)
+        }
         let stateless = Self.makeStatelessTransport()
-        let handshakeServer = await Self.makeServer(container: container)
         let statelessServer = await Self.makeServer(container: container)
 
         do {
-            try await handshakeServer.start(transport: stateful)
             try await statelessServer.start(transport: stateless)
             let channel = try await Self.bind(token: token) { request in
                 if request.statelessProtocolVersion != nil {
                     return await stateless.handleRequest(request)
                 }
-                return await stateful.handleRequest(request)
+                return await sessions.handle(request)
             }
             status = "Incomes sample MCP: http://127.0.0.1:\(Self.port)/mcp"
             try await withTaskCancellationHandler {
@@ -145,11 +133,11 @@ struct IncomesLocalMCPProbe: View {
                 channel.close(promise: nil)
             }
         } catch {
-            await handshakeServer.stop()
+            await sessions.stop()
             await statelessServer.stop()
             throw error
         }
-        await handshakeServer.stop()
+        await sessions.stop()
         await statelessServer.stop()
     }
 }
