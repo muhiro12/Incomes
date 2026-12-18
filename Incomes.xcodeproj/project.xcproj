@@ -37,6 +37,18 @@
       "version": {
         "up-to-next-major-version": "2.7.0",
       },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/modelcontextprotocol/swift-sdk.git",
+      "version": {
+        "up-to-next-major-version": "1.0.0",
+      },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/apple/swift-nio.git",
+      "version": {
+        "up-to-next-major-version": "2.65.0",
+      },
     },
   ],
   "files": [
@@ -126,6 +138,22 @@
         }, {
           "package": "MHUI",
           "product-name": "MHDesign",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-sdk",
+          "product-name": "MCP",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-nio",
+          "product-name": "NIOCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-nio",
+          "product-name": "NIOHTTP1",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "swift-nio",
+          "product-name": "NIOPosix",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

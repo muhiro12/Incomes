@@ -1,0 +1,89 @@
+"""Negative checks that never install or launch an app."""
+
+import unittest
+from unittest.mock import Mock, patch
+
+from prepare import BUNDLE, NAME, sample_project
+from run import finish, listeners
+from verify import check
+
+
+class IsolationTests(unittest.TestCase):
+    def setUp(self):
+        self.info = {
+            "CFBundleIdentifier": BUNDLE,
+            "CFBundleExecutable": NAME,
+            "CFBundleSupportedPlatforms": ["iPhoneOS"],
+        }
+        self.signed = {
+            "application-identifier": f"TEAM.{BUNDLE}",
+            "com.apple.developer.team-identifier": "TEAM",
+            "get-task-allow": True,
+        }
+
+    def test_isolated_identity(self):
+        check(self.info, self.signed)
+
+    def test_rejects_normal_application_and_shared_registrations(self):
+        for key, value in (
+            ("CFBundleIdentifier", "com.muhiro12.Incomes"),
+            ("CFBundleSupportedPlatforms", ["MacOSX"]),
+            ("CFBundleURLTypes", [{}]),
+            ("UTExportedTypeDeclarations", [{}]),
+            ("UIBackgroundModes", ["remote-notification"]),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check({**self.info, key: value}, self.signed)
+
+    def test_rejects_unexpected_signed_capabilities(self):
+        for key, value in (
+            ("application-identifier", "TEAM.com.muhiro12.Incomes"),
+            ("get-task-allow", False),
+            ("com.apple.security.application-groups", ["group.com.muhiro12.Incomes"]),
+            ("com.apple.developer.icloud-container-identifiers", ["iCloud.com.muhiro12.Incomes"]),
+            ("keychain-access-groups", ["TEAM.com.muhiro12.Incomes"]),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check(self.info, {**self.signed, key: value})
+
+    def test_no_extension_or_production_entitlements_in_generated_target(self):
+        project = sample_project()
+        self.assertEqual(project["configurations"], ["Debug"])
+        app, tests = project["targets"]
+        self.assertEqual(tests["test-host-target"], NAME)
+        settings = app["build-settings"]
+        self.assertNotEqual(settings["PRODUCT_BUNDLE_IDENTIFIER"], "com.muhiro12.Incomes")
+        self.assertNotIn("CODE_SIGN_ENTITLEMENTS", settings)
+        self.assertNotIn("INFOPLIST_FILE", settings)
+        self.assertEqual(settings["SUPPORTS_MACCATALYST"], "NO")
+        self.assertEqual(settings["SUPPORTED_PLATFORMS"], "iphoneos")
+
+
+class RunnerTests(unittest.TestCase):
+    @patch("run.subprocess.run")
+    def test_listener_identity_ignores_only_descriptor_fields(self, inspect):
+        inspect.return_value = Mock(returncode=0, stderr="", stdout="p12\nf20\nn127.0.0.1:18765\n")
+        self.assertEqual(listeners(), ["p12", "n127.0.0.1:18765"])
+
+    @patch("run.listeners", return_value=[])
+    def test_failed_check_waits_for_its_host_before_checking_port(self, inspect):
+        process = Mock()
+        process.poll.return_value = None
+        finish(process)
+        process.terminate.assert_called_once()
+        process.wait.assert_called_once()
+        inspect.assert_called_once()
+
+    @patch("run.time.monotonic", side_effect=[0, 6])
+    @patch("run.listeners", return_value=["p42", "n127.0.0.1:18765"])
+    def test_reports_busy_port_without_stopping_other_processes(self, inspect, clock):
+        process = Mock()
+        process.poll.return_value = 1
+        with self.assertRaisesRegex(RuntimeError, "still occupied"):
+            finish(process)
+        process.terminate.assert_not_called()
+        process.kill.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

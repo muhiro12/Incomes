@@ -18,12 +18,15 @@ struct IncomesApp: App {
 
     #if DEBUG
     private let screenshotView: IncomesScreenshotView?
+    private let isLocalMCPProbe: Bool
     #endif
 
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if let screenshotView {
+            if isLocalMCPProbe {
+                IncomesLocalMCPProbe()
+            } else if let screenshotView {
                 screenshotView
             } else {
                 appContent
@@ -53,6 +56,12 @@ struct IncomesApp: App {
     @MainActor
     init() {
         #if DEBUG
+        isLocalMCPProbe = IncomesLocalMCPProbe.shouldLaunch
+        if isLocalMCPProbe {
+            screenshotView = nil
+            _startupCoordinator = .init(wrappedValue: nil)
+            return
+        }
         if IncomesScreenshotSupport.isEnabled {
             screenshotView = .init()
             _startupCoordinator = .init(wrappedValue: nil)
