@@ -125,7 +125,10 @@ struct MainNavigationView: View {
             }
         )
         #if os(macOS)
-        .sheet(item: $router.fullScreenRoute, content: cover)
+        .sheet(item: $router.fullScreenRoute) { route in
+            cover(route)
+                .incomesSheetPresentation()
+        }
         #else
         .fullScreenCover(item: $router.fullScreenRoute, content: cover)
         #endif

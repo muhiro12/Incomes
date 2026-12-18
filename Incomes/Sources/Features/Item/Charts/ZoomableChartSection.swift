@@ -31,7 +31,7 @@ struct ZoomableChartSection<Preview: View, Detail: View>: View {
             .accessibilityLabel(Text(title))
             .accessibilityHint(Text("Open expanded chart"))
             #if os(macOS)
-            .sheet(isPresented: $isDetailPresented) { expandedChart.presentationSizing(.page) }
+            .sheet(isPresented: $isDetailPresented) { expandedChart.incomesSheetPresentation(sizing: .page) }
             #else
             .fullScreenCover(isPresented: $isDetailPresented) { expandedChart }
             #endif

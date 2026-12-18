@@ -6,4 +6,5 @@ extension EnvironmentValues {
     @Entry var ledgerIdentifier = LedgerIdentifier.default
     @Entry var ledgerBalances: [PersistentIdentifier: Decimal] = [:]
     @Entry var selectedLedgerIdentifier: Binding<String>?
+    @Entry var workspaceLedgers: [LedgerRecord] = []
 }

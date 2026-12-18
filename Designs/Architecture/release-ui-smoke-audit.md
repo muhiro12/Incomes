@@ -57,6 +57,21 @@ cover clearing the old month when the year changes and preserving it when the
 same year is selected. After changing native navigation, check Back and opening
 the same month again on the affected compact or split layout.
 
+## Native Mac sheets
+
+Use the native Mac Debug app and its development store for sheet changes.
+At the initial window size, inspect the visible content as well as the
+accessibility hierarchy. A collapsed sheet can still report every list row.
+
+- Open Settings, scroll to MCP, go back and reopen it. Verify the close
+  button returns to the main window with a click. Escape alone can mask a
+  broken button.
+- Open Manage Ledgers, select the default ledger, go back and select it
+  again. Check the form remains responsive. Also check this path on iOS
+  when changing how the ledger list is supplied.
+- Open a sample item, cancel editing, then close the detail. Expand a
+  balance chart and close it. Check that only the top sheet closes.
+
 ## Safety Rules
 
 Release UI smoke auditing is non-destructive by default.

@@ -54,6 +54,9 @@ struct RemoteUpdateStatusView: View {
                         }
                     }
             }
+            #if os(macOS)
+            .incomesSheetPresentation()
+            #endif
         }
     }
 
