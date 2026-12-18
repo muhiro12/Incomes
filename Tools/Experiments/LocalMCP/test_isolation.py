@@ -1,5 +1,6 @@
 """Negative checks that never install or launch an app."""
 
+import json
 from pathlib import Path
 import plistlib
 from tempfile import TemporaryDirectory
@@ -8,8 +9,9 @@ from unittest.mock import Mock, patch
 
 from check import check_actions
 from native import APP_ID, DEBUG_CAPABILITIES, REQUIRED, check_native, verified_executable
-from prepare import BUNDLE, NAME, sample_project
+from prepare import BUNDLE, NAME, prepare, sample_project
 from run import finish, listeners
+import stdio_probe
 from verify import check
 
 
@@ -117,6 +119,54 @@ class NativeIsolationTests(unittest.TestCase):
                     "com.apple.application-identifier", "keychain-access-groups"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 check_native(self.info, {**self.signed, key: ["shared"]})
+
+
+class StdioIsolationTests(unittest.TestCase):
+    info = {
+        "CFBundleIdentifier": stdio_probe.BUNDLE,
+        "CFBundleExecutable": stdio_probe.NAME,
+        "CFBundleSupportedPlatforms": ["MacOSX"],
+    }
+    sandbox = {"com.apple.security.app-sandbox": True}
+
+    def test_standalone_host_only(self):
+        stdio_probe.check_identity(self.info, self.sandbox)
+        for key, value in (
+            ("CFBundleIdentifier", APP_ID),
+            ("CFBundleExecutable", "Incomes"),
+            ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
+            ("CFBundleURLTypes", [{}]),
+            ("CFBundleDocumentTypes", [{}]),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                stdio_probe.check_identity({**self.info, key: value}, self.sandbox)
+
+    def test_requires_sandbox_without_shared_data_or_network(self):
+        with self.assertRaises(ValueError):
+            stdio_probe.check_identity(self.info, {})
+        for key in ("com.apple.security.application-groups", "com.apple.developer.icloud-services",
+                    "com.apple.developer.icloud-container-identifiers", "keychain-access-groups",
+                    "com.apple.security.network.server", "com.apple.security.network.client"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                stdio_probe.check_identity(self.info, {**self.sandbox, key: True})
+
+    def test_disposable_target_has_no_regular_entry_point(self):
+        with TemporaryDirectory() as directory:
+            project = stdio_probe.prepare(Path(directory))
+            app, = json.loads((project / "project.xcproj").read_text())["targets"]
+            self.assertEqual(app["build-settings"]["PRODUCT_BUNDLE_IDENTIFIER"], stdio_probe.BUNDLE)
+            self.assertNotIn("CODE_SIGN_ENTITLEMENTS", app["build-settings"])
+            sources = project.parent / "Incomes"
+            self.assertTrue((sources / "StdioSample.swift").is_file())
+            self.assertFalse(list(sources.rglob("IncomesApp.swift")))
+
+    def test_ios_integration_keeps_its_own_entry_point(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            prepare(root, integration=True)
+            self.assertTrue((root / "Incomes/IntegrationApp.swift").is_file())
+            self.assertFalse((root / "Incomes/StdioSample.swift").exists())
+            self.assertIn("GADApplicationIdentifier", plistlib.loads((root / "Host.plist").read_bytes()))
 
 
 class RunnerTests(unittest.TestCase):

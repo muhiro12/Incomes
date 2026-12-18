@@ -121,16 +121,12 @@ def sample_project(integration=False):
     return project
 
 
-def copy_integration_sources(directory, sources):
+def copy_integration_sources(sources, entry):
     # Only the test host initializes the in-memory store and registers dependencies.
     shutil.copytree(ROOT / "Incomes/Sources", sources / "Sources",
                     ignore=shutil.ignore_patterns("IncomesApp.swift"))
     shutil.copytree(ROOT / "Incomes/Resources/Assets.xcassets", sources / "Assets.xcassets")
-    shutil.copyfile(HERE / "IntegrationApp.swift", sources / "IntegrationApp.swift")
-    # The ads dependency checks for an application ID at load time. Use its test ID.
-    (directory / "Host.plist").write_bytes(plistlib.dumps({
-        "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
-    }))
+    shutil.copyfile(HERE / entry, sources / entry)
     # A disposable version cannot satisfy the product's remote minimum-version check.
     config, = sources.rglob("IncomesRemoteUpdateConfiguration.swift")
     declaration = "RemoteUpdateOperations = makeOperations()"
@@ -147,7 +143,11 @@ def prepare(directory, integration=False):
     sources = directory / "Incomes"
     sources.mkdir()
     if integration:
-        copy_integration_sources(directory, sources)
+        copy_integration_sources(sources, "IntegrationApp.swift")
+        # The ads dependency checks for an application ID at load time. Use its test ID.
+        (directory / "Host.plist").write_bytes(plistlib.dumps({
+            "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
+        }))
     else:
         for filename in ("IncomesLocalMCPServer.swift",
                          "IncomesLocalMCPHTTPHandler.swift",

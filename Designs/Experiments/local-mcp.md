@@ -5,7 +5,35 @@ server. Only the macOS app links the Swift MCP SDK and SwiftNIO. Both apps
 embed Widgets. Only iOS embeds Watch. The original Designed for iPad build
 is a comparison point for this experiment.
 
-## Check the native Mac build
+## Try stdio without opening the installed app
+
+On macOS 26 or later, with Xcode, Python 3 and `codex` on PATH, run
+
+```sh
+python3 -B Tools/Experiments/LocalMCP/test_isolation.py
+python3 -B Tools/Experiments/LocalMCP/stdio_probe.py
+```
+
+The runner creates a temporary Mac app with its own bundle ID and a
+command-line entry point instead of the normal app launch sequence. It
+verifies the signature and sandbox and rejects shared storage, iCloud,
+network entitlements and embedded extensions. It creates one temporary
+Codex configuration pointing directly at the executable inside the bundle.
+Two fresh Codex app-server processes use that configuration without a
+bearer token, clipboard, loopback port or model turn.
+
+Both clients discover the app's tool catalog. The sample allows only
+`get_ledger_balance` and `get_all_items_count` on three in-memory items.
+Separate protocol checks verify that discovery and a rejected write leave
+the store unopened, both reads reuse one store, and closing stdin ends the
+process. The runner removes its build and client configuration on exit.
+
+This tests transport and startup only. Any process able to launch the
+sample can read its fixtures. Access to real ledgers would require an
+authorization decision in Incomes. The installed app and its HTTP grants
+are unchanged.
+
+## Check the native Mac HTTP build
 
 Normal Debug builds share the development database with Widgets. For this
 in-memory probe only, build a separate signed copy without App Group access.
