@@ -1,9 +1,9 @@
-import Foundation
+import MHPlatform
 
 /// Adapts the app's current entitlement cache at the actual mutation boundary.
 enum LedgerMutationAccess {
     static var isPremium: Bool {
-        UserDefaults.standard.bool(forKey: IncomesUserDefaultsKeys.Standard.isSubscribeOn.rawValue)
+        MHPreferenceStore().bool(for: \.isSubscribeOn)
     }
 
     static func requireEditing(_ identifiers: Set<LedgerIdentifier>) throws {

@@ -22,7 +22,7 @@ struct ItemEditScopeSheet: View {
                 }
             }
             .navigationTitle("Scope")
-            .navigationBarTitleDisplayMode(.inline)
+            .incomesInlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", systemImage: "xmark") { dismiss() }

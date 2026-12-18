@@ -8,10 +8,14 @@ struct CreateItemToolbarContent: ToolbarContent {
     }
 
     private var placement: ToolbarItemPlacement {
-        if #available(iOS 27.0, *) {
+        #if os(iOS)
+        if #available(iOS 27.0, macOS 27.0, *) {
             .topBarPinnedTrailing
         } else {
-            .topBarTrailing
+            .incomesTrailing
         }
+        #else
+        .primaryAction
+        #endif
     }
 }

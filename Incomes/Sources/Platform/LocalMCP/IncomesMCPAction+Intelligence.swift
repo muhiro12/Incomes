@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 import MCP
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 extension IncomesMCPAction {
     static var inferItemForm: Self {
         .init(

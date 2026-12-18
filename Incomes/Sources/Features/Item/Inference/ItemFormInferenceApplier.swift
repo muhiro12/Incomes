@@ -8,7 +8,7 @@
 import Foundation
 import MHPlatform
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum ItemFormInferenceApplier {
     static func makeUpdate(
         text: String,

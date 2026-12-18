@@ -1,3 +1,4 @@
+#if !os(macOS) || !DEBUG
 import Foundation
 import MHPlatform
 
@@ -21,3 +22,4 @@ private extension IncomesAppGroupUserDefaultsCleanup {
         IncomesIntentRouteStore.appGroupStorageDescriptor
     ]
 }
+#endif

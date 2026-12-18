@@ -3,6 +3,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
+from check import check_actions
+from native import APP_ID, REQUIRED, check_native
 from prepare import BUNDLE, NAME, sample_project
 from run import finish, listeners
 from verify import check
@@ -57,9 +59,56 @@ class IsolationTests(unittest.TestCase):
         self.assertNotIn("INFOPLIST_FILE", settings)
         self.assertEqual(settings["SUPPORTS_MACCATALYST"], "NO")
         self.assertEqual(settings["SUPPORTED_PLATFORMS"], "iphoneos")
+        for member in app["package-product-members"]:
+            self.assertNotIn("platforms", member["build-phase"])
+
+
+class NativeIsolationTests(unittest.TestCase):
+    info = {
+        "CFBundleIdentifier": APP_ID,
+        "CFBundleDisplayName": "Incomes (Debug)",
+        "CFBundleExecutable": "Incomes",
+        "CFBundleSupportedPlatforms": ["MacOSX"],
+    }
+    signed = dict.fromkeys(REQUIRED, True)
+
+    def test_debug_identity(self):
+        check_native(self.info, self.signed)
+
+    def test_rejects_production_and_shared_registrations(self):
+        for key, value in (
+            ("CFBundleIdentifier", "other"),
+            ("CFBundleDisplayName", "Incomes"),
+            ("CFBundleSupportedPlatforms", ["iPhoneOS"]),
+            ("CFBundleURLTypes", [{}]),
+            ("UTExportedTypeDeclarations", [{}]),
+        ):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_native({**self.info, key: value}, self.signed)
+
+    def test_requires_isolation_in_the_signature(self):
+        for key in REQUIRED:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_native(self.info, {**self.signed, key: False})
+        for key in ("com.apple.security.application-groups",
+                    "com.apple.developer.icloud-container-identifiers",
+                    "com.apple.developer.icloud-services",
+                    "com.apple.application-identifier", "keychain-access-groups"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_native(self.info, {**self.signed, key: ["shared"]})
 
 
 class RunnerTests(unittest.TestCase):
+    def test_catalog_never_calls_tools(self):
+        from prepare import ROOT
+        import re
+
+        tools = {re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem[:-6]).lower()
+                 for path in (ROOT / "Incomes/Sources").rglob("*Intent.swift") if "func perform()" in path.read_text()}
+        send = Mock()
+        check_actions(send, "client", tools | {"search_items", "search_tags"}, "catalog")
+        send.assert_not_called()
+
     @patch("run.subprocess.run")
     def test_listener_identity_ignores_only_descriptor_fields(self, inspect):
         inspect.return_value = Mock(returncode=0, stderr="", stdout="p12\nf20\nn127.0.0.1:18765\n")

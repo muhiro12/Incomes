@@ -1,9 +1,17 @@
 import MHPlatform
-import UIKit
+import SwiftUI
 import UserNotifications
 
 extension NotificationService {
     private static let paymentPromptDelaySeconds = 2
+
+    var isApplicationActive: Bool {
+        #if os(macOS)
+        NSApplication.shared.isActive
+        #else
+        UIApplication.shared.applicationState == .active
+        #endif
+    }
 
     func requestSettingsPermissionIfNeeded() async {
         await requestPermissionIfNeeded { true }
@@ -40,7 +48,7 @@ extension NotificationService {
 
 private extension NotificationService {
     var isEligibleForPaymentPermission: Bool {
-        guard authorizationState == .notDetermined, UIApplication.shared.applicationState == .active else {
+        guard authorizationState == .notDetermined, isApplicationActive else {
             return false
         }
         return (try? UpcomingPaymentOperations.canRequestPermission(
@@ -57,7 +65,7 @@ private extension NotificationService {
         let settings = await center.notificationSettings()
         authorizationState = .init(status: settings.authorizationStatus)
         guard authorizationState == .notDetermined, !requestingPermission,
-              UIApplication.shared.applicationState == .active, !Task.isCancelled, eligible() else {
+              isApplicationActive, !Task.isCancelled, eligible() else {
             return
         }
         requestingPermission = true

@@ -31,7 +31,7 @@ struct LedgerManagementView: View {
             creationSection
         }
         .navigationTitle("Manage Ledgers")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .sheet(isPresented: $isSubscriptionPresented) {
             SubscriptionSheet()
         }

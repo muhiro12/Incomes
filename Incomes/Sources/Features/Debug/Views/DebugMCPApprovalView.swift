@@ -13,7 +13,7 @@ struct DebugMCPApprovalView: View {
                         .padding()
                 }
                 .navigationTitle(Text(pending.title))
-                .navigationBarTitleDisplayMode(.inline)
+                .incomesInlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") {

@@ -30,7 +30,7 @@ struct YearlyDuplicationYearSelectionBar: View {
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
             .background(
-                Color(.secondarySystemGroupedBackground),
+                Color.incomesGroupedControl,
                 in: RoundedRectangle(
                     cornerRadius: surfaceCornerRadius,
                     style: .continuous
@@ -45,9 +45,9 @@ struct YearlyDuplicationYearSelectionBar: View {
 
 private extension YearlyDuplicationYearSelectionBar {
     var backgroundColor: Color {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             return .clear
         }
-        return Color(.systemGroupedBackground)
+        return Color.incomesGroupedBackground
     }
 }

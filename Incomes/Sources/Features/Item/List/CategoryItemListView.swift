@@ -49,7 +49,9 @@ extension CategoryItemListView: View {
                 }
             }
         }
+        #if os(iOS)
         .listStyle(.grouped)
+        #endif
         .navigationTitle(currentTag.displayName)
         .tagEntityIdentifier(currentTag)
         .task(id: items.count) {

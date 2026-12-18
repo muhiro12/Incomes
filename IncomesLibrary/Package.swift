@@ -8,6 +8,7 @@ let package = Package( // swiftlint:disable:this prefixed_toplevel_constant
     defaultLocalization: "en",
     platforms: [
         .iOS(.v18),
+        .macOS(.v15),
         .watchOS(.v11)
     ],
     products: [

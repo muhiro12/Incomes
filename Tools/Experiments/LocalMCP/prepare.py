@@ -29,6 +29,9 @@ def sample_project(integration=False):
     if integration:
         products.update({"MHDesign", "MHPlatform"})
     members = [m for m in target["package-product-members"] if m["product-name"] in products]
+    # This disposable iOS host tests the transport that the product ships on Mac only.
+    for member in members:
+        member["build-phase"].pop("platforms", None)
     if {m["product-name"] for m in members} != products:
         raise ValueError("Check the sample's package products against Incomes")
     common = {
@@ -71,8 +74,9 @@ def sample_project(integration=False):
             "package-product-members": members,
             "build-settings": {
                 **common,
-                **{key: settings[key] for key in (
-                    "SWIFT_APPROACHABLE_CONCURRENCY", "SWIFT_DEFAULT_ACTOR_ISOLATION",
+                "SWIFT_APPROACHABLE_CONCURRENCY": settings["SWIFT_APPROACHABLE_CONCURRENCY"],
+                "SWIFT_DEFAULT_ACTOR_ISOLATION": settings["SWIFT_DEFAULT_ACTOR_ISOLATION"],
+                **{key: settings[key + "[sdk=iphone*]"] for key in (
                     "INFOPLIST_KEY_UISupportedInterfaceOrientations",
                     "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad",
                 )},
@@ -146,10 +150,11 @@ def prepare(directory, integration=False):
         copy_integration_sources(directory, sources)
     else:
         for filename in ("IncomesLocalMCPServer.swift",
-                         "IncomesLocalMCPProbe.swift", "IncomesLocalMCPHTTPHandler.swift",
+                         "IncomesLocalMCPHTTPHandler.swift",
                          "IncomesLocalMCPSessions.swift"):
             shutil.copyfile(ROOT / "Incomes/Sources/Platform/LocalMCP" / filename, sources / filename)
         shutil.copyfile(ROOT / "Incomes/Sources/App/IncomesLibrary.swift", sources / "IncomesLibrary.swift")
+        shutil.copyfile(HERE / "IncomesLocalMCPProbe.swift", sources / "IncomesLocalMCPProbe.swift")
         shutil.copyfile(HERE / "SampleApp.swift", sources / "SampleApp.swift")
     (directory / "Tests").mkdir()
     shutil.copyfile(HERE / "SampleTests.swift", directory / "Tests/SampleTests.swift")

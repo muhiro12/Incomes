@@ -7,7 +7,7 @@
 
 import Foundation
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInferenceResult: Sendable {
     let date: String
     let content: String

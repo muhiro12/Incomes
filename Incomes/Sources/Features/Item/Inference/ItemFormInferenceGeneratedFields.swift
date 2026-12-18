@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(description: "Fields copied or inferred from one household finance item in source text.")
 struct ItemFormInferenceGeneratedFields: Sendable {
     @Generable

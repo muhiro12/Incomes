@@ -2,7 +2,9 @@
 import Foundation
 import SwiftData
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 /// Isolates explicitly requested Store captures from saved records and services.
 enum IncomesScreenshotSupport {
@@ -59,9 +61,12 @@ enum IncomesScreenshotSupport {
         } catch {
             return
         }
+        #if os(iOS)
         restoreChartHeading()
+        #endif
     }
 
+    #if os(iOS)
     @MainActor
     private static func restoreChartHeading() {
         let windows = UIApplication.shared.connectedScenes
@@ -101,6 +106,7 @@ enum IncomesScreenshotSupport {
         return scrollViews
     }
 
+    #endif
     @MainActor
     static func presentItemInformationIfRequested(
         fixtures: SampleDataOperations.ScreenshotFixtures,

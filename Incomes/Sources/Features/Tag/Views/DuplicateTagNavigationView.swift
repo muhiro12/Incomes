@@ -7,8 +7,8 @@ struct DuplicateTagNavigationView: View {
 
     @Environment(\.modelContext)
     private var context
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
 
     @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
     @State private var selectedTagID: Tag.ID?
@@ -52,7 +52,7 @@ private extension DuplicateTagNavigationView {
             set: { preferredCompactColumn in
                 self.preferredCompactColumn = preferredCompactColumn
 
-                guard horizontalSizeClass == .compact else {
+                guard usesCompactWidth else {
                     return
                 }
 

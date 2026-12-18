@@ -7,7 +7,7 @@
 
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(
     description: "A short user-visible monthly financial summary for one household finance month."
 )

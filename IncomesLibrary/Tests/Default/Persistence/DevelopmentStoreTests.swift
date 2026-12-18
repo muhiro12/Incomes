@@ -81,7 +81,24 @@ struct DevelopmentStoreTests {
             _ = try open(url)
             #expect(try Data(contentsOf: releasedURL) == releasedBytes)
             #expect(Database.url.lastPathComponent == "Incomes-Development.sqlite")
+            #if os(macOS)
+            let parent = Database.url.deletingLastPathComponent().standardizedFileURL
+            #expect(parent == URL.applicationSupportDirectory.standardizedFileURL)
+            #endif
             #expect(Database.legacyURL.lastPathComponent == "Incomes.sqlite")
+        }
+    }
+
+    @Test
+    func openingTheReleaseFileAfterDebugDoesNotAdoptSamples() throws {
+        try withStore { url in
+            let releasedURL = url.deletingLastPathComponent().appendingPathComponent(Database.fileName)
+            let development = try open(url)
+            let released = try ModelContainerFactory.make(
+                configuration: .init(url: releasedURL, cloudKitDatabase: .none)
+            )
+            #expect(try ItemQueryOperations.allItemsCount(context: development.mainContext) == 217)
+            #expect(try ItemQueryOperations.allItemsCount(context: released.mainContext) == 0)
         }
     }
 

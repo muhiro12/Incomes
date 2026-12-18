@@ -42,7 +42,9 @@ extension YearMonthItemListView: View {
             monthList
             #endif
         }
+        #if os(iOS)
         .listStyle(.grouped)
+        #endif
         .navigationTitle(tag.displayName)
         .task(id: items.count) {
             guard !items.isEmpty else {
@@ -54,7 +56,7 @@ extension YearMonthItemListView: View {
             ItemCountStatusToolbarItem(count: items.count)
         }
         .toolbar {
-            if #available(iOS 26.0, *), let monthDate, let summaryItemsDescriptor {
+            if #available(iOS 26.0, macOS 26.0, *), let monthDate, let summaryItemsDescriptor {
                 MonthlySummaryToolbarContent(
                     date: monthDate,
                     currentItemsDescriptor: summaryItemsDescriptor,

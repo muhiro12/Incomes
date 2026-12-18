@@ -69,7 +69,11 @@ private extension ContentView {
 
     func openAppStore() {
         if let appStoreURL = IncomesRemoteUpdateConfiguration.appStoreURL {
+            #if os(macOS)
+            NSWorkspace.shared.open(appStoreURL)
+            #else
             UIApplication.shared.open(appStoreURL)
+            #endif
         }
     }
 

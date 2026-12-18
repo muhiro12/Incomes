@@ -13,8 +13,8 @@ import SwiftUI
 struct MainNavigationView: View {
     @Environment(\.modelContext)
     private var context
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
     @Environment(MHLoggingBootstrap.self)
     private var logging
     @Environment(NotificationService.self)
@@ -38,8 +38,12 @@ struct MainNavigationView: View {
     }
 
     // Keep the scene's last place as a fallback for launches without current-month items.
+    #if os(macOS) && DEBUG
+    @State private var restorableRouteURL: URL?
+    #else
     @SceneStorage("MainNavigation.restorableRoute")
     private var restorableRouteURL: URL?
+    #endif
 
     @State private var router: MainNavigationRouter = .init()
     @State private var settingsCoordinator: MainNavigationSettingsCoordinator = .init()
@@ -64,7 +68,7 @@ struct MainNavigationView: View {
     private var tagSelection: Binding<Tag.ID?> {
         .init(
             get: {
-                if horizontalSizeClass == .compact, router.isCompactSidebarSelectionCleared {
+                if usesCompactWidth, router.isCompactSidebarSelectionCleared {
                     return nil
                 }
                 return router.selectedTag?.persistentModelID
@@ -91,7 +95,7 @@ struct MainNavigationView: View {
             )
             .toolbar {
                 MainNavigationSidebarToolbarContent(
-                    isCompact: horizontalSizeClass == .compact,
+                    isCompact: usesCompactWidth,
                     ledgerMenu: ledgerMenu,
                     openSearch: {
                         enqueueNavigation(to: .search(query: nil))
@@ -120,17 +124,11 @@ struct MainNavigationView: View {
                 }
             }
         )
-        .fullScreenCover(item: $router.fullScreenRoute) { fullScreenRoute in
-            Group {
-                switch fullScreenRoute {
-                case .duplicateTags:
-                    DuplicateTagNavigationView()
-                case .orphanTags:
-                    OrphanTagNavigationView()
-                }
-            }
-            .notificationSettingsSheet(isPresented: $router.showsCoverNotificationSettings)
-        }
+        #if os(macOS)
+        .sheet(item: $router.fullScreenRoute, content: cover)
+        #else
+        .fullScreenCover(item: $router.fullScreenRoute, content: cover)
+        #endif
         .onChange(of: yearTags) {
             tipController.refreshHasAnyItems(!yearTags.isEmpty)
             if let yearTagID = router.yearTagID,
@@ -166,10 +164,12 @@ struct MainNavigationView: View {
             await IncomesMutationWorkflow.refreshNotificationSchedule(
                 notificationService: notificationService
             )
+            #if os(iOS)
             await PhoneWatchBridge.shared.activate(
                 modelContext: context,
                 logger: watchSyncLogger
             )
+            #endif
         }
         .environment(router)
         .environment(settingsCoordinator)
@@ -188,9 +188,21 @@ struct MainNavigationView: View {
 }
 
 private extension MainNavigationView {
+    func cover(_ fullScreenRoute: MainNavigationFullScreenRoute) -> some View {
+        Group {
+            switch fullScreenRoute {
+            case .duplicateTags:
+                DuplicateTagNavigationView()
+            case .orphanTags:
+                OrphanTagNavigationView()
+            }
+        }
+        .notificationSettingsSheet(isPresented: $router.showsCoverNotificationSettings)
+    }
+
     func handleTagSelection(_ tagID: Tag.ID?) {
         guard let tagID else {
-            if horizontalSizeClass == .compact {
+            if usesCompactWidth {
                 // Returning to the sidebar should not erase the scene's restorable destination.
                 router.isCompactSidebarSelectionCleared = true
             }

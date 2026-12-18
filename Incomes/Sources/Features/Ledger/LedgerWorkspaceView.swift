@@ -13,8 +13,14 @@ struct LedgerWorkspaceView: View {
     private var metadata: [Tag]
     @Query(.allLedgerItems())
     private var items: [Item]
+
+    #if os(macOS) && DEBUG
+    @State private var selectedIdentifier = "default"
+    #else
     @SceneStorage("LedgerWorkspace.selectedIdentifier")
     private var selectedIdentifier = "default"
+    #endif
+
     @State private var isManagementPresented = false
     @State private var showsManagementNotificationSettings = false
     @State private var showsUnassignedNotificationSettings = false

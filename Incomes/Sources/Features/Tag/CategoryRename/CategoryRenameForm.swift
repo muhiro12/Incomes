@@ -20,7 +20,7 @@ struct CategoryRenameForm: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Rename")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .toolbar {
             CategoryRenameToolbarContent(
                 canSave: canSave,

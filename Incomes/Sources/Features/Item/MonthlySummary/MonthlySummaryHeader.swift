@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummaryHeader: View {
     private enum Constants {
         static let iconCornerRadius: CGFloat = 12

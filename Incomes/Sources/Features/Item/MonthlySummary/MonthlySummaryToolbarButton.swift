@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummaryToolbarButton: View {
     @State private var cachedSummary: MonthlySummarySection.CachedSummary?
     @State private var isPopoverPresented = false

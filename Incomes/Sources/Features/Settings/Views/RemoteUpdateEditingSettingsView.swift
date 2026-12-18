@@ -38,7 +38,7 @@ struct RemoteUpdateEditingSettingsView: View {
             }
         }
         .navigationTitle("Offline Editing")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .alert("Allow editing without checking for updates?", isPresented: $isConfirmingEditing) {
             Button("Cancel", role: .cancel) {
                 // Permission remains off until the explicit confirmation below.

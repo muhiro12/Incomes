@@ -11,8 +11,8 @@ struct MainNavigationSearchContent: View {
     @Environment(\.ledgerIdentifier)
     private var ledgerIdentifier
 
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
 
     @Binding var searchPredicateSelection: ItemPredicate?
     @Binding var searchText: String
@@ -30,9 +30,13 @@ struct MainNavigationSearchContent: View {
         // The sidebar owns the navigation title. Keep route cancellation independent
         // from the system's search field dismissal.
         .safeAreaInset(edge: .top, spacing: .zero) {
-            if horizontalSizeClass == .compact {
+            #if os(macOS)
+            searchCancellationBar
+            #else
+            if usesCompactWidth {
                 searchCancellationBar
             }
+            #endif
         }
     }
 }
@@ -49,7 +53,7 @@ private extension MainNavigationSearchContent {
             Spacer()
 
             Button {
-                dismissSearch(horizontalSizeClass != .regular)
+                dismissSearch(usesCompactWidth)
             } label: {
                 Text("Cancel")
                     .padding(.vertical, Constants.buttonVerticalPadding)

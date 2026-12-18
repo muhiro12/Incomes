@@ -1,14 +1,32 @@
 # Local MCP experiment
 
-Can the iOS app answer local MCP calls on Apple silicon when running as
-**Designed for iPad**? The probe uses the app's Swift MCP SDK and SwiftNIO
-adapter and the existing IncomesLibrary balance operation. The experiment
-adds no Mac Catalyst support, macOS target, helper service or distribution
-configuration.
+The single Incomes app target builds a native Mac app with a loopback MCP
+server. Only the macOS build links the Swift MCP SDK and SwiftNIO. Watch
+and Widgets remain iOS dependencies. The original Designed for iPad build
+is a comparison point for this experiment.
 
-## Check the installed TestFlight build
+## Check the native Mac build
 
-Use the iOS build in TestFlight on an Apple silicon Mac. This path uses
+Build the Incomes scheme for My Mac in Debug with signing enabled. Run
+the following commands with the path to the built development app.
+
+```sh
+python3 Tools/Experiments/LocalMCP/test_isolation.py
+python3 Tools/Experiments/LocalMCP/native.py /path/to/Debug/Incomes.app
+```
+
+Debug and Release share a bundle ID. The runner verifies the signature,
+Debug display name, sandbox and signed capabilities before launching
+the executable. It rejects distribution builds and App Group access. The probe uses an in-memory preview with three sample
+items and no CloudKit. Two separate Codex clients discover the catalog
+and read the sample count and balance. The runner then stops its own
+process and checks the port. This check requires macOS 26 or later for
+the full set of intelligence tools. Normal launch leaves MCP disabled.
+
+## Check an installed build with explicit user access
+
+Use a native Mac build, or the previous Designed for iPad TestFlight
+build 752 for comparison. This path uses
 the app's current ledgers and normal sync settings. A client with the token
 can read all ledger data, including through multiple calls. Only grant
 access to a trusted local client.
@@ -17,7 +35,8 @@ access to a trusted local client.
    leave that screen open. Copy the access token.
 2. From the repository root, run the command below. Paste the token at
    the hidden prompt. Avoid pasting a token into a chat or shell history.
-3. Confirm that both clients discover the catalog and read a balance.
+3. Confirm that both clients discover the catalog. The flag below skips
+   all tool calls. Omitting it also reads the default ledger balance.
    The check prints no financial values, requests no model turn, performs
    no edits and leaves no persistent Codex configuration.
 4. Choose Stop MCP. The token also expires after ten minutes, on leaving
@@ -26,15 +45,14 @@ access to a trusted local client.
    retrieve data already sent to a client.
 
 ```sh
-python3 Tools/Experiments/LocalMCP/check.py --live
+python3 Tools/Experiments/LocalMCP/check.py --live --catalog-only
 ```
 
 The Streamable HTTP endpoint is `http://127.0.0.1:18765/mcp`. Configure
 a bearer token through the client's environment. The clipboard copy is
-local to this device and expires after one minute. The listener is off
-by default and only available when the iOS app runs on Mac. This is a
-Release-capable experiment. The same feature would be present in an
-App Store submission of this revision.
+local to this device. While running, the app clears its unchanged copy
+after one minute. The listener is off by default. The native Mac Release
+build offers the same opt-in access to the current store.
 
 The catalog covers App Intent actions and two entity searches. Supply
 IDs from the current store, local dates as YYYY-MM-DD and monetary amounts
@@ -46,7 +64,7 @@ The system's Shortcuts discovery settings remain unchanged. Availability
 of intelligence actions depends on the OS, device and model. Calls are
 serialized. Check the resulting state before retrying an interrupted write.
 
-## Run an isolated check
+## Reproduce the original Designed for iPad experiment
 
 On an Apple silicon Mac, use the selected Xcode, Python 3 and `codex` on
 PATH. The development team must already be able to sign a plain iOS app
@@ -68,8 +86,7 @@ prompts. It tests the full catalog, declined writes, item changes, file
 round trips, revocation and reconnection. It never installs the regular
 Incomes app. The following details describe the smaller sample.
 Leave TCP port 18765 free. The test briefly opens a sample window.
-Use this path for local verification. Launching the regular Incomes scheme
-would retain the product's app identity, shared preferences and entitlements.
+Use only this disposable host for the iOS-on-Mac experiment.
 
 - The temporary project copies only the MCP adapter, library import and
   IncomesLibrary from the app, with a dedicated SwiftUI entry point.

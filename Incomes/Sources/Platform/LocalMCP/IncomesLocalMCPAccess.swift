@@ -48,7 +48,7 @@ final class IncomesLocalMCPAccess {
     }
 
     func start(_ services: IncomesMCPInput.Services) {
-        guard ProcessInfo.processInfo.isiOSAppOnMac, listener == nil else {
+        guard listener == nil else {
             return
         }
         failed = false

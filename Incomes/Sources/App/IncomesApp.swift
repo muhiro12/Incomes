@@ -18,23 +18,36 @@ struct IncomesApp: App {
 
     #if DEBUG
     private let screenshotView: IncomesScreenshotView?
+
+    #if os(macOS)
     private let isLocalMCPProbe: Bool
+    #endif
     #endif
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
+            #if os(macOS) && DEBUG
             if isLocalMCPProbe {
                 IncomesLocalMCPProbe()
-            } else if let screenshotView {
-                screenshotView
             } else {
-                appContent
+                standardContent
             }
             #else
-            appContent
+            standardContent
             #endif
         }
+    }
+
+    @ViewBuilder private var standardContent: some View {
+        #if DEBUG
+        if let screenshotView {
+            screenshotView
+        } else {
+            appContent
+        }
+        #else
+        appContent
+        #endif
     }
 
     @ViewBuilder private var appContent: some View {
@@ -56,12 +69,14 @@ struct IncomesApp: App {
     @MainActor
     init() {
         #if DEBUG
+        #if os(macOS)
         isLocalMCPProbe = IncomesLocalMCPProbe.shouldLaunch
         if isLocalMCPProbe {
             screenshotView = nil
             _startupCoordinator = .init(wrappedValue: nil)
             return
         }
+        #endif
         if IncomesScreenshotSupport.isEnabled {
             screenshotView = .init()
             _startupCoordinator = .init(wrappedValue: nil)
@@ -70,10 +85,14 @@ struct IncomesApp: App {
         screenshotView = nil
         #endif
 
+        #if os(macOS) && DEBUG
+        let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously()
+        #else
         let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously(
             preserving: MHAdsConsentStorage.currentDescriptors()
         )
         IncomesAppGroupUserDefaultsCleanup.removeUnknownKeys()
+        #endif
 
         let preferenceStore = MHPreferenceStore()
         IncomesPreferenceLifecycle.initializeAnnouncementNotifications(in: preferenceStore)
@@ -97,7 +116,9 @@ struct IncomesApp: App {
                 startupLogger: startupLogger
             )
         )
+        #if !os(macOS) || !DEBUG
         IncomesShortcuts.updateAppShortcutParameters()
+        #endif
     }
 }
 

@@ -5,7 +5,7 @@ struct IncomesLiquidGlassControlGroup<Content: View>: View {
     let content: Content
 
     var body: some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) {
                 content
             }

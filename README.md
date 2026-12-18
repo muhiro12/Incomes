@@ -27,7 +27,7 @@ subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
 
 ## Targets
 
-- **Incomes** – the iOS app that drives the end-to-end experience with SwiftUI
+- **Incomes** – one SwiftUI app target for iOS, iPadOS and native macOS. It drives the end-to-end experience with SwiftUI
   views, SwiftData, and on-device services such as notifications, ads, and App
   Intents.
 - **Watch** – a watchOS companion that mirrors upcoming payments, settings, and
@@ -98,8 +98,8 @@ records the platform products used by each target and the app's UI dependencies.
   uses Xcode 27.2 RC (27B48). Match local release verification to the actual
   toolchain used for the release candidate; project-format compatibility alone
   does not qualify a toolchain for release.
-- The app and widgets deploy to iOS 18 or later, and the watchOS companion
-  deploys to watchOS 11 or later.
+- The app and widgets deploy to iOS 18 or later. The watchOS companion
+  deploys to watchOS 11 or later. The native Mac build requires macOS 15 or later.
 - An Apple Developer account configured for App Groups, iCloud, StoreKit 2,
   notifications, and ads.
 - A device or simulator running iOS 26 or later with Foundation Models support
@@ -123,6 +123,23 @@ Follow these steps to run a local build:
    an iOS 18 or later simulator or device. Use an iOS 26 or later destination
    when testing Foundation Models features. Enable the **Watch** and
    **Widgets** schemes if you want to test the companion experiences.
+
+### Native Mac development
+
+Choose the **Incomes** scheme, **My Mac** and **Debug**. Debug and Release
+use the same bundle ID. **Incomes (Debug)** opens a separate, local-only
+SwiftData file and keeps app preferences in a dedicated defaults suite.
+It has no App Group, iCloud, push, associated domains or product URL
+registrations. System notifications are disabled in this configuration.
+The [local MCP probe](Designs/Experiments/local-mcp.md) uses in-memory
+fixtures. Only the native Mac build links MCP and SwiftNIO. The iOS app
+embeds Watch and Widgets.
+
+The OS still sees the same app identity. Use the Xcode destination and
+configuration to choose the build. A local Release run or profiling
+session can access real data. Do not use it for fixture tests. Signing
+a distribution archive and validating the upgrade from Designed for iPad
+require separate qualification.
 
 ### Remote configuration
 

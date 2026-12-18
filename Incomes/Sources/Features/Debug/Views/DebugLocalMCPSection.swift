@@ -1,7 +1,8 @@
+#if os(macOS)
+import AppKit
 import MHPlatform
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct DebugLocalMCPSection: View {
     private static let clipboardLifetime: TimeInterval = 60
@@ -94,13 +95,17 @@ struct DebugLocalMCPSection: View {
     }
 
     private func copyToken(_ token: String) {
-        UIPasteboard.general.setItems(
-            [[UTType.utf8PlainText.identifier: token]],
-            options: [
-                .localOnly: true,
-                .expirationDate: Date.now.addingTimeInterval(Self.clipboardLifetime)
-            ]
-        )
+        let pasteboard = NSPasteboard.general
+        pasteboard.prepareForNewContents(with: .currentHostOnly)
+        pasteboard.setString(token, forType: .string)
+        let version = pasteboard.changeCount
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Self.clipboardLifetime))
+            if pasteboard.changeCount == version {
+                pasteboard.clearContents()
+            }
+        }
         copied = true
     }
 }
+#endif

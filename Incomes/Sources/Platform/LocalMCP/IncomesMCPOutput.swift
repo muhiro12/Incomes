@@ -46,7 +46,7 @@ enum IncomesMCPOutput {
         ["filename": .string(file.filename), "file": .string(file.data.base64EncodedString())]
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     static func form(_ value: ItemFormInference) -> MCP.Value {
         [
             "date": .string(value.date),

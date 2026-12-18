@@ -10,7 +10,7 @@ import MHPlatform
 import PhotosUI
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistView: View {
     enum ImportRoute: Hashable, Identifiable {
         case camera
@@ -64,7 +64,7 @@ struct ItemFormInputAssistView: View {
         .formStyle(.grouped)
         .contentMargins(.bottom, designMetrics.spacing.inline, for: .scrollContent)
         .navigationTitle("Extract from Text")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .toolbar {
             ItemFormInputAssistToolbarContent(
                 processingState: currentProcessingState,
@@ -105,6 +105,7 @@ struct ItemFormInputAssistView: View {
         .onChange(of: model.draftChangeKey) {
             inferenceState.cancel()
         }
+        #if os(iOS)
         .sheet(item: $importRoute) { route in
             switch route {
             case .camera:
@@ -115,6 +116,7 @@ struct ItemFormInputAssistView: View {
                 }
             }
         }
+        #endif
         .onChange(of: selectedItem) { _, newValue in
             guard newValue != nil else {
                 return
@@ -127,7 +129,7 @@ struct ItemFormInputAssistView: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistView {
     func isDoneDisabled(
         recognizedText: String,
@@ -160,7 +162,7 @@ private extension ItemFormInputAssistView {
         }
         do {
             guard let data = try await item.loadTransferable(type: Data.self),
-                  let image = UIImage(data: data) else {
+                  let image = ImageTextScanner.ReceiptImage(data: data) else {
                 return
             }
             await scanImage(image)
@@ -169,7 +171,7 @@ private extension ItemFormInputAssistView {
         }
     }
 
-    private func scanImage(_ image: UIImage) async {
+    private func scanImage(_ image: ImageTextScanner.ReceiptImage) async {
         do {
             try await scanner.scan(image)
         } catch {
@@ -217,7 +219,7 @@ private extension ItemFormInputAssistView {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistView {
     var inferenceLogger: MHLogger {
         IncomesLogging.logger(
@@ -228,7 +230,7 @@ private extension ItemFormInputAssistView {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 #Preview {
     NavigationStack {
         ItemFormInputAssistView()

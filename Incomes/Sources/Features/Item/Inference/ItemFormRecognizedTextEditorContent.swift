@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormRecognizedTextEditorContent: View {
     private enum Constants {
         static let minimumHeight: CGFloat = 220

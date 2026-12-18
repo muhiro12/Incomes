@@ -23,7 +23,7 @@ extension IncomesMCPAction {
             .getTagYearStrings, .renameCategoryTag, .resolveDuplicateTags, .searchTags,
             .searchItems
         ]
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             actions += [.inferItemForm, .generateMonthlySummary, .searchItemsByNaturalLanguage]
         }
         return actions

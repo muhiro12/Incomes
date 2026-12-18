@@ -143,6 +143,8 @@ def check_actions(send, thread_id, tools, mode):
     if set(tools) != expected:
         raise RuntimeError(f"Unexpected tool set. Missing {sorted(expected - set(tools))}")
     print(f"Codex discovered all {len(expected)} tools", flush=True)
+    if mode == "catalog":
+        return
     ids = iter(range(4, 100))
 
     def call(tool, args=None, error=None):
@@ -158,6 +160,11 @@ def check_actions(send, thread_id, tools, mode):
     if not Decimal(balance["amount"]).is_finite() or not balance["currencyCode"]:
         raise RuntimeError("Unexpected balance format")
     print("Codex read the default balance and currency. Values withheld.", flush=True)
+    if mode == "native":
+        if call("get_all_items_count") != 3:
+            raise RuntimeError("Expected only the three minimal fixtures")
+        print("Native in-memory catalog and three sample items verified", flush=True)
+        return
     if mode == "stop":
         call("create_item", {"date": "2026-04-03", "income": "1", "outgo": "0",
                              "category": "Test", "content": "stop-grant"}, -32600)
@@ -245,15 +252,18 @@ def run_client(mode="sample"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="Read only, with a temporary Incomes token")
+    parser.add_argument("--catalog-only", action="store_true", help="Discover tools without reading any ledger")
     options = parser.parse_args()
+    if options.catalog_only and not options.live:
+        parser.error("--catalog-only requires --live")
     token = os.environ.get("INCOMES_MCP_TOKEN", "")
     if options.live:
         token = token or getpass.getpass("Incomes token: ")
         if not re.fullmatch(r"incomes_[A-Za-z0-9+/]{43}=", token):
             raise SystemExit("Expected a temporary Incomes token.")
         os.environ["INCOMES_MCP_TOKEN"] = token
-        run_client("live")
-        run_client("live")
+        for _ in range(2):
+            run_client("catalog" if options.catalog_only else "live")
     else:
         if len(token.encode()) < 32 or token.startswith("incomes_"):
             raise SystemExit("Set INCOMES_MCP_TOKEN to the probe's temporary token.")

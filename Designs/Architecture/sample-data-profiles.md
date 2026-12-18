@@ -59,7 +59,12 @@ that already holds records leaves those records untouched.
 Seeding writes into the context it receives. Store selection keeps development
 records separate from released financial records:
 
-- Normal DEBUG startup opens `Incomes-Development.sqlite` in the App Group,
+- Native macOS DEBUG uses `Incomes-Development.sqlite` in Application Support,
+  without App Group or CloudKit entitlements. The bundle ID stays the same.
+  App settings, log snapshots and pending intent routes use the
+  `Incomes.Development` defaults suite. Startup cleans only that suite.
+  Tips use a separate datastore, and Debug leaves system notifications alone.
+- Normal iOS DEBUG startup opens `Incomes-Development.sqlite` in the App Group,
   with CloudKit disabled, and seeds the standard profile only when creating that
   database file. No launch arguments are needed. DEBUG widgets read this same
   development file; App Intents use the host's development container. Watch

@@ -58,16 +58,18 @@ struct UnassignedItemsView: View {
                     .selectionDisabled()
             }
         }
+        #if os(iOS)
         .environment(\.editMode, .constant(.active))
+        #endif
         .navigationTitle("Unassigned Items")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .incomesLeading) {
                 Button("Select All", systemImage: "checkmark.circle") {
                     selectedItemIDs = Set(unassignedItems.map(\.persistentModelID))
                 }
                 .disabled(unassignedItems.isEmpty || isAssigning)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .incomesTrailing) {
                 ledgerMenu
             }
         }
@@ -156,7 +158,9 @@ struct UnassignedItemsView: View {
             Task {
                 await IncomesMutationWorkflow.refreshNotificationSchedule(notificationService: notificationService)
                 IncomesWidgetReloader.reloadAllWidgets()
+                #if os(iOS)
                 PhoneWatchBridge.shared.requestSnapshotRefresh()
+                #endif
             }
         }
     }

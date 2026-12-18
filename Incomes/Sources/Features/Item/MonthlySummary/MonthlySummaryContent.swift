@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummaryContent: View {
     let generatedSummary: MonthlySummaryResult?
     let isGenerating: Bool

@@ -2,7 +2,7 @@ import AppIntents
 import MHPlatform
 import SwiftData
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct GenerateMonthlySummaryIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Generate Monthly Summary", table: "AppIntents")
     static let isDiscoverable = false

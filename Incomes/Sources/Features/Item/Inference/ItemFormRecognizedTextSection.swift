@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormRecognizedTextSection: View {
     @Environment(\.mhDesignMetrics)
     private var designMetrics
@@ -25,7 +25,7 @@ struct ItemFormRecognizedTextSection: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormRecognizedTextSection {
     var rowInsets: EdgeInsets {
         .init(

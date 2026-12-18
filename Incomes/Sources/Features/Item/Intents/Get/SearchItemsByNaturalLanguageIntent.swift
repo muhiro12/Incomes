@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 import SwiftData
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct SearchItemsByNaturalLanguageIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Search Items with Natural Language", table: "AppIntents")
     // The interpreter remains an experimental feature, including its Intent adapter.

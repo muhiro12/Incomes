@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormRecognizedTextEditorPlaceholder: View {
     @Environment(\.mhDesignMetrics)
     private var designMetrics

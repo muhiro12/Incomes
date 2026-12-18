@@ -7,7 +7,7 @@ extension View {
     /// App Intents use.
     @ViewBuilder
     func itemEntityIdentifier(_ item: Item) -> some View {
-        if #available(iOS 18.4, *) {
+        if #available(iOS 18.4, macOS 15.4, *) {
             appEntityIdentifier(ItemEntity.entityIdentifier(for: item))
         } else {
             self
@@ -18,7 +18,7 @@ extension View {
     /// request about "this category" resolves to its `TagEntity`.
     @ViewBuilder
     func tagEntityIdentifier(_ tag: Tag) -> some View {
-        if #available(iOS 18.4, *) {
+        if #available(iOS 18.4, macOS 15.4, *) {
             appEntityIdentifier(TagEntity.entityIdentifier(for: tag))
         } else {
             self

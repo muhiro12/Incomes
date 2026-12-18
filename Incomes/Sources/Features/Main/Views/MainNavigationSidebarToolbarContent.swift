@@ -7,7 +7,7 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
     let openSettings: () -> Void
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .incomesLeading) {
             ActiveAnnouncements { _, unreadCount in
                 Button(
                     "Settings",
@@ -22,27 +22,27 @@ struct MainNavigationSidebarToolbarContent: ToolbarContent {
             }
         }
         if let ledgerMenu, ledgerMenu.hasMultipleLedgers {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .incomesLeading) {
                 ledgerMenu.toolbarButton
             }
         }
         // On iOS 26 and later, searchable provides its own toolbar search control.
         if isCompact {
             if #unavailable(iOS 26.0) {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .incomesTrailing) {
                     Button("Search", systemImage: "magnifyingglass", action: openSearch)
                 }
             }
         }
         TodayStatusToolbarItem()
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .incomesTrailing)
         }
         CreateItemToolbarContent()
     }
 
     private func settingsSymbol(hasUnreadAnnouncements: Bool) -> String {
-        if #available(iOS 26, *) {
+        if #available(iOS 26, macOS 26, *) {
             return "gear"
         }
         return hasUnreadAnnouncements ? "gear.badge" : "gear"

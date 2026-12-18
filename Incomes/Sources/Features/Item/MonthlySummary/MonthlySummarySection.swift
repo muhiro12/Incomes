@@ -1,7 +1,7 @@
 import MHPlatform
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummarySection: View {
     struct CachedSummary {
         let input: MonthlySummaryGenerationInput
@@ -74,7 +74,7 @@ struct MonthlySummarySection: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension MonthlySummarySection {
     var generationInput: MonthlySummaryGenerationInput {
         .init(

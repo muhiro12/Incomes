@@ -39,7 +39,7 @@ struct DebugNaturalLanguageSearchView: View {
 
 private extension DebugNaturalLanguageSearchView {
     var unavailableReason: NaturalLanguageSearchError? {
-        guard #available(iOS 26.0, *) else {
+        guard #available(iOS 26.0, macOS 26.0, *) else {
             return .unavailableModel
         }
         return NaturalLanguageSearchInterpreter.unavailableReason(locale: locale)
@@ -128,7 +128,7 @@ private extension DebugNaturalLanguageSearchView {
             return
         }
         let result: Result<ItemSearchConditions, NaturalLanguageSearchError>
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             do {
                 result = .success(
                     try await NaturalLanguageSearchInterpreter.conditions(

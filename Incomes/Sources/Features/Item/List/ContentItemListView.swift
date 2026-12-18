@@ -101,7 +101,9 @@ extension ContentItemListView: View {
                 }
             }
         }
+        #if os(iOS)
         .listStyle(.grouped)
+        #endif
     }
 }
 

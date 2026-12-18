@@ -27,7 +27,11 @@ final class NotificationService: NSObject {
     let remoteConfiguration: RemoteConfigurationService
     var reminderTask: Task<Void, Never>?
     var reminderRevision = 0
+
+    #if os(iOS)
     var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    #endif
+
     var paymentPermissionTask: Task<Void, Never>?
     var requestingPermission = false
     var suppressActivationReview = false
@@ -35,7 +39,7 @@ final class NotificationService: NSObject {
     private var registrationRevision = 0
 
     let modelContainer: ModelContainer
-    private let logger: MHLogger
+    let logger: MHLogger
     let routeLogger: MHLogger
     let routeDestination: any MHDeepLinkURLDestination
 
@@ -50,7 +54,12 @@ final class NotificationService: NSObject {
         routeDestination: any MHDeepLinkURLDestination,
         logging: MHLoggingBootstrap
     ) {
+        #if os(macOS) && DEBUG
+        // The system notification queue belongs to the shared bundle identifier.
+        self.permitsSystemRequests = false
+        #else
         self.permitsSystemRequests = permitsSystemRequests
+        #endif
         self.remoteConfiguration = remoteConfiguration
         self.modelContainer = modelContainer
         logger = IncomesLogging.logger(
@@ -65,11 +74,17 @@ final class NotificationService: NSObject {
         )
         self.routeDestination = routeDestination
         super.init()
+        guard self.permitsSystemRequests else {
+            return
+        }
         UNUserNotificationCenter.current().delegate = self
         registerNotificationCategories()
     }
 
     func register() async {
+        guard permitsSystemRequests else {
+            return
+        }
         registrationRevision += 1
         let revision = registrationRevision
         let previous = paymentRegistration
@@ -115,6 +130,9 @@ final class NotificationService: NSObject {
     }
 
     func update() async {
+        guard permitsSystemRequests else {
+            return
+        }
         await register()
         let deliveredIdentifiers = await deliveredNotificationIdentifiers()
         hasNotification = !deliveredIdentifiers.isEmpty
@@ -128,6 +146,9 @@ final class NotificationService: NSObject {
     }
 
     func refresh() async {
+        guard permitsSystemRequests else {
+            return
+        }
         let center = UNUserNotificationCenter.current()
         try? await center.setBadgeCount(0)
 
@@ -149,73 +170,15 @@ final class NotificationService: NSObject {
     }
 
     func refreshAuthorizationStatus() async {
+        guard permitsSystemRequests else {
+            return
+        }
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         authorizationState = .init(status: settings.authorizationStatus)
         logger.info(
             "notification.authorization_refreshed",
             metadata: IncomesLogging.metadata(
                 ("authorization_status", authorizationState.logValue)
-            )
-        )
-    }
-
-    func sendTestNotification() {
-        let now = Date.now
-        let triggerInterval: TimeInterval = 1
-        let settings = currentNotificationSettings()
-        let result: UpcomingPaymentTestNoticeResult
-        do {
-            result = try UpcomingPaymentOperations.testNotificationPresentation(
-                context: modelContainer.mainContext,
-                settings: settings,
-                now: now,
-                notifyDate: now.addingTimeInterval(triggerInterval)
-            )
-        } catch {
-            logger.warning(
-                "notification.test_skipped",
-                metadata: IncomesLogging.metadata(
-                    ("failure_reason", "operation_failed")
-                )
-            )
-            return
-        }
-
-        guard case .presentation(let presentation) = result else {
-            logSkippedTestNotification(result)
-            return
-        }
-
-        let trigger = UNTimeIntervalNotificationTrigger(
-            timeInterval: triggerInterval,
-            repeats: false
-        )
-        let request = buildNotificationRequest(
-            presentation: presentation,
-            trigger: trigger
-        )
-        UNUserNotificationCenter.current().add(request)
-        logger.notice(
-            "notification.test_scheduled",
-            metadata: IncomesLogging.metadata(
-                ("request_identifier_present", "true")
-            )
-        )
-    }
-}
-
-private extension NotificationService {
-    func logSkippedTestNotification(
-        _ result: UpcomingPaymentTestNoticeResult
-    ) {
-        guard case .unavailable(let reason) = result else {
-            return
-        }
-
-        logger.warning(
-            "notification.test_skipped",
-            metadata: IncomesLogging.metadata(
-                ("failure_reason", reason.rawValue)
             )
         )
     }
@@ -283,7 +246,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
 }
 
 extension NotificationService {
-    private func buildNotificationRequest(
+    func buildNotificationRequest(
         presentation: UpcomingPaymentNotificationPresentation,
         trigger: UNNotificationTrigger
     ) -> UNNotificationRequest {
@@ -303,7 +266,7 @@ extension NotificationService {
         )
         content.badge = .init(value: presentation.badgeCount)
         content.userInfo = buildUserInfo(for: presentation)
-        if #available(iOS 27.0, *),
+        if #available(iOS 27.0, macOS 27.0, *),
            let itemIdentifier = ItemEntity.entityIdentifier(
             forEncodedID: presentation.targetContentIdentifier
            ) {

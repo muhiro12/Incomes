@@ -51,7 +51,9 @@ extension SettingsListView: View {
                 }
             }
             aboutSection
+            #if os(iOS)
             ShortcutsLinkSection()
+            #endif
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Settings")

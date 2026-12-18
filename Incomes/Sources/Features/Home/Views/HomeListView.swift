@@ -41,7 +41,9 @@ extension HomeListView: View {
                 navigateToRoute: navigateToRoute
             )
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
+        #endif
         .navigationTitle(yearTag.displayName)
     }
 }

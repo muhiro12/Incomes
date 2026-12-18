@@ -7,8 +7,8 @@ struct OrphanTagNavigationView: View {
 
     @Environment(\.modelContext)
     private var context
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
 
     @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
     @State private var selectedTagID: Tag.ID?
@@ -56,7 +56,7 @@ private extension OrphanTagNavigationView {
             set: { preferredCompactColumn in
                 self.preferredCompactColumn = preferredCompactColumn
 
-                guard horizontalSizeClass == .compact else {
+                guard usesCompactWidth else {
                     return
                 }
 
@@ -83,7 +83,7 @@ private extension OrphanTagNavigationView {
 
     func clearSelection() {
         selectedTagID = nil
-        if horizontalSizeClass == .compact {
+        if usesCompactWidth {
             preferredCompactColumn = .sidebar
         }
     }

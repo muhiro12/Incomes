@@ -3,12 +3,12 @@ import SwiftUI
 struct ListItemButtonLabel: View {
     @Environment(\.dynamicTypeSize)
     private var dynamicTypeSize
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
 
     var body: some View {
         Group {
-            if horizontalSizeClass == .regular, !dynamicTypeSize.isAccessibilitySize {
+            if !usesCompactWidth, !dynamicTypeSize.isAccessibilitySize {
                 ViewThatFits(in: .horizontal) {
                     WideListItem()
                     NarrowListItem()

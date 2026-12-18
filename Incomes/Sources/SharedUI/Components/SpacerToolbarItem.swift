@@ -17,7 +17,7 @@ struct SpacerToolbarItem: ToolbarContent {
 
 extension SpacerToolbarItem {
     @ToolbarContentBuilder var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             ToolbarSpacer(placement: placement)
         } else {
             ToolbarItem(placement: placement) {
@@ -39,8 +39,8 @@ extension SpacerToolbarItem {
         Text("Toolbar Spacer Preview")
     }
     .toolbar {
-        SpacerToolbarItem(placement: .bottomBar)
-        ToolbarItem(placement: .bottomBar) {
+        SpacerToolbarItem(placement: .automatic)
+        ToolbarItem(placement: .automatic) {
             Button(action: {
                 // no-op
             }, label: {

@@ -24,6 +24,7 @@ struct AdvertisementSection {
 
 extension AdvertisementSection: View {
     var body: some View {
+        #if os(iOS)
         if appRuntime.canDisplayAds {
             Section {
                 appRuntime.nativeAdView(layout: layout)
@@ -39,6 +40,9 @@ extension AdvertisementSection: View {
                     .listRowSeparator(.hidden)
             }
         }
+        #else
+        EmptyView()
+        #endif
     }
 }
 

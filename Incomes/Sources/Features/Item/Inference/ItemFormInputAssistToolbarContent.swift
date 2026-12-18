@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistToolbarContent: ToolbarContent {
     let processingState: ItemFormInputAssistProcessingState?
     let isDoneDisabled: Bool
@@ -33,7 +33,7 @@ struct ItemFormInputAssistToolbarContent: ToolbarContent {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistToolbarContent {
     var doneAccessibilityHint: Text {
         if let processingState {
