@@ -46,6 +46,17 @@ extension SettingsListView: View {
                 duplicateYearItems: duplicateYearItems
             )
             Section {
+                #if os(macOS)
+                NavigationLink {
+                    IncomesMCPSettingsView()
+                } label: {
+                    Label {
+                        Text(verbatim: "MCP")
+                    } icon: {
+                        Image(systemName: "link")
+                    }
+                }
+                #endif
                 NavigationLink(value: SettingsNavigationDestination.advanced) {
                     Label("Advanced", systemImage: "gearshape.2")
                 }

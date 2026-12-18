@@ -179,7 +179,7 @@
         "ENABLE_USER_SELECTED_FILES[sdk=macosx*]": "readwrite",
         "EXCLUDED_SOURCE_FILE_NAMES[config=Debug][sdk=macosx*]": "$(INCOMES_MAC_EXCLUSIONS) InfoPlist.xcstrings InfoPlist.strings",
         "EXCLUDED_SOURCE_FILE_NAMES[config=Release][sdk=macosx*]": "$(INCOMES_MAC_EXCLUSIONS)",
-        "EXCLUDED_SOURCE_FILE_NAMES[sdk=iphone*]": "IncomesMCP*.swift IncomesLocalMCP*.swift Debug*MCP*.swift",
+        "EXCLUDED_SOURCE_FILE_NAMES[sdk=iphone*]": "IncomesMCP*.swift IncomesLocalMCP*.swift",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INCOMES_MAC_EXCLUSIONS": "PhoneWatchBridge.swift CameraPicker.swift ItemFormInputAssistCameraButton.swift",
         "INFOPLIST_FILE": "Incomes/Configurations/Info.plist",

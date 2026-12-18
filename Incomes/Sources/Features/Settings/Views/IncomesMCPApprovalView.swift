@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct DebugMCPApprovalView: View {
+struct IncomesMCPApprovalView: View {
     let access: IncomesLocalMCPAccess
 
     var body: some View {

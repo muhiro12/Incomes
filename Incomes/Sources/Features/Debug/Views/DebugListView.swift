@@ -5,12 +5,6 @@ struct DebugListView: View {
     @Environment(MHLoggingBootstrap.self)
     private var logging
 
-    #if os(macOS)
-    @Environment(\.scenePhase)
-    private var scenePhase
-    @State private var access = IncomesLocalMCPAccess()
-    #endif
-
     private let navigateToRoute: (DebugRoute) -> Void
 
     var body: some View {
@@ -30,9 +24,6 @@ struct DebugListView: View {
             } footer: {
                 Text("Inspection does not change your saved items.")
             }
-            #if os(macOS)
-            DebugLocalMCPSection(access: access)
-            #endif
             #if DEBUG
             Section {
                 navigationButton("Natural Language Search", route: .naturalLanguageSearch)
@@ -41,19 +32,6 @@ struct DebugListView: View {
             #endif
         }
         .navigationTitle("Debug")
-        #if os(macOS)
-        .sheet(isPresented: .constant(access.approval != nil)) {
-            DebugMCPApprovalView(access: access)
-        }
-        .onChange(of: scenePhase) {
-            if scenePhase == .background {
-                access.stop()
-            }
-        }
-        .onDisappear {
-            access.stop()
-        }
-        #endif
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
         #endif

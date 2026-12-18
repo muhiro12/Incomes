@@ -4,7 +4,7 @@ import MHPlatform
 import SwiftData
 import SwiftUI
 
-struct DebugLocalMCPSection: View {
+struct IncomesMCPSettingsView: View {
     private static let clipboardLifetime: TimeInterval = 60
 
     @Environment(\.modelContext)
@@ -15,16 +15,45 @@ struct DebugLocalMCPSection: View {
     private var notificationService
     @Environment(IncomesRouteInbox.self)
     private var inbox
+    @Environment(\.scenePhase)
+    private var scenePhase
+
+    @State private var access = IncomesLocalMCPAccess()
     @State private var copied = false
 
-    let access: IncomesLocalMCPAccess
-
     var body: some View {
+        List {
+            connectionSection
+            if let display = access.display {
+                result(display)
+            }
+        }
+        .navigationTitle(Text(verbatim: "MCP"))
+        .sheet(isPresented: .constant(access.approval != nil)) {
+            IncomesMCPApprovalView(access: access)
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .background {
+                access.stop()
+            }
+        }
+        .onDisappear {
+            access.stop()
+        }
+        .toolbar {
+            ToolbarItem {
+                CloseButton()
+            }
+        }
+    }
+
+    private var connectionSection: some View {
         Section {
+            accessNotice
+            Text(verbatim: IncomesLocalMCPServer.endpoint)
+                .textSelection(.enabled)
             if access.isRunning {
                 if let token = access.token {
-                    Text(verbatim: IncomesLocalMCPServer.endpoint)
-                        .textSelection(.enabled)
                     Button {
                         copyToken(token)
                     } label: {
@@ -46,17 +75,18 @@ struct DebugLocalMCPSection: View {
                     Text("Couldn’t start MCP. Check that the port is available.")
                 }
             }
-        } header: {
-            Text(verbatim: "MCP")
-        } footer: {
-            VStack(alignment: .leading) {
-                Text("A client on this Mac can read all ledgers for 10 minutes or until you leave this screen.")
-                Text("Only share it with a trusted client. Changes and file exports require approval here.")
-            }
         }
-        if let display = access.display {
-            result(display)
+    }
+
+    private var accessNotice: some View {
+        VStack(alignment: .leading) {
+            Text("A client on this Mac can read all ledgers for 10 minutes or until you leave this screen.")
+            Text("Only share it with a trusted client. Changes and file exports require approval here.")
         }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
@@ -106,6 +136,12 @@ struct DebugLocalMCPSection: View {
             }
         }
         copied = true
+    }
+}
+
+#Preview(traits: .modifier(IncomesSampleData())) {
+    NavigationStack {
+        IncomesMCPSettingsView()
     }
 }
 #endif

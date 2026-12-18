@@ -38,8 +38,9 @@ the app's current ledgers and normal sync settings. A client with the token
 can read all ledger data, including through multiple calls. Only grant
 access to a trusted local client.
 
-1. Open Settings → Advanced → Debug in Incomes. Choose Start MCP and
-   leave that screen open. Copy the access token.
+1. Open Settings → MCP in Incomes on Mac. In build 754 and the earlier
+   Designed for iPad experiment (build 752), use Settings → Advanced → Debug.
+   Choose Start MCP and leave that screen open. Copy the access token.
 2. From the repository root, run the command below. Paste the token at
    the hidden prompt. Avoid pasting a token into a chat or shell history.
 3. Confirm that both clients discover the catalog. The flag below skips
