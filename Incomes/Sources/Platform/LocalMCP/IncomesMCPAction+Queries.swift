@@ -6,7 +6,7 @@ extension IncomesMCPAction {
     static var getAllItemsCount: Self {
         .init(
             "get_all_items_count",
-            GetAllItemsCountIntent.title,
+            GetAllItemsCountIntent.self,
             [.ledger],
             .read
         ) { input in
@@ -22,7 +22,7 @@ extension IncomesMCPAction {
     static var getItems: Self {
         .init(
             "get_items",
-            GetItemsIntent.title,
+            GetItemsIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -39,7 +39,7 @@ extension IncomesMCPAction {
     static var getNextItemContent: Self {
         .init(
             "get_next_item_content",
-            GetNextItemContentIntent.title,
+            GetNextItemContentIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -56,7 +56,7 @@ extension IncomesMCPAction {
     static var getNextItemDate: Self {
         .init(
             "get_next_item_date",
-            GetNextItemDateIntent.title,
+            GetNextItemDateIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -73,7 +73,7 @@ extension IncomesMCPAction {
     static var getNextItem: Self {
         .init(
             "get_next_item",
-            GetNextItemIntent.title,
+            GetNextItemIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -90,7 +90,7 @@ extension IncomesMCPAction {
     static var getNextItemNetIncome: Self {
         .init(
             "get_next_item_net_income",
-            GetNextItemNetIncomeIntent.title,
+            GetNextItemNetIncomeIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -107,7 +107,7 @@ extension IncomesMCPAction {
     static var getNextItems: Self {
         .init(
             "get_next_items",
-            GetNextItemsIntent.title,
+            GetNextItemsIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -124,7 +124,7 @@ extension IncomesMCPAction {
     static var getPreviousItemContent: Self {
         .init(
             "get_previous_item_content",
-            GetPreviousItemContentIntent.title,
+            GetPreviousItemContentIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -141,7 +141,7 @@ extension IncomesMCPAction {
     static var getPreviousItemDate: Self {
         .init(
             "get_previous_item_date",
-            GetPreviousItemDateIntent.title,
+            GetPreviousItemDateIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -158,7 +158,7 @@ extension IncomesMCPAction {
     static var getPreviousItem: Self {
         .init(
             "get_previous_item",
-            GetPreviousItemIntent.title,
+            GetPreviousItemIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -175,7 +175,7 @@ extension IncomesMCPAction {
     static var getPreviousItemNetIncome: Self {
         .init(
             "get_previous_item_net_income",
-            GetPreviousItemNetIncomeIntent.title,
+            GetPreviousItemNetIncomeIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -192,7 +192,7 @@ extension IncomesMCPAction {
     static var getPreviousItems: Self {
         .init(
             "get_previous_items",
-            GetPreviousItemsIntent.title,
+            GetPreviousItemsIntent.self,
             [.date, .ledger],
             .read
         ) { input in
@@ -209,7 +209,7 @@ extension IncomesMCPAction {
     static var getRepeatItemsCount: Self {
         .init(
             "get_repeat_items_count",
-            GetRepeatItemsCountIntent.title,
+            GetRepeatItemsCountIntent.self,
             [.repeatID, .ledger],
             .read
         ) { input in
@@ -226,7 +226,7 @@ extension IncomesMCPAction {
     static var getYearItemsCount: Self {
         .init(
             "get_year_items_count",
-            GetYearItemsCountIntent.title,
+            GetYearItemsCountIntent.self,
             [.date, .ledger],
             .read
         ) { input in

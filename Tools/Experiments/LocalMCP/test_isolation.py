@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from check import check_actions
+from check import check_actions, public_tools
 from native import APP_ID, DEBUG_CAPABILITIES, REQUIRED, check_native, verified_executable
 from prepare import BUNDLE, NAME, prepare, sample_project
 from run import finish, listeners
@@ -171,13 +171,13 @@ class StdioIsolationTests(unittest.TestCase):
 
 class RunnerTests(unittest.TestCase):
     def test_catalog_never_calls_tools(self):
-        from prepare import ROOT
-        import re
-
-        tools = {re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem[:-6]).lower()
-                 for path in (ROOT / "Incomes/Sources").rglob("*Intent.swift") if "func perform()" in path.read_text()}
         send = Mock()
-        check_actions(send, "client", tools | {"search_items", "search_tags"}, "catalog")
+        tools = public_tools()
+        self.assertIn("create_item", tools)
+        check_actions(send, "client", tools, "catalog")
+        for name in ("update_item", "delete_item", "import_data", "export_data", "search_items", "search_tags"):
+            with self.subTest(name=name), self.assertRaises(RuntimeError):
+                check_actions(send, "client", tools | {name}, "catalog")
         send.assert_not_called()
 
     @patch("run.subprocess.run")

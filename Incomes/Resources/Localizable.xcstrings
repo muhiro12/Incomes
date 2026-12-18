@@ -12146,36 +12146,36 @@
         }
       }
     },
-    "Only share it with a trusted client. Changes and file exports require approval here." : {
+    "Only share the token with a trusted client. It can add items and rename ledgers without further confirmation." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only share it with a trusted client. Changes and file exports require approval here."
+            "value" : "Only share the token with a trusted client. It can add items and rename ledgers without further confirmation."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparte el token solo con un cliente de confianza. Los cambios y la exportación de archivos requieren tu aprobación aquí."
+            "value" : "Comparte el token solo con un cliente de confianza. Puede añadir movimientos y cambiar el nombre de los libros sin pedir otra confirmación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partagez le jeton uniquement avec un client de confiance. Les modifications et les exportations de fichiers nécessitent votre accord ici."
+            "value" : "Ne partagez le jeton qu’avec un client de confiance. Il peut ajouter des opérations et renommer les registres sans autre confirmation."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トークンは信頼できるクライアントにのみ渡してください。変更とファイルの書き出しにはここでの許可が必要です。"
+            "value" : "トークンは信頼できるクライアントにのみ渡してください。明細の追加や帳簿名の変更は、追加の確認なしで実行されます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仅与受信任的客户端共享令牌。更改和导出文件需要在此处获得批准。"
+            "value" : "请仅将令牌提供给受信任的客户端。客户端无需再次确认即可添加明细和重命名账本。"
           }
         }
       }

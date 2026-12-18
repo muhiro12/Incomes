@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-from check import SERVER, check_codex
+from check import SERVER, check_codex, public_tools
 from native import check_signature, signed_entitlements
 from prepare import PROJECT, ROOT, copy_integration_sources
 
@@ -128,14 +128,26 @@ def check_transport(command, environment):
                     host.kill()
         if diagnostics.splitlines().count("Incomes sample opened") != int(opened):
             raise RuntimeError("Unexpected sample store initialization")
-        if not replies[2]["result"]["tools"]:
-            raise RuntimeError("Missing stdio catalog")
+        tools = {tool["name"]: tool["annotations"] for tool in replies[2]["result"]["tools"]}
+        if set(tools) != public_tools():
+            raise RuntimeError("Unexpected stdio catalog")
+        for name, read_only, destructive in (
+            ("get_ledger_balance", True, None),
+            ("create_item", False, False),
+            ("rename_ledger", False, True),
+            ("show_items", False, False),
+        ):
+            hints = tools[name]
+            if hints["readOnlyHint"] != read_only or (
+                destructive is not None and hints["destructiveHint"] != destructive
+            ):
+                raise RuntimeError(f"Unexpected annotations for {name}")
         return replies
 
     item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Denied"}
-    denied = exchange([("create_item", item)], False)
-    if denied[3]["error"]["code"] != -32600:
-        raise RuntimeError("Sample did not reject a write")
+    denied = exchange([("create_item", item), ("delete_item", {}), ("export_data", {})], False)
+    if [denied[index]["error"]["code"] for index in (3, 4, 5)] != [-32600, -32602, -32602]:
+        raise RuntimeError("Expected a blocked sample write and two unregistered tools")
     reads = exchange([("get_all_items_count", {}), ("get_ledger_balance", {"ledger": "default"})], True)
     if any(reads[index]["result"].get("isError") for index in (3, 4)):
         raise RuntimeError("Unexpected sample read failure")

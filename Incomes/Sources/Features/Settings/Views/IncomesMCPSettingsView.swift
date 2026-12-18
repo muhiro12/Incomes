@@ -81,7 +81,12 @@ struct IncomesMCPSettingsView: View {
     private var accessNotice: some View {
         VStack(alignment: .leading) {
             Text("A client on this Mac can read all ledgers for 10 minutes or until you leave this screen.")
-            Text("Only share it with a trusted client. Changes and file exports require approval here.")
+            Text(
+                """
+                Only share the token with a trusted client. It can add items and rename ledgers \
+                without further confirmation.
+                """
+            )
         }
         .font(.callout)
         .foregroundStyle(.secondary)

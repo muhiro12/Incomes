@@ -55,19 +55,17 @@ the executable. It rejects distribution builds and App Group access in
 either the host or its embedded widgets. The probe uses an in-memory preview
 with three sample items and no CloudKit. Two separate Codex clients discover the catalog
 and read the sample count and balance. The runner then stops its own
-process and checks the port. This check requires macOS 26 or later for
-the full set of intelligence tools. Normal launch leaves MCP disabled.
+process and checks the port. Normal launch leaves MCP disabled.
 
 ## Check an installed build with explicit user access
 
-Use a native Mac build, or the previous Designed for iPad TestFlight
-build 752 for comparison. This path uses
-the app's current ledgers and normal sync settings. A client with the token
-can read all ledger data, including through multiple calls. Only grant
-access to a trusted local client.
+Use a native Mac build matching this checkout. Earlier TestFlight builds
+have a different catalog and approval policy. This path uses the app's
+current ledgers and normal sync settings. A client with the token can read
+all ledgers, add items and rename ledgers without another prompt in Incomes.
+Only grant access to a trusted local client.
 
-1. Open Settings → MCP in Incomes on Mac. In build 754 and the earlier
-   Designed for iPad experiment (build 752), use Settings → Advanced → Debug.
+1. Open Settings → MCP in Incomes on Mac.
    Choose Start MCP and leave that screen open. Copy the access token.
 2. From the repository root, run the command below. Paste the token at
    the hidden prompt. Avoid pasting a token into a chat or shell history.
@@ -90,15 +88,17 @@ local to this device. While running, the app clears its unchanged copy
 after one minute. The listener is off by default. The native Mac Release
 build offers the same opt-in access to the current store.
 
-The catalog covers App Intent actions and two entity searches. Supply
+The catalog registers only explicitly listed, discoverable App Intents.
+It excludes standalone entity searches and hidden actions such as deletion,
+export and applying an import. Import preview remains available. Supply
 IDs from the current store, local dates as YYYY-MM-DD and monetary amounts
 as decimal strings in the current currency. Omit the optional ledger to
 use the default. Display actions show their results in the app. Navigation
-can end the grant. Writes, exports, navigation and display require approval
-in Incomes. An import can request a second confirmation after comparison.
-The system's Shortcuts discovery settings remain unchanged. Availability
-of intelligence actions depends on the OS, device and model. Calls are
-serialized. Check the resulting state before retrying an interrupted write.
+can end the grant. Tool annotations describe reads, additions, renames and
+UI effects so clients can apply their own approval policies. These hints
+do not enforce access control. Incomes keeps the ledger creation warning
+required by the intent. Calls are serialized. Check the resulting state
+before retrying an interrupted write.
 
 ## Reproduce the original Designed for iPad experiment
 
@@ -118,8 +118,8 @@ The third uses the same identity checks and a separate entry point with
 an empty in-memory store. It compiles the app sources without DEBUG,
 excludes the production entry point, uses preview services and disables
 remote version checks in the temporary copy. A fixture answers approval
-prompts. It tests the full catalog, declined writes, item changes, file
-round trips, revocation and reconnection. It never installs the regular
+prompts. It tests catalog discovery, declined ledger creation, item
+creation and retrieval, revocation and reconnection. It never installs the regular
 Incomes app. The following details describe the smaller sample.
 Leave TCP port 18765 free. The test briefly opens a sample window.
 Use only this disposable host for the iOS-on-Mac experiment.

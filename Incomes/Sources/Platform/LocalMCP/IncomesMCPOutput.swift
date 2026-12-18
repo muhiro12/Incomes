@@ -42,21 +42,6 @@ enum IncomesMCPOutput {
         return ["amount": .string(value.amount.description), "currencyCode": .string(code)]
     }
 
-    static func file(_ file: IntentFile) -> MCP.Value {
-        ["filename": .string(file.filename), "file": .string(file.data.base64EncodedString())]
-    }
-
-    @available(iOS 26.0, macOS 26.0, *)
-    static func form(_ value: ItemFormInference) -> MCP.Value {
-        [
-            "date": .string(value.date),
-            "content": .string(value.content),
-            "income": .string(value.income.description),
-            "outgo": .string(value.outgo.description),
-            "category": .string(value.category)
-        ]
-    }
-
     static func encode(_ value: MCP.Value) throws -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]

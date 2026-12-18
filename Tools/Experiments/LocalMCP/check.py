@@ -135,13 +135,20 @@ def check_codex(process, home, mode):
     print("Missing, non-sample and extra arguments rejected")
 
 
-def check_actions(send, thread_id, tools, mode):
+def public_tools():
     sources = Path(__file__).resolve().parents[3] / "Incomes/Sources"
-    expected = {re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", p.stem[:-6]).lower()
-                for p in sources.rglob("*Intent.swift") if "func perform()" in p.read_text()}
-    expected.update({"search_items", "search_tags"})
+    tools = set()
+    for path in sources.rglob("*Intent.swift"):
+        source = path.read_text()
+        if "func perform()" in source and not re.search(r"\bisDiscoverable\s*=\s*false\b", source):
+            tools.add(re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", path.stem[:-6]).lower())
+    return tools
+
+
+def check_actions(send, thread_id, tools, mode):
+    expected = public_tools()
     if set(tools) != expected:
-        raise RuntimeError(f"Unexpected tool set. Missing {sorted(expected - set(tools))}")
+        raise RuntimeError(f"Missing {sorted(expected - set(tools))}, unexpected {sorted(set(tools) - expected)}")
     print(f"Codex discovered all {len(expected)} tools", flush=True)
     if mode == "catalog":
         return
@@ -166,11 +173,12 @@ def check_actions(send, thread_id, tools, mode):
         print("Native in-memory catalog and three sample items verified", flush=True)
         return
     if mode == "stop":
-        call("create_item", {"date": "2026-04-03", "income": "1", "outgo": "0",
-                             "category": "Test", "content": "stop-grant"}, -32600)
+        call("create_ledger", {"name": "Cancelled"}, -32600)
         return
-    if mode == "restarted" and call("get_all_items_count") != 0:
-        raise RuntimeError("The stopped operation changed the ledger")
+    if mode == "restarted":
+        if call("get_all_items_count") != 2 or len(call("get_ledgers")) != 1:
+            raise RuntimeError("The stopped operation changed the ledger")
+        return
     if mode != "integration":
         return
     # Mutations are exclusive to the disposable host, never the TestFlight check.
@@ -182,51 +190,36 @@ def check_actions(send, thread_id, tools, mode):
         ("get_items", {}),
     ]:
         call(tool, args, -32602)
-    if call("get_all_items_count") != 0:
-        raise RuntimeError("Expected an empty test ledger")
-    if "default" not in [x["id"] for x in call("get_ledgers")]:
-        raise RuntimeError("Default ledger not found")
-    item = {"date": "2026-04-03", "income": "1200", "outgo": "0", "category": "Test", "content": "deny-write"}
-    call("create_item", item, -32600)
-    if call("get_all_items_count") != 0:
-        raise RuntimeError("Declined write changed the store")
-    item["content"] = "probe"
+    count = call("get_all_items_count")
+    if [x["id"] for x in call("get_ledgers")] != ["default"]:
+        raise RuntimeError("Expected only the default ledger")
+    call("create_ledger", {"name": "Declined"}, -32600)
+    if len(call("get_ledgers")) != 1:
+        raise RuntimeError("Declined creation changed the ledger")
+    name = f"Sample {count + 1}"
+    renamed = call("rename_ledger", {"ledger": "default", "name": name})
+    if renamed != {"id": "default", "name": name} or call("get_ledgers") != [renamed]:
+        raise RuntimeError("Ledger rename did not round-trip")
+    # Item queries return the entire month. Give each client its own month.
+    item = {"date": f"2026-{count + 1:02}-15", "income": "1200", "outgo": "0", "category": "Test", "content": "probe"}
     created = call("create_item", item)
-    saved = call("get_items", {"date": item["date"]})
-    if saved != [created] or created["content"] != "probe":
+    if (call("get_items", {"date": item["date"]}) != [created] or created["content"] != "probe"
+            or call("get_all_items_count") != count + 1):
         raise RuntimeError("Created item did not round-trip")
-    call("update_item", {**item, "item": created["id"], "content": "stale-write"}, -32600)
-    changed, = call("get_items", {"date": item["date"]})
-    if changed != {**created, "priority": created["priority"] + 1}:
-        raise RuntimeError("A stale approval overwrote a concurrent edit")
     if call("get_repeat_items_count", {"repeatID": created["repeatID"]}) != 1:
         raise RuntimeError("Incorrect repeat membership")
-    updated = call("update_item", {**item, "item": created["id"], "content": "updated", "scope": "allItems"})
-    if updated["content"] != "updated" or call("show_items", {"date": item["date"]}) != [updated]:
-        raise RuntimeError("Updated item did not round-trip")
-    if not call("search_tags", {"query": "Test"}):
-        raise RuntimeError("Category tag not found")
+    if call("show_items", {"date": item["date"]}) != [created]:
+        raise RuntimeError("Display did not match the created item")
     for tool in ("get_previous_item", "get_previous_item_date", "get_previous_item_net_income",
                  "get_previous_item_content", "get_next_item", "get_next_item_content",
                  "get_next_item_net_income", "get_next_item_date", "get_next_items",
                  "get_previous_items", "get_year_items_count", "show_charts"):
         call(tool, {"date": item["date"]})
     for tool in ("get_category_facets", "get_duplicate_tags", "get_orphan_tags",
-                 "get_unassigned_items", "get_yearly_duplication_source_years",
+                 "get_yearly_duplication_source_years",
                  "get_yearly_duplication_target_years", "suggest_yearly_duplication"):
         call(tool)
-    exported = call("export_data")
-    if not call("preview_data_import", {"file": exported["file"]}):
-        raise RuntimeError("Empty import preview")
-    call("delete_item", {"item": updated["id"]})
-    if call("get_all_items_count") != 0:
-        raise RuntimeError("Deleted item still present")
-    call("import_data", {"file": exported["file"]})
-    restored, = call("get_items", {"date": item["date"]})
-    if restored["content"] != "updated":
-        raise RuntimeError("Import failed")
-    call("delete_item", {"item": restored["id"]})
-    print("Validation, denial, stale approval, CRUD, display, tags and file round-trip passed", flush=True)
+    print("Validation, ledger denial, rename and item creation without confirmation, display and tags passed", flush=True)
 
 
 def run_client(mode="sample"):
@@ -236,13 +229,15 @@ def run_client(mode="sample"):
             'bearer_token_env_var = "INCOMES_MCP_TOKEN"\n'
         )
         with subprocess.Popen(
-            ["codex", "app-server"], cwd=home, env={**os.environ, "CODEX_HOME": home},
+            ["codex", "app-server"], cwd=home,
+            env={"HOME": home, "CODEX_HOME": home, "PATH": os.environ["PATH"], "TMPDIR": home,
+                 "INCOMES_MCP_TOKEN": os.environ["INCOMES_MCP_TOKEN"]},
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
         ) as process:
             try:
                 check_codex(process, home, mode)
             finally:
-                process.terminate()
+                process.stdin.close()
                 try:
                     process.wait(timeout=5)
                 except subprocess.TimeoutExpired:
@@ -293,4 +288,4 @@ if __name__ == "__main__":
                 raise RuntimeError("Old token not rejected after restart")
             os.environ["INCOMES_MCP_TOKEN"] = token + "-new"
             run_client("restarted")
-            print("Revoked a pending write, rejected the old token and reconnected to an empty ledger")
+            print("Revoked a pending write, rejected the old token and reconnected with only the two expected items")

@@ -3,26 +3,10 @@ import Foundation
 import MCP
 
 extension IncomesMCPAction {
-    static var deleteOrphanTags: Self {
-        .init(
-            "delete_orphan_tags",
-            DeleteOrphanTagsIntent.title,
-            [],
-            .confirm
-        ) { input in
-            let intent = DeleteOrphanTagsIntent()
-            intent.modelContainer = input.context.container
-            intent.logging = input.services.logging
-            let result = try await intent.perform()
-            let value = result.value
-            return value.map(MCP.Value.int) ?? .null
-        }
-    }
-
     static var getCategoryFacets: Self {
         .init(
             "get_category_facets",
-            GetCategoryFacetsIntent.title,
+            GetCategoryFacetsIntent.self,
             [],
             .read
         ) { input in
@@ -37,7 +21,7 @@ extension IncomesMCPAction {
     static var getDuplicateTags: Self {
         .init(
             "get_duplicate_tags",
-            GetDuplicateTagsIntent.title,
+            GetDuplicateTagsIntent.self,
             [],
             .read
         ) { input in
@@ -52,7 +36,7 @@ extension IncomesMCPAction {
     static var getFilteredCategoryFacets: Self {
         .init(
             "get_filtered_category_facets",
-            GetFilteredCategoryFacetsIntent.title,
+            GetFilteredCategoryFacetsIntent.self,
             [.query],
             .read
         ) { input in
@@ -68,7 +52,7 @@ extension IncomesMCPAction {
     static var getOrphanTags: Self {
         .init(
             "get_orphan_tags",
-            GetOrphanTagsIntent.title,
+            GetOrphanTagsIntent.self,
             [],
             .read
         ) { input in
@@ -83,7 +67,7 @@ extension IncomesMCPAction {
     static var getTagDate: Self {
         .init(
             "get_tag_date",
-            GetTagDateIntent.title,
+            GetTagDateIntent.self,
             [.tag],
             .read
         ) { input in
@@ -99,7 +83,7 @@ extension IncomesMCPAction {
     static var getTagItems: Self {
         .init(
             "get_tag_items",
-            GetTagItemsIntent.title,
+            GetTagItemsIntent.self,
             [.tag, .ledger],
             .read
         ) { input in
@@ -116,7 +100,7 @@ extension IncomesMCPAction {
     static var getTagYearStrings: Self {
         .init(
             "get_tag_year_strings",
-            GetTagYearStringsIntent.title,
+            GetTagYearStringsIntent.self,
             [.tag, .ledger],
             .read
         ) { input in
@@ -127,39 +111,6 @@ extension IncomesMCPAction {
             let result = try intent.perform()
             let value = result.value
             return .array((value ?? []).map(MCP.Value.string))
-        }
-    }
-
-    static var renameCategoryTag: Self {
-        .init(
-            "rename_category_tag",
-            RenameCategoryTagIntent.title,
-            [.tag, .newName],
-            .confirm
-        ) { input in
-            let intent = RenameCategoryTagIntent()
-            intent.modelContainer = input.context.container
-            intent.tag = try input.tag
-            intent.newName = try input.string(.newName)
-            let result = try await intent.perform()
-            let value = result.value
-            return value.map(IncomesMCPOutput.tag) ?? .null
-        }
-    }
-
-    static var resolveDuplicateTags: Self {
-        .init(
-            "resolve_duplicate_tags",
-            ResolveDuplicateTagsIntent.title,
-            [],
-            .confirm
-        ) { input in
-            let intent = ResolveDuplicateTagsIntent()
-            intent.modelContainer = input.context.container
-            intent.logging = input.services.logging
-            let result = try await intent.perform()
-            let value = result.value
-            return value.map(MCP.Value.int) ?? .null
         }
     }
 }

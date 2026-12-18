@@ -1,12 +1,26 @@
+import AppIntents
 import Foundation
 import MCP
 
 struct IncomesMCPAction {
     enum Access {
         case read
-        case confirm
+        case nonDestructive
+        case change
+
+        var annotations: Tool.Annotations {
+            switch self {
+            case .read:
+                [.readOnly]
+            case .nonDestructive:
+                [.readOnly(false), .nonDestructive]
+            case .change:
+                [.readOnly(false), .destructive]
+            }
+        }
     }
 
+    let isDiscoverable: Bool
     let name: String
     let title: LocalizedStringResource
     let fields: [IncomesMCPField]
@@ -16,29 +30,29 @@ struct IncomesMCPAction {
     var tool: Tool {
         let properties = Dictionary(uniqueKeysWithValues: fields.map { ($0.name, MCP.Value.object($0.schema)) })
         let required = fields.filter(\.required).map { MCP.Value.string($0.name) }
-        let suffix = access == .confirm ? ". Requires approval in Incomes." : ""
         return .init(
             name: name,
-            description: String(localized: title) + suffix,
+            description: String(localized: title),
             inputSchema: [
                 "type": "object",
                 "properties": .object(properties),
                 "required": .array(required),
                 "additionalProperties": false
             ],
-            annotations: access == .read ? [.readOnly] : [.destructive]
+            annotations: access.annotations
         )
     }
 
-    init(
+    init<Intent: AppIntent>(
         _ name: String,
-        _ title: LocalizedStringResource,
+        _ intent: Intent.Type,
         _ fields: [IncomesMCPField],
         _ access: Access,
         execute: @escaping @MainActor (IncomesMCPInput) async throws -> MCP.Value
     ) {
         self.name = name
-        self.title = title
+        isDiscoverable = intent.isDiscoverable
+        title = intent.title
         self.fields = fields
         self.access = access
         self.execute = execute

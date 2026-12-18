@@ -182,13 +182,6 @@ final class IncomesLocalMCPAccess {
         activeTitle = action.title
         let task = Task {
             try Task.checkCancellation()
-            if action.access == .confirm {
-                let details = try input.review()
-                try await confirm(details)
-                guard try details == input.review() else {
-                    throw MCPError.invalidRequest("The selection changed. Review it again.")
-                }
-            }
             let result = try await action.execute(input)
             try Task.checkCancellation()
             return try IncomesMCPOutput.encode(result)

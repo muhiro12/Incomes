@@ -17,7 +17,6 @@ struct IncomesMCPInput {
 
     let services: Services
     let access: IncomesLocalMCPAccess
-    private(set) var reviewedScope: ItemEditScopeReview?
     let arguments: [String: MCP.Value]
 
     var context: ModelContext {
@@ -25,12 +24,6 @@ struct IncomesMCPInput {
     }
 
     // App Intents assigns dependencies only during system execution. Never mutate a shared default query.
-    var itemQuery: ItemEntityQuery {
-        let query = ItemEntityQuery()
-        query.modelContainer = context.container
-        return query
-    }
-
     var tagQuery: TagEntityQuery {
         let query = TagEntityQuery()
         query.modelContainer = context.container
@@ -69,29 +62,6 @@ struct IncomesMCPInput {
         }
     }
 
-    var item: ItemEntity {
-        get throws {
-            let identifier = try string(.item)
-            guard let entity = try itemQuery.entities(for: [identifier]).first,
-                  entity.id == identifier else {
-                throw Self.invalid
-            }
-            return entity
-        }
-    }
-
-    var items: [ItemEntity] {
-        get throws {
-            let identifiers = arguments["items"]?.arrayValue?.compactMap(\.stringValue) ?? []
-            let entities = try itemQuery.entities(for: identifiers)
-            guard !identifiers.isEmpty, identifiers.count == entities.count,
-                  Set(entities.map(\.id)) == Set(identifiers) else {
-                throw Self.invalid
-            }
-            return entities
-        }
-    }
-
     var tag: TagEntity {
         get throws {
             let identifier = try string(.tag)
@@ -109,15 +79,6 @@ struct IncomesMCPInput {
                 throw Self.invalid
             }
             return .init(data: data, filename: "import.incomes", type: .incomesData)
-        }
-    }
-
-    var route: IncomesRoute {
-        get throws {
-            guard let url = try URL(string: string(.url)), let route = IncomesDeepLinkCodec.shared.parse(url) else {
-                throw Self.invalid
-            }
-            return route
         }
     }
 
@@ -144,10 +105,6 @@ struct IncomesMCPInput {
             }
         }
         self.arguments = resolved
-        if resolved["scope"] != nil {
-            let value: ItemMutationScopeIntentValue = try choice(.scope)
-            reviewedScope = try ItemEditScopeReview(context: context, item: item.model(in: context), scope: value.scope)
-        }
     }
 
     static func dateFormatter() -> DateFormatter {

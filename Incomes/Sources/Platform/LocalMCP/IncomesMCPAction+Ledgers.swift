@@ -3,31 +3,12 @@ import Foundation
 import MCP
 
 extension IncomesMCPAction {
-    static var assignUnassignedItems: Self {
-        .init(
-            "assign_unassigned_items",
-            AssignUnassignedItemsIntent.title,
-            [.items, .destination],
-            .confirm
-        ) { input in
-            let intent = AssignUnassignedItemsIntent()
-            intent.modelContainer = input.context.container
-            intent.notificationService = input.services.notificationService
-            intent.logging = input.services.logging
-            intent.items = try input.items
-            intent.ledger = try input.destination
-            let warning = String(localized: AssignUnassignedItemsIntent.warning)
-            _ = try await intent.perform { try await input.access.confirm(warning) }
-            return .bool(true)
-        }
-    }
-
     static var createLedger: Self {
         .init(
             "create_ledger",
-            CreateLedgerIntent.title,
+            CreateLedgerIntent.self,
             [.name],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = CreateLedgerIntent()
             intent.modelContainer = input.context.container
@@ -42,7 +23,7 @@ extension IncomesMCPAction {
     static var getLedgerBalance: Self {
         .init(
             "get_ledger_balance",
-            GetLedgerBalanceIntent.title,
+            GetLedgerBalanceIntent.self,
             [.ledger],
             .read
         ) { input in
@@ -58,7 +39,7 @@ extension IncomesMCPAction {
     static var getLedgers: Self {
         .init(
             "get_ledgers",
-            GetLedgersIntent.title,
+            GetLedgersIntent.self,
             [],
             .read
         ) { input in
@@ -70,27 +51,12 @@ extension IncomesMCPAction {
         }
     }
 
-    static var getUnassignedItems: Self {
-        .init(
-            "get_unassigned_items",
-            GetUnassignedItemsIntent.title,
-            [],
-            .read
-        ) { input in
-            let intent = GetUnassignedItemsIntent()
-            intent.modelContainer = input.context.container
-            let result = try intent.perform()
-            let value = result.value
-            return .array((value ?? []).map(IncomesMCPOutput.item))
-        }
-    }
-
     static var renameLedger: Self {
         .init(
             "rename_ledger",
-            RenameLedgerIntent.title,
+            RenameLedgerIntent.self,
             [.destination, .name],
-            .confirm
+            .change
         ) { input in
             let intent = RenameLedgerIntent()
             intent.modelContainer = input.context.container

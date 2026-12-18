@@ -6,9 +6,9 @@ extension IncomesMCPAction {
     static var createAndShowItem: Self {
         .init(
             "create_and_show_item",
-            CreateAndShowItemIntent.title,
+            CreateAndShowItemIntent.self,
             [.date, .content, .income, .outgo, .category, .repeatCount, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = CreateItemIntent()
             intent.modelContainer = input.context.container
@@ -31,9 +31,9 @@ extension IncomesMCPAction {
     static var showCharts: Self {
         .init(
             "show_charts",
-            ShowChartsIntent.title,
+            ShowChartsIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetItemsIntent()
             intent.modelContainer = input.context.container
@@ -49,9 +49,9 @@ extension IncomesMCPAction {
     static var showItems: Self {
         .init(
             "show_items",
-            ShowItemsIntent.title,
+            ShowItemsIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetItemsIntent()
             intent.modelContainer = input.context.container
@@ -67,9 +67,9 @@ extension IncomesMCPAction {
     static var showNextItem: Self {
         .init(
             "show_next_item",
-            ShowNextItemIntent.title,
+            ShowNextItemIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetNextItemIntent()
             intent.modelContainer = input.context.container
@@ -85,9 +85,9 @@ extension IncomesMCPAction {
     static var showNextItems: Self {
         .init(
             "show_next_items",
-            ShowNextItemsIntent.title,
+            ShowNextItemsIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetNextItemsIntent()
             intent.modelContainer = input.context.container
@@ -103,9 +103,9 @@ extension IncomesMCPAction {
     static var showPreviousItem: Self {
         .init(
             "show_previous_item",
-            ShowPreviousItemIntent.title,
+            ShowPreviousItemIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetPreviousItemIntent()
             intent.modelContainer = input.context.container
@@ -121,9 +121,9 @@ extension IncomesMCPAction {
     static var showPreviousItems: Self {
         .init(
             "show_previous_items",
-            ShowPreviousItemsIntent.title,
+            ShowPreviousItemsIntent.self,
             [.date, .ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetPreviousItemsIntent()
             intent.modelContainer = input.context.container
@@ -139,9 +139,9 @@ extension IncomesMCPAction {
     static var showRecentItem: Self {
         .init(
             "show_recent_item",
-            ShowRecentItemIntent.title,
+            ShowRecentItemIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetPreviousItemIntent()
             intent.modelContainer = input.context.container
@@ -157,9 +157,9 @@ extension IncomesMCPAction {
     static var showRecentItems: Self {
         .init(
             "show_recent_items",
-            ShowRecentItemsIntent.title,
+            ShowRecentItemsIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetPreviousItemsIntent()
             intent.modelContainer = input.context.container
@@ -175,9 +175,9 @@ extension IncomesMCPAction {
     static var showThisMonthCharts: Self {
         .init(
             "show_this_month_charts",
-            ShowThisMonthChartsIntent.title,
+            ShowThisMonthChartsIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetItemsIntent()
             intent.modelContainer = input.context.container
@@ -193,9 +193,9 @@ extension IncomesMCPAction {
     static var showThisMonthItems: Self {
         .init(
             "show_this_month_items",
-            ShowThisMonthItemsIntent.title,
+            ShowThisMonthItemsIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetItemsIntent()
             intent.modelContainer = input.context.container
@@ -211,9 +211,9 @@ extension IncomesMCPAction {
     static var showUpcomingItem: Self {
         .init(
             "show_upcoming_item",
-            ShowUpcomingItemIntent.title,
+            ShowUpcomingItemIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetNextItemIntent()
             intent.modelContainer = input.context.container
@@ -229,9 +229,9 @@ extension IncomesMCPAction {
     static var showUpcomingItems: Self {
         .init(
             "show_upcoming_items",
-            ShowUpcomingItemsIntent.title,
+            ShowUpcomingItemsIntent.self,
             [.ledger],
-            .confirm
+            .nonDestructive
         ) { input in
             let intent = GetNextItemsIntent()
             intent.modelContainer = input.context.container

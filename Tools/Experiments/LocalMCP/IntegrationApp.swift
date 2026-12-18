@@ -27,6 +27,8 @@ struct IntegrationApp: App {
               ProcessInfo.processInfo.arguments.contains("--incomes-local-mcp-probe") else {
             return
         }
+        // Enable the ledger-creation compatibility warning in this disposable host only.
+        UserDefaults.standard.register(defaults: [IncomesUserDefaultsKeys.Standard.isSubscribeOn.rawValue: true])
         let container = try ModelContainerFactory.inMemory()
         let platform = IncomesPlatformEnvironmentFactory.make(
             modelContainer: container,
@@ -40,48 +42,32 @@ struct IntegrationApp: App {
             inbox: platform.routeInbox
         )
         access.start(services)
-        try await answerRequests(context: container.mainContext)
+        try await answerRequests()
         guard let token = ProcessInfo.processInfo.environment["INCOMES_MCP_TOKEN"] else {
             return
         }
         access = IncomesLocalMCPAccess { token + "-new" }
         access.start(services)
-        try await answerRequests(context: container.mainContext)
+        try await answerRequests()
     }
 
-    private func answerRequests(context: ModelContext) async throws {
+    private func answerRequests() async throws {
+        let warning = String(localized: CreateLedgerIntent.warning)
+        let requestsBeforeStop = 2
+        var declined = 0
         while access.isRunning {
             try await Task.sleep(for: .milliseconds(Self.pollMilliseconds))
             if let request = access.approval {
-                if request.details.contains("stop-grant") {
+                guard request.details == warning else {
+                    throw CancellationError()
+                }
+                if declined == requestsBeforeStop {
                     access.stop()
                 } else {
-                    if request.details.contains("stale-write") {
-                        try changePriority(in: context)
-                    }
-                    access.decide(!request.details.contains("deny-write"), for: request.id)
+                    declined += 1
+                    access.decide(false, for: request.id)
                 }
             }
         }
-    }
-
-    private func changePriority(in context: ModelContext) throws {
-        let models = try context.fetch(FetchDescriptor<Item>())
-        guard let item = models.first else {
-            throw CancellationError()
-        }
-        try item.modify(
-            values: .init(
-                date: item.localDate,
-                content: item.content,
-                income: item.income,
-                outgo: item.outgo,
-                category: item.category?.name ?? "",
-                priority: item.priority + 1,
-                ledgerIdentifier: item.ledgerIdentifier
-            ),
-            repeatID: item.repeatID
-        )
-        try context.save()
     }
 }
