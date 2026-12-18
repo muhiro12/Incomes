@@ -11,7 +11,7 @@ struct IncomesLocalMCPProbe: View {
     static let launchArgument = "--incomes-local-mcp-probe"
     static let port = 18_765
     private static let minimumTokenLength = 32
-    private static let sampleDate = Date(timeIntervalSince1970: 1_800_000_000)
+    private static let sampleTimestamp: TimeInterval = 1_800_000_000
 
     static var shouldLaunch: Bool {
         ProcessInfo.processInfo.isiOSAppOnMac
@@ -39,7 +39,7 @@ struct IncomesLocalMCPProbe: View {
         try SampleDataOperations.seedAndSave(
             context: container.mainContext,
             profile: .minimal,
-            baseDate: Self.sampleDate,
+            baseDate: .init(timeIntervalSince1970: Self.sampleTimestamp),
             locale: .init(identifier: "ja_JP")
         )
 
