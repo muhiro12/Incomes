@@ -8,10 +8,17 @@ struct ExportDataIntent: AppIntent {
     // Bulk financial-file disclosure is tracked with the existing authentication policy work.
     static let isDiscoverable = false
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() async throws -> some ReturnsValue<IntentFile> {
+        try await perform { message in
+            try await requestConfirmation(dialog: .init("\(message)"))
+        }
+    }
+
+    @MainActor
+    func perform(confirm: (String) async throws -> Void) async throws -> some ReturnsValue<IntentFile> {
         let context = modelContainer.mainContext
         let preparation = try IncomesIntentError.perform {
             try ItemExportOperations.prepareFile(context: context)
@@ -21,7 +28,7 @@ struct ExportDataIntent: AppIntent {
         }
         let code = IncomesCurrencyPreference.fileCurrency().effectiveCode
         if let message = DataExportPriorityNotice.message(for: preparation) {
-            try await requestConfirmation(dialog: .init("\(message)"))
+            try await confirm(message)
         }
         try Task.checkCancellation()
         let exportedAt = Date.now

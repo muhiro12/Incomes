@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Check the running Incomes sample with an isolated Codex app-server."""
+
+import argparse
+from decimal import Decimal
+import getpass
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import tempfile
+import time
+
+
+SERVER = "incomes_sample"
+TOOL = "get_sample_ledger_balance"
+HOST = "127.0.0.1"
+PORT = 18765
+
+
+def check_http(token):
+    body = json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {"name": "incomes-smoke", "version": "1"},
+        },
+    })
+    auth = {"Authorization": f"Bearer {token}"}
+
+    def request(headers, expected, method="POST", payload=body):
+        connection = http.client.HTTPConnection(HOST, PORT, timeout=5)
+        try:
+            connection.request(method, "/mcp", payload if method == "POST" else None, {
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+                **headers,
+            })
+            response = connection.getresponse()
+            response.read()
+            if response.status != expected:
+                raise RuntimeError(f"{method} returned HTTP {response.status}, expected {expected}")
+            return response.getheader("Mcp-Session-Id")
+        finally:
+            connection.close()
+
+    request({}, 401)
+    request({"Authorization": "Bearer wrong"}, 401)
+    request({**auth, "Origin": "https://example.org"}, 403)
+    request({**auth, "Host": "example.org"}, 421)
+    print("Missing and wrong tokens, foreign Origin and foreign Host rejected")
+
+    sessions = [request(auth, 200) for _ in range(4)]
+    invalid = json.loads(body)
+    invalid["params"]["clientInfo"] = False
+    request(auth, 400, payload=json.dumps(invalid))
+    request({**auth, "Mcp-Session-Id": sessions[0]}, 202, payload=json.dumps({
+        "jsonrpc": "2.0", "method": "notifications/initialized",
+    }))
+    sessions.append(request(auth, 200))
+    if not all(sessions) or len(set(sessions)) != 5:
+        raise RuntimeError("Expected five distinct session IDs")
+    for index, identifier in enumerate(sessions):
+        headers = {**auth, "Mcp-Session-Id": identifier, "MCP-Protocol-Version": "2025-11-25"}
+        if index > 0:
+            request(headers, 200, "DELETE")
+        request(headers, 404, "DELETE")
+    print("Oldest session expired and deleted sessions rejected")
+
+
+def check_codex(process, home, mode):
+    def timeout(signum, frame):
+        raise TimeoutError("Timed out waiting for Codex")
+
+    def send(method, params=None, request_id=None, *, expected_error=None):
+        message = {"method": method}
+        if params is not None:
+            message["params"] = params
+        if request_id is not None:
+            message["id"] = request_id
+        process.stdin.write(json.dumps(message) + "\n")
+        process.stdin.flush()
+        if request_id is None:
+            return
+        signal.alarm(3 if mode == "stop" and method == "mcpServer/tool/call" else 30)
+        try:
+            for line in process.stdout:
+                response = json.loads(line)
+                if response.get("id") == request_id and "method" not in response:
+                    if expected_error is not None:
+                        if response.get("error", {}).get("code") != expected_error:
+                            raise RuntimeError(f"Expected {method} to return {expected_error}")
+                        return
+                    if "error" in response:
+                        raise RuntimeError(f"Codex failed {method} ({response['error']['code']})")
+                    return response["result"]
+            raise RuntimeError(f"Codex closed before answering {method}")
+        finally:
+            signal.alarm(0)
+
+    signal.signal(signal.SIGALRM, timeout)
+    send("initialize", {"clientInfo": {"name": "incomes_probe", "version": "1"}}, 1)
+    send("initialized")
+    thread = send("thread/start", {"cwd": home, "ephemeral": True}, 2)
+    thread_id = thread["thread"]["id"]
+    status = send("mcpServerStatus/list", {
+        "serverName": SERVER, "threadId": thread_id, "detail": "toolsAndAuthOnly",
+    }, 3)
+    servers = [entry for entry in status["data"] if entry["name"] == SERVER]
+    if mode != "sample":
+        if len(servers) != 1:
+            raise RuntimeError("Expected one Incomes server")
+        return check_actions(send, thread_id, servers[0]["tools"], mode)
+    if len(servers) != 1 or set(servers[0]["tools"]) != {TOOL}:
+        raise RuntimeError("Expected only the sample balance tool")
+    print(f"Codex discovered {TOOL}")
+
+    def call(arguments, request_id, *, expected_error=None):
+        return send("mcpServer/tool/call", {
+            "threadId": thread_id, "server": SERVER, "tool": TOOL, "arguments": arguments,
+        }, request_id, expected_error=expected_error)
+
+    balance = call({"ledger": "sample"}, 4)
+    if balance.get("isError") or balance["content"] != [{"type": "text", "text": "175500"}]:
+        raise RuntimeError("Unexpected sample balance")
+    print("Sample balance is 175500")
+    for ident, arguments in enumerate([{}, {"ledger": "other"}, {"ledger": "sample", "extra": 1}], 5):
+        call(arguments, ident, expected_error=-32602)
+    print("Missing, non-sample and extra arguments rejected")
+
+
+def check_actions(send, thread_id, tools, mode):
+    sources = Path(__file__).resolve().parents[3] / "Incomes/Sources"
+    expected = {re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", p.stem[:-6]).lower()
+                for p in sources.rglob("*Intent.swift") if "func perform()" in p.read_text()}
+    expected.update({"search_items", "search_tags"})
+    if set(tools) != expected:
+        raise RuntimeError(f"Unexpected tool set. Missing {sorted(expected - set(tools))}")
+    print(f"Codex discovered all {len(expected)} tools", flush=True)
+    ids = iter(range(4, 100))
+
+    def call(tool, args=None, error=None):
+        response = send("mcpServer/tool/call", {
+            "threadId": thread_id, "server": SERVER, "tool": tool, "arguments": args or {},
+        }, next(ids), expected_error=error)
+        if error is None:
+            if response.get("isError"):
+                raise RuntimeError(f"Tool failed: {tool}")
+            return json.loads(response["content"][0]["text"])
+
+    balance = call("get_ledger_balance", {"ledger": "default"})
+    if not Decimal(balance["amount"]).is_finite() or not balance["currencyCode"]:
+        raise RuntimeError("Unexpected balance format")
+    print("Codex read the default balance and currency. Values withheld.", flush=True)
+    if mode == "stop":
+        call("create_item", {"date": "2026-04-03", "income": "1", "outgo": "0",
+                             "category": "Test", "content": "stop-grant"}, -32600)
+        return
+    if mode == "restarted" and call("get_all_items_count") != 0:
+        raise RuntimeError("The stopped operation changed the ledger")
+    if mode != "integration":
+        return
+    # Mutations are exclusive to the disposable host, never the TestFlight check.
+    for tool, args in [
+        ("get_ledger_balance", {"ledger": "unknown"}),
+        ("get_ledger_balance", {"extra": True}),
+        ("get_items", {"date": "2025-02-30"}),
+        ("get_yearly_duplication_target_years", {"range": 51}),
+        ("get_items", {}),
+    ]:
+        call(tool, args, -32602)
+    if call("get_all_items_count") != 0:
+        raise RuntimeError("Expected an empty test ledger")
+    if "default" not in [x["id"] for x in call("get_ledgers")]:
+        raise RuntimeError("Default ledger not found")
+    item = {"date": "2026-04-03", "income": "1200", "outgo": "0", "category": "Test", "content": "deny-write"}
+    call("create_item", item, -32600)
+    if call("get_all_items_count") != 0:
+        raise RuntimeError("Declined write changed the store")
+    item["content"] = "probe"
+    created = call("create_item", item)
+    saved = call("get_items", {"date": item["date"]})
+    if saved != [created] or created["content"] != "probe":
+        raise RuntimeError("Created item did not round-trip")
+    call("update_item", {**item, "item": created["id"], "content": "stale-write"}, -32600)
+    changed, = call("get_items", {"date": item["date"]})
+    if changed != {**created, "priority": created["priority"] + 1}:
+        raise RuntimeError("A stale approval overwrote a concurrent edit")
+    if call("get_repeat_items_count", {"repeatID": created["repeatID"]}) != 1:
+        raise RuntimeError("Incorrect repeat membership")
+    updated = call("update_item", {**item, "item": created["id"], "content": "updated", "scope": "allItems"})
+    if updated["content"] != "updated" or call("show_items", {"date": item["date"]}) != [updated]:
+        raise RuntimeError("Updated item did not round-trip")
+    if not call("search_tags", {"query": "Test"}):
+        raise RuntimeError("Category tag not found")
+    for tool in ("get_previous_item", "get_previous_item_date", "get_previous_item_net_income",
+                 "get_previous_item_content", "get_next_item", "get_next_item_content",
+                 "get_next_item_net_income", "get_next_item_date", "get_next_items",
+                 "get_previous_items", "get_year_items_count", "show_charts"):
+        call(tool, {"date": item["date"]})
+    for tool in ("get_category_facets", "get_duplicate_tags", "get_orphan_tags",
+                 "get_unassigned_items", "get_yearly_duplication_source_years",
+                 "get_yearly_duplication_target_years", "suggest_yearly_duplication"):
+        call(tool)
+    exported = call("export_data")
+    if not call("preview_data_import", {"file": exported["file"]}):
+        raise RuntimeError("Empty import preview")
+    call("delete_item", {"item": updated["id"]})
+    if call("get_all_items_count") != 0:
+        raise RuntimeError("Deleted item still present")
+    call("import_data", {"file": exported["file"]})
+    restored, = call("get_items", {"date": item["date"]})
+    if restored["content"] != "updated":
+        raise RuntimeError("Import failed")
+    call("delete_item", {"item": restored["id"]})
+    print("Validation, denial, stale approval, CRUD, display, tags and file round-trip passed", flush=True)
+
+
+def run_client(mode="sample"):
+    with tempfile.TemporaryDirectory() as home:
+        Path(home, "config.toml").write_text(
+            f'[mcp_servers.{SERVER}]\nurl = "http://{HOST}:{PORT}/mcp"\n'
+            'bearer_token_env_var = "INCOMES_MCP_TOKEN"\n'
+        )
+        with subprocess.Popen(
+            ["codex", "app-server"], cwd=home, env={**os.environ, "CODEX_HOME": home},
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+        ) as process:
+            try:
+                check_codex(process, home, mode)
+            finally:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", action="store_true", help="Read only, with a temporary Incomes token")
+    options = parser.parse_args()
+    token = os.environ.get("INCOMES_MCP_TOKEN", "")
+    if options.live:
+        token = token or getpass.getpass("Incomes token: ")
+        if not re.fullmatch(r"incomes_[A-Za-z0-9+/]{43}=", token):
+            raise SystemExit("Expected a temporary Incomes token.")
+        os.environ["INCOMES_MCP_TOKEN"] = token
+        run_client("live")
+        run_client("live")
+    else:
+        if len(token.encode()) < 32 or token.startswith("incomes_"):
+            raise SystemExit("Set INCOMES_MCP_TOKEN to the probe's temporary token.")
+        check_http(token)
+        mode = "integration" if os.environ.get("INCOMES_INTEGRATION") == "1" else "sample"
+        run_client(mode)
+        run_client(mode)
+
+        if mode == "integration":
+            # Closing the listener can interrupt the reply to a pending call.
+            try:
+                run_client("stop")
+            except TimeoutError:
+                pass
+            for _ in range(40):
+                connection = http.client.HTTPConnection(HOST, PORT, timeout=2)
+                try:
+                    connection.request("POST", "/mcp", "", {"Authorization": f"Bearer {token}"})
+                    if connection.getresponse().status == 401:
+                        break
+                except OSError:
+                    pass
+                finally:
+                    connection.close()
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Old token not rejected after restart")
+            os.environ["INCOMES_MCP_TOKEN"] = token + "-new"
+            run_client("restarted")
+            print("Revoked a pending write, rejected the old token and reconnected to an empty ledger")

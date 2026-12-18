@@ -12,11 +12,11 @@ struct RenameLedgerIntent: AppIntent {
     }
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity
+    var ledger: LedgerEntity
     @Parameter(title: "New Name")
-    private var name: String
+    var name: String
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() async throws -> some ReturnsValue<LedgerEntity> {

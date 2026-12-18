@@ -8,8 +8,8 @@ struct InferItemFormIntent: AppIntent {
     static let isDiscoverable = false
 
     @Parameter(title: "Text")
-    private var text: String
-    @Dependency private var logging: MHLoggingBootstrap
+    var text: String
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some ReturnsValue<ItemFormInference> {

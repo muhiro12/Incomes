@@ -16,19 +16,19 @@ struct SuggestYearlyDuplicationIntent: AppIntent {
     }
 
     @Parameter(title: "Minimum Group Count", default: 3, inclusiveRange: (1, 60))
-    private var minimumGroupCount: Int
+    var minimumGroupCount: Int
     @Parameter(title: "Include Single Items", default: false)
-    private var includeSingleItems: Bool
+    var includeSingleItems: Bool
     @Parameter(title: "Minimum Repeat Item Count", default: 3, inclusiveRange: (1, 60))
-    private var minimumRepeatItemCount: Int
+    var minimumRepeatItemCount: Int
     // swiftlint:enable no_magic_numbers
     @Parameter(title: "Skip Existing Items", default: true)
-    private var skipExistingItems: Bool
+    var skipExistingItems: Bool
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<String?> {

@@ -6,9 +6,9 @@ struct GetTagDateIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Get Tag Date", table: "AppIntents")
 
     @Parameter(title: "Tag")
-    private var tag: TagEntity
+    var tag: TagEntity
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<Date?> {

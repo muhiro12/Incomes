@@ -4,7 +4,7 @@ import SwiftData
 struct GetDuplicateTagsIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Get Duplicate Tags", table: "AppIntents")
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<[TagEntity]> {

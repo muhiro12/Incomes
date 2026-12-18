@@ -18,21 +18,21 @@ struct ApplyYearlyDuplicationIntent: AppIntent {
     }
 
     @Parameter(title: "Source Year")
-    private var sourceYear: Int
+    var sourceYear: Int
     @Parameter(title: "Target Year")
-    private var targetYear: Int
+    var targetYear: Int
     @Parameter(title: "Include Single Items", default: false)
-    private var includeSingleItems: Bool
+    var includeSingleItems: Bool
     @Parameter(title: "Minimum Repeat Item Count", default: 3, inclusiveRange: (1, 60)) // swiftlint:disable:this line_length no_magic_numbers
-    private var minimumRepeatItemCount: Int
+    var minimumRepeatItemCount: Int
     @Parameter(title: "Skip Existing Items", default: true)
-    private var skipExistingItems: Bool
+    var skipExistingItems: Bool
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some ReturnsValue<Int> {

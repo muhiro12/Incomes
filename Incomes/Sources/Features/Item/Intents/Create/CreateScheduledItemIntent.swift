@@ -21,26 +21,26 @@ struct CreateScheduledItemIntent: AppIntent {
     }
 
     @Parameter(title: "Date", kind: .date)
-    private var date: Date
+    var date: Date
     @Parameter(title: "Content")
-    private var content: String
+    var content: String
     @Parameter(title: "Income")
-    private var income: IntentCurrencyAmount
+    var income: IntentCurrencyAmount
     @Parameter(title: "Outgo")
-    private var outgo: IntentCurrencyAmount
+    var outgo: IntentCurrencyAmount
     @Parameter(title: "Category")
-    private var category: String
+    var category: String
     @Parameter(title: "Priority", default: 0, inclusiveRange: (0, 10)) // swiftlint:disable:this no_magic_numbers
-    private var priority: Int
+    var priority: Int
     @Parameter(title: "Repeat Months", default: "")
-    private var repeatMonths: String
+    var repeatMonths: String
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var notificationService: NotificationService
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var notificationService: NotificationService
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor private var formInput: ItemFormInput {
         ItemIntentFormInputSupport.formInput(

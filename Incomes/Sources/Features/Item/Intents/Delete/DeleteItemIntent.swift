@@ -7,11 +7,11 @@ struct DeleteItemIntent: AppIntent {
     static let isDiscoverable = false
 
     @Parameter(title: "Item")
-    private var item: ItemEntity
+    var item: ItemEntity
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var notificationService: NotificationService
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var notificationService: NotificationService
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some IntentResult {
