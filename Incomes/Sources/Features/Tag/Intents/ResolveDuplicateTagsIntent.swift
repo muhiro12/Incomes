@@ -6,8 +6,8 @@ struct ResolveDuplicateTagsIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Resolve Duplicate Tags", table: "AppIntents")
     static let isDiscoverable = false
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some ReturnsValue<Int> {

@@ -7,25 +7,25 @@ struct UpdateItemIntent: AppIntent {
     static let isDiscoverable = false
 
     @Parameter(title: "Item")
-    private var item: ItemEntity
+    var item: ItemEntity
     @Parameter(title: "Date", kind: .date)
-    private var date: Date
+    var date: Date
     @Parameter(title: "Content")
-    private var content: String
+    var content: String
     @Parameter(title: "Income")
-    private var income: IntentCurrencyAmount
+    var income: IntentCurrencyAmount
     @Parameter(title: "Outgo")
-    private var outgo: IntentCurrencyAmount
+    var outgo: IntentCurrencyAmount
     @Parameter(title: "Category")
-    private var category: String
+    var category: String
     @Parameter(title: "Priority", default: 0, inclusiveRange: (0, 10)) // swiftlint:disable:this no_magic_numbers
-    private var priority: Int
+    var priority: Int
     @Parameter(title: "Scope", default: .thisItem)
-    private var scope: ItemMutationScopeIntentValue
+    var scope: ItemMutationScopeIntentValue
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var notificationService: NotificationService
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var notificationService: NotificationService
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor private var formInput: ItemFormInput {
         ItemIntentFormInputSupport.formInput(

@@ -1,15 +1,11 @@
 #if DEBUG
 import Foundation
 import MCP
-import NIOCore
-import NIOHTTP1
-import NIOPosix
 import SwiftData
 import SwiftUI
 
 struct IncomesLocalMCPProbe: View {
     static let launchArgument = "--incomes-local-mcp-probe"
-    static let port = 18_765
     private static let minimumTokenLength = 32
     private static let sampleTimestamp: TimeInterval = 1_800_000_000
 
@@ -79,31 +75,6 @@ struct IncomesLocalMCPProbe: View {
         return server
     }
 
-    private static func makeStatelessTransport() -> StatelessHTTPServerTransport {
-        .init(
-            validators: [
-                OriginValidator.localhost(port: port),
-                AcceptHeaderValidator(mode: .requiresJSON),
-                ContentTypeValidator(),
-                ProtocolVersionValidator()
-            ]
-        )
-    }
-
-    private static func bind(
-        token: String,
-        respond: @escaping @Sendable (HTTPRequest) async -> HTTPResponse
-    ) async throws -> any Channel {
-        try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
-            .childChannelInitializer { channel in
-                channel.pipeline.configureHTTPServerPipeline().flatMap {
-                    channel.pipeline.addHandler(IncomesLocalMCPHTTPHandler(token: token, respond: respond))
-                }
-            }
-            .bind(host: "127.0.0.1", port: port)
-            .get()
-    }
-
     private func serveSampleLedger() async throws {
         guard let token = ProcessInfo.processInfo.environment["INCOMES_MCP_TOKEN"],
               token.utf8.count >= Self.minimumTokenLength else {
@@ -112,33 +83,12 @@ struct IncomesLocalMCPProbe: View {
         }
 
         let container = try Self.makeSampleContainer()
-        let sessions = IncomesLocalMCPSessions {
+        let server = IncomesLocalMCPServer {
             await Self.makeServer(container: container)
         }
-        let stateless = Self.makeStatelessTransport()
-        let statelessServer = await Self.makeServer(container: container)
-
-        do {
-            try await statelessServer.start(transport: stateless)
-            let channel = try await Self.bind(token: token) { request in
-                if request.statelessProtocolVersion != nil {
-                    return await stateless.handleRequest(request)
-                }
-                return await sessions.handle(request)
-            }
-            status = "Incomes sample MCP: http://127.0.0.1:\(Self.port)/mcp"
-            try await withTaskCancellationHandler {
-                try await channel.closeFuture.get()
-            } onCancel: {
-                channel.close(promise: nil)
-            }
-        } catch {
-            await sessions.stop()
-            await statelessServer.stop()
-            throw error
+        try await server.run(token: token) {
+            status = "Incomes sample MCP: \(IncomesLocalMCPServer.endpoint)"
         }
-        await sessions.stop()
-        await statelessServer.stop()
     }
 }
 #endif

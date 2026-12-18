@@ -17,20 +17,27 @@ struct ImportDataIntent: AppIntent {
     }
 
     @Parameter(title: "File", supportedContentTypes: [.json])
-    private var file: IntentFile
+    var file: IntentFile
     @Parameter(title: "Import Policy", default: .merge)
-    private var policy: ImportDataPolicyIntentValue
+    var policy: ImportDataPolicyIntentValue
     @Parameter(title: "Recalculate imported balances", default: false)
-    private var recalculatesBalances: Bool
+    var recalculatesBalances: Bool
     @Parameter(title: "Use Currency from File", default: false)
-    private var adoptsFileCurrency: Bool
+    var adoptsFileCurrency: Bool
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var notificationService: NotificationService
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var notificationService: NotificationService
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some ReturnsValue<String> {
+        try await perform { message in
+            try await requestConfirmation(dialog: .init("\(message)"))
+        }
+    }
+
+    @MainActor
+    func perform(confirm: (String) async throws -> Void) async throws -> some ReturnsValue<String> {
         let contents = try await DataImportIntentSupport.contents(of: file)
         let context = modelContainer.mainContext
         let currency = IncomesCurrencyPreference.fileCurrency()
@@ -42,7 +49,7 @@ struct ImportDataIntent: AppIntent {
             return .result(value: String(localized: "Imported \(planned.addedCount) items."))
         }
         let summary = try confirmationSummary(contents: contents, difference: difference, currency: currency)
-        try await requestConfirmation(dialog: .init("\(summary)"))
+        try await confirm(summary)
         try Task.checkCancellation()
         let logger = IncomesIntentLoggingSupport.appIntentLogger(logging: logging, source: #fileID)
         do {

@@ -1,9 +1,8 @@
-#if DEBUG
 import Foundation
 import MCP
 import NIOHTTP1
 
-/// A client can exit without sending DELETE. Keep only the most recent sample sessions.
+/// A client can exit without sending DELETE. Keep only the most recent sessions.
 @MainActor
 final class IncomesLocalMCPSessions {
     private struct Session {
@@ -24,7 +23,7 @@ final class IncomesLocalMCPSessions {
 
     func handle(_ request: HTTPRequest) async -> HTTPResponse {
         guard !stopped else {
-            return .error(statusCode: Int(HTTPResponseStatus.serviceUnavailable.code), .internalError("Probe stopped"))
+            return .error(statusCode: Int(HTTPResponseStatus.serviceUnavailable.code), .internalError("Server stopped"))
         }
         guard let identifier = request.value(forHeader: HTTPHeaderName.sessionID) else {
             return await initialize(request)
@@ -59,7 +58,7 @@ final class IncomesLocalMCPSessions {
             return .error(statusCode: Int(HTTPResponseStatus.badRequest.code), .invalidRequest("Initialize first"))
         }
         guard pending < Self.limit else {
-            return .error(statusCode: Int(HTTPResponseStatus.serviceUnavailable.code), .internalError("Probe busy"))
+            return .error(statusCode: Int(HTTPResponseStatus.serviceUnavailable.code), .internalError("Server busy"))
         }
         pending += 1
         defer {
@@ -67,7 +66,7 @@ final class IncomesLocalMCPSessions {
         }
         let transport = StatefulHTTPServerTransport(
             validators: [
-                OriginValidator.localhost(port: IncomesLocalMCPProbe.port),
+                OriginValidator.localhost(port: IncomesLocalMCPServer.port),
                 AcceptHeaderValidator(mode: .requiresEventStream),
                 ContentTypeValidator(),
                 ProtocolVersionValidator(),
@@ -97,4 +96,3 @@ final class IncomesLocalMCPSessions {
         return response
     }
 }
-#endif

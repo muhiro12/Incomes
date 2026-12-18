@@ -14,13 +14,13 @@ struct RecalculateBalancesIntent: AppIntent {
     }
 
     @Parameter(title: "Date", kind: .date)
-    private var date: Date
+    var date: Date
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some IntentResult {

@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+import plistlib
 import secrets
 import shutil
 import subprocess
@@ -19,12 +20,14 @@ TESTS = NAME + "Tests"
 TEST_ID = "D518407CC61A44C4A82B10D2"
 
 
-def sample_project():
+def sample_project(integration=False):
     raw = subprocess.check_output(["plutil", "-convert", "json", "-o", "-", PROJECT / "project.xcproj"])
     original = json.loads(raw)
     target, = [item for item in original["targets"] if item["name"] == "Incomes"]
     settings = target["build-settings"]
     products = {"IncomesLibrary", "MCP", "NIOCore", "NIOHTTP1", "NIOPosix"}
+    if integration:
+        products.update({"MHDesign", "MHPlatform"})
     members = [m for m in target["package-product-members"] if m["product-name"] in products]
     if {m["product-name"] for m in members} != products:
         raise ValueError("Check the sample's package products against Incomes")
@@ -42,7 +45,7 @@ def sample_project():
         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
         "LM_SKIP_METADATA_EXTRACTION": "YES",
     }
-    return {
+    project = {
         "configurations": ["Debug"],
         "default-configuration": "Debug",
         "localizations": original["localizations"],
@@ -101,17 +104,53 @@ def sample_project():
     }
 
 
-def prepare(directory):
+    if integration:
+        app, tests = project["targets"]
+        project["packages"] = original["packages"]
+        app["build-settings"].update({
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "",
+            "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
+            "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+            "INFOPLIST_FILE": "Host.plist",
+        })
+        tests["build-settings"]["OTHER_LDFLAGS"] = "-weak_framework MarketplaceKit"
+    return project
+
+
+def copy_integration_sources(directory, sources):
+    # Only the test host initializes the in-memory store and registers dependencies.
+    shutil.copytree(ROOT / "Incomes/Sources", sources / "Sources",
+                    ignore=shutil.ignore_patterns("IncomesApp.swift"))
+    shutil.copytree(ROOT / "Incomes/Resources/Assets.xcassets", sources / "Assets.xcassets")
+    shutil.copyfile(HERE / "IntegrationApp.swift", sources / "IntegrationApp.swift")
+    # The ads dependency checks for an application ID at load time. Use its test ID.
+    (directory / "Host.plist").write_bytes(plistlib.dumps({
+        "GADApplicationIdentifier": "ca-app-pub-3940256099942544~1458002511",
+    }))
+    # A disposable version cannot satisfy the product's remote minimum-version check.
+    config, = sources.rglob("IncomesRemoteUpdateConfiguration.swift")
+    declaration = "RemoteUpdateOperations = makeOperations()"
+    text = config.read_text()
+    if text.count(declaration) != 1:
+        raise ValueError("Update the offline integration fixture")
+    config.write_text(text.replace(declaration, "RemoteUpdateOperations = .init()"))
+
+
+def prepare(directory, integration=False):
     project = directory / f"{NAME}.xcodeproj"
     (project / SCHEMES).mkdir(parents=True)
-    (project / "project.xcproj").write_text(json.dumps(sample_project(), indent=2))
+    (project / "project.xcproj").write_text(json.dumps(sample_project(integration), indent=2))
     sources = directory / "Incomes"
     sources.mkdir()
-    for filename in ("IncomesLocalMCPProbe.swift", "IncomesLocalMCPHTTPHandler.swift",
-                     "IncomesLocalMCPSessions.swift"):
-        shutil.copyfile(ROOT / "Incomes/Sources/Platform/LocalMCP" / filename, sources / filename)
-    shutil.copyfile(ROOT / "Incomes/Sources/App/IncomesLibrary.swift", sources / "IncomesLibrary.swift")
-    shutil.copyfile(HERE / "SampleApp.swift", sources / "SampleApp.swift")
+    if integration:
+        copy_integration_sources(directory, sources)
+    else:
+        for filename in ("IncomesLocalMCPServer.swift",
+                         "IncomesLocalMCPProbe.swift", "IncomesLocalMCPHTTPHandler.swift",
+                         "IncomesLocalMCPSessions.swift"):
+            shutil.copyfile(ROOT / "Incomes/Sources/Platform/LocalMCP" / filename, sources / filename)
+        shutil.copyfile(ROOT / "Incomes/Sources/App/IncomesLibrary.swift", sources / "IncomesLibrary.swift")
+        shutil.copyfile(HERE / "SampleApp.swift", sources / "SampleApp.swift")
     (directory / "Tests").mkdir()
     shutil.copyfile(HERE / "SampleTests.swift", directory / "Tests/SampleTests.swift")
     shutil.copytree(ROOT / "IncomesLibrary", directory / "IncomesLibrary",

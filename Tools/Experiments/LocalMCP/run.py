@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build and exercise the sample only on My Mac (Designed for iPad)."""
 
+import argparse
 import os
 from pathlib import Path
 import re
@@ -74,8 +75,8 @@ def exercise(command, directory, token):
     print("Sample stopped and port released")
 
 
-def run(directory):
-    token = prepare(directory)
+def run(directory, integration=False):
+    token = prepare(directory, integration)
     command = ["xcodebuild", "-project", f"{NAME}.xcodeproj", "-scheme", NAME,
                "-configuration", "Debug", "-derivedDataPath", str(directory / "DerivedData")]
     destinations = subprocess.check_output(command + ["-showdestinations"], cwd=directory, text=True)
@@ -84,9 +85,16 @@ def run(directory):
     subprocess.run(command + ["-quiet", "build-for-testing"], cwd=directory, check=True)
     app = directory / "DerivedData/Build/Products/Debug-iphoneos" / f"{NAME}.app"
     verify(app)
+    if integration:
+        os.environ["INCOMES_INTEGRATION"] = "1"
+    else:
+        os.environ.pop("INCOMES_INTEGRATION", None)
     exercise(command, directory, token)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--integration", action="store_true")
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="IncomesMCPSample-") as workspace:
-        run(Path(workspace))
+        run(Path(workspace), options.integration)

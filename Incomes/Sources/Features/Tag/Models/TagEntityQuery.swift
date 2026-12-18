@@ -9,7 +9,7 @@ import AppIntents
 import SwiftData
 
 struct TagEntityQuery: EntityStringQuery {
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func entities(for identifiers: [TagEntity.ID]) throws -> [TagEntity] {

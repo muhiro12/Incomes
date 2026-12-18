@@ -19,12 +19,12 @@ struct GetNextItemIntent: AppIntent {
     }
 
     @Parameter(title: "Date", kind: .date)
-    private var date: Date
+    var date: Date
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<ItemEntity?> {

@@ -12,12 +12,12 @@ struct GetRepeatItemsCountIntent: AppIntent {
     }
 
     @Parameter(title: "Repeat ID")
-    private var repeatID: String
+    var repeatID: String
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<Int> {

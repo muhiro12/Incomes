@@ -6,6 +6,46 @@ adapter and the existing IncomesLibrary balance operation. The experiment
 adds no Mac Catalyst support, macOS target, helper service or distribution
 configuration.
 
+## Check the installed TestFlight build
+
+Use the iOS build in TestFlight on an Apple silicon Mac. This path uses
+the app's current ledgers and normal sync settings. A client with the token
+can read all ledger data, including through multiple calls. Only grant
+access to a trusted local client.
+
+1. Open Settings → Advanced → Debug in Incomes. Choose Start MCP and
+   leave that screen open. Copy the access token.
+2. From the repository root, run the command below. Paste the token at
+   the hidden prompt. Avoid pasting a token into a chat or shell history.
+3. Confirm that both clients discover the catalog and read a balance.
+   The check prints no financial values, requests no model turn, performs
+   no edits and leaves no persistent Codex configuration.
+4. Choose Stop MCP. The token also expires after ten minutes, on leaving
+   the screen or when the scene enters the background. Starting again
+   issues a new token. Stopping access cannot undo a committed edit or
+   retrieve data already sent to a client.
+
+```sh
+python3 Tools/Experiments/LocalMCP/check.py --live
+```
+
+The Streamable HTTP endpoint is `http://127.0.0.1:18765/mcp`. Configure
+a bearer token through the client's environment. The clipboard copy is
+local to this device and expires after one minute. The listener is off
+by default and only available when the iOS app runs on Mac. This is a
+Release-capable experiment. The same feature would be present in an
+App Store submission of this revision.
+
+The catalog covers App Intent actions and two entity searches. Supply
+IDs from the current store, local dates as YYYY-MM-DD and monetary amounts
+as decimal strings in the current currency. Omit the optional ledger to
+use the default. Display actions show their results in the app. Navigation
+can end the grant. Writes, exports, navigation and display require approval
+in Incomes. An import can request a second confirmation after comparison.
+The system's Shortcuts discovery settings remain unchanged. Availability
+of intelligence actions depends on the OS, device and model. Calls are
+serialized. Check the resulting state before retrying an interrupted write.
+
 ## Run an isolated check
 
 On an Apple silicon Mac, use the selected Xcode, Python 3 and `codex` on
@@ -15,10 +55,18 @@ with a separate bundle ID for this Mac. From the repository root, run
 ```sh
 python3 Tools/Experiments/LocalMCP/test_isolation.py
 python3 Tools/Experiments/LocalMCP/run.py
+python3 Tools/Experiments/LocalMCP/run.py --integration
 ```
 
 The first command tests the isolation checks without installing anything.
 The second builds and runs a temporary iOS sample with a hosted test.
+The third uses the same identity checks and a separate entry point with
+an empty in-memory store. It compiles the app sources without DEBUG,
+excludes the production entry point, uses preview services and disables
+remote version checks in the temporary copy. A fixture answers approval
+prompts. It tests the full catalog, declined writes, item changes, file
+round trips, revocation and reconnection. It never installs the regular
+Incomes app. The following details describe the smaller sample.
 Leave TCP port 18765 free. The test briefly opens a sample window.
 Use this path for local verification. Launching the regular Incomes scheme
 would retain the product's app identity, shared preferences and entitlements.
@@ -53,8 +101,7 @@ would retain the product's app identity, shared preferences and entitlements.
 A client may disappear without sending DELETE. Handshake clients get
 separate servers and transports. The probe keeps the four most recently
 opened sessions. Opening a fifth retires the oldest even if it is still
-in use. Stateless requests share a separate server. All servers read the
-same in-memory sample.
+in use. Stateless requests share a separate server. All servers for a grant share its store and access checks.
 
 ## Verification and limits
 
@@ -69,6 +116,5 @@ The hosted test keeps the process alive during the client checks.
 In a separate check, UIKit rejected a request to close the only scene
 because the sample did not support multiple scenes. The window stayed open.
 Availability after closing the last window, during sleep or after wake
-remains unverified. This experiment also does not qualify the shipping app,
-persistent stores, cloud sync, pairing, access to real ledgers or
-distribution. These remain separate product decisions.
+remains unverified. The isolated tests cannot establish the behavior of TestFlight,
+production sync or the approval UI on the installed app.

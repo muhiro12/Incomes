@@ -1,15 +1,17 @@
-#if DEBUG
 import Foundation
 import MCP
 @preconcurrency import NIOCore
 import NIOHTTP1
 
-/// Adapts NIO's parsed requests to the SDK. The sample serves one bounded request per connection.
+/// Adapts NIO's parsed requests to the SDK. Serve one bounded request per connection.
 nonisolated final class IncomesLocalMCPHTTPHandler: ChannelInboundHandler, @unchecked Sendable {
     typealias InboundIn = HTTPServerRequestPart
     typealias OutboundOut = HTTPServerResponsePart
 
     private static let maximumBodySize = 32_768
+
+    // A complete .incomes import may include a 32 MiB file encoded as base64.
+    private static let maximumImportSize = 47_185_920
 
     private let token: String
     private let respond: @Sendable (HTTPRequest) async -> HTTPResponse
@@ -30,7 +32,9 @@ nonisolated final class IncomesLocalMCPHTTPHandler: ChannelInboundHandler, @unch
         case .head(let head):
             self.head = head
         case .body(var buffer):
-            guard body.readableBytes + buffer.readableBytes <= Self.maximumBodySize else {
+            let authenticated = head?.headers["authorization"] == ["Bearer \(token)"]
+            let limit = authenticated ? Self.maximumImportSize : Self.maximumBodySize
+            guard body.readableBytes + buffer.readableBytes <= limit else {
                 context.close(promise: nil)
                 return
             }
@@ -117,4 +121,3 @@ nonisolated final class IncomesLocalMCPHTTPHandler: ChannelInboundHandler, @unch
         }
     }
 }
-#endif
