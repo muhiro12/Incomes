@@ -17,7 +17,7 @@ struct ListItemButtonLabel: View {
                 NarrowListItem()
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: IncomesLedgerLayout.itemMinimumHeight, alignment: .leading)
         .contentShape(.rect)
     }
 }

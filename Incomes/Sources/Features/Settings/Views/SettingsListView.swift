@@ -34,7 +34,7 @@ struct SettingsListView {
 
 extension SettingsListView: View {
     var body: some View {
-        List {
+        IncomesSheetForm {
             SettingsSubscriptionSection(
                 isSubscribeOn: isSubscribeOn,
                 isICloudOn: $isICloudOn,

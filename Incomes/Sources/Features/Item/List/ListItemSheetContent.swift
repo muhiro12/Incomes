@@ -11,10 +11,8 @@ struct ListItemSheetContent: View {
             ItemDetailSheetContent(selectedDetent: $detailPresentationDetent)
         case .edit:
             ItemFormNavigationView(mode: .edit)
-                .incomesSheetPresentation()
         case .duplicate:
             ItemFormNavigationView(mode: .create)
-                .incomesSheetPresentation()
         case .shareContent:
             NavigationStack {
                 ItemContentShareView()

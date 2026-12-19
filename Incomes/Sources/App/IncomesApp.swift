@@ -26,6 +26,9 @@ struct IncomesApp: App {
         WindowGroup {
             standardContent
         }
+        #if os(macOS)
+        .defaultSize(width: IncomesLedgerLayout.windowWidth, height: IncomesLedgerLayout.windowHeight)
+        #endif
     }
 
     @ViewBuilder private var standardContent: some View {

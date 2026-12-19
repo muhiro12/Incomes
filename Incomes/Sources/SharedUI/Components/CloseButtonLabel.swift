@@ -7,7 +7,11 @@ struct CloseButtonLabel: View {
         } icon: {
             icon
         }
+        #if os(macOS)
+        .labelStyle(.titleOnly)
+        #else
         .labelStyle(.iconOnly)
+        #endif
     }
 
     @ViewBuilder private var icon: some View {

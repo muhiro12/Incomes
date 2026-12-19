@@ -89,6 +89,13 @@ struct MainNavigationView: View {
                 tagSelection: tagSelection,
                 onNavigate: enqueueNavigation
             )
+            #if os(macOS)
+            .frame(
+                minWidth: IncomesLedgerLayout.sidebarMinimum,
+                idealWidth: IncomesLedgerLayout.sidebarIdeal,
+                maxWidth: IncomesLedgerLayout.sidebarMaximum
+            )
+            #endif
             .searchable(text: $router.searchText, isPresented: $router.isSearchPresented)
             .navigationTitle(
                 router.isSearchActive ? String(localized: "Search") : ledgerMenu?.selectedName ?? "Incomes"

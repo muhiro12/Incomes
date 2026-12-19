@@ -48,7 +48,7 @@ struct WideListItem: View {
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: Constants.outgoColumnWidth, alignment: .trailing)
             }
-            .font(.footnote)
+            .font(IncomesLedgerLayout.amountFont)
             .lineLimit(1)
             .monospacedDigit()
             .foregroundStyle(.secondary)
@@ -60,6 +60,7 @@ struct WideListItem: View {
                 .frame(minWidth: Constants.balanceColumnWidth, alignment: .trailing)
                 .foregroundStyle((ledgerBalances[item.persistentModelID] ?? .zero) < .zero ? Color.red : Color.primary)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

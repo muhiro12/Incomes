@@ -103,7 +103,6 @@ struct YearlyDuplicationView: View {
                 ) {
                     createdGroupIDs.insert(draft.groupID)
                 }
-                .incomesSheetPresentation()
             }
         }
         .messageAlert($errorMessage)

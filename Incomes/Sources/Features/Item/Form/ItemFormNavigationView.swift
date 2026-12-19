@@ -36,6 +36,7 @@ extension ItemFormNavigationView: View {
                 ledgerIdentifier: ledgerIdentifier
             )
         }
+        .incomesEditorPresentation()
     }
 }
 

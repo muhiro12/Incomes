@@ -9,7 +9,7 @@ struct TimelineChartPreview<Content: View>: View {
 
     var body: some View {
         content
-            .frame(height: TimelineChartMetrics.sectionHeight)
+            .frame(height: IncomesLedgerLayout.chartHeight)
             .padding(.horizontal, designMetrics.layout.surface.insetHorizontal)
             .padding(.vertical, designMetrics.layout.surface.insetVertical)
     }

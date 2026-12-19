@@ -17,7 +17,7 @@ struct ItemView {
 
 extension ItemView: View {
     var body: some View {
-        List {
+        IncomesSheetForm {
             ItemSection()
             if logging.isDiagnosticModeEnabled {
                 DebugSection()

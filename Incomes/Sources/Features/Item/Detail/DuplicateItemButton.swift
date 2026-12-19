@@ -41,7 +41,6 @@ extension DuplicateItemButton: View {
         .accessibilityHint(Text("Opens a new item form copied from this item."))
         .sheet(isPresented: $isDuplicateSheetPresented) {
             ItemFormNavigationView(mode: .create)
-                .incomesSheetPresentation()
         }
     }
 }

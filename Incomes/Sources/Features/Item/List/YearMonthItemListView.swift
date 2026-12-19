@@ -52,10 +52,13 @@ extension YearMonthItemListView: View {
             }
             tipController.donateDidViewItemList()
         }
+        #if os(macOS)
+        .navigationSubtitle(ItemCountStatusToolbarItem.localizedText(count: items.count))
+        #endif
         .toolbar {
+            #if os(iOS)
             ItemCountStatusToolbarItem(count: items.count)
-        }
-        .toolbar {
+            #endif
             if #available(iOS 26.0, macOS 26.0, *), let monthDate, let summaryItemsDescriptor {
                 MonthlySummaryToolbarContent(
                     date: monthDate,

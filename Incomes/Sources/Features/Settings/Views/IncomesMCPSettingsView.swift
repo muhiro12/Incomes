@@ -8,7 +8,7 @@ struct IncomesMCPSettingsView: View {
     @State private var copied = false
 
     var body: some View {
-        List {
+        Form {
             connection
             clients
         }

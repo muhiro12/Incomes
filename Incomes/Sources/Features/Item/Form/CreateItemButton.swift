@@ -37,7 +37,6 @@ extension CreateItemButton: View {
             .sheet(isPresented: $isCreateSheetPresented) {
                 ItemFormNavigationView(mode: .create)
                     .environment(nil as Item?)
-                    .incomesSheetPresentation()
             }
     }
 }

@@ -22,7 +22,7 @@ struct MainNavigationSheetPresenter: View {
             ) { route in
                 onNavigateFromSettings(route)
             }
-            .incomesSheetPresentation()
+            .incomesEditorPresentation()
         case .yearlyDuplication:
             NavigationStack {
                 YearlyDuplicationView(ledgerIdentifier: ledgerIdentifier)

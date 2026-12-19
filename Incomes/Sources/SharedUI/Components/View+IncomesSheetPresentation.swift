@@ -26,6 +26,14 @@ private extension CGFloat {
 #endif
 
 extension View {
+    func incomesEditorPresentation() -> some View {
+        #if os(macOS)
+        incomesSheetPresentation(sizing: .page)
+        #else
+        incomesSheetPresentation()
+        #endif
+    }
+
     #if os(macOS)
     func incomesSheetPresentation(sizing: some PresentationSizing = .form) -> some View {
         // Automatic sizing fits the height of a macOS sheet to its content, collapsing scrollable lists.
