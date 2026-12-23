@@ -15,12 +15,24 @@ final class IncomesLocalMCPAccess {
         case charts
     }
 
+    enum Prompt {
+        case client(IncomesMCPClient)
+        case ledger(String)
+    }
+
+    enum Decision {
+        case deny
+        case allow
+        case allowFor24Hours
+    }
+
     static let shared = IncomesLocalMCPAccess()
     private(set) var failed = false
     private(set) var permissions: IncomesMCPPermissions
 
     private let file: URL
-    private let ask: @MainActor (String, String) async -> Bool
+    private let now: () -> Date
+    private let ask: @MainActor (Prompt) async -> Decision
     private var platform: IncomesPlatformEnvironment?
     private var listener: DispatchSourceRead?
     private var sessions = [Int32: IncomesMCPClient]()
@@ -35,21 +47,13 @@ final class IncomesLocalMCPAccess {
 
     init(
         file: URL = IncomesMCPPermissions.file,
-        ask: @escaping @MainActor (String, String) async -> Bool = requestApproval
+        now: @escaping () -> Date = { .now },
+        ask: @escaping @MainActor (Prompt) async -> Decision = requestApproval
     ) {
         self.file = file
+        self.now = now
         self.ask = ask
         permissions = .load(from: file)
-    }
-
-    private static func requestApproval(_ title: String, details: String) -> Bool {
-        NSApp.activate()
-        let alert = NSAlert()
-        alert.messageText = title
-        alert.informativeText = details
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        alert.addButton(withTitle: String(localized: "Allow"))
-        return alert.runModal() == .alertSecondButtonReturn
     }
 
     func configure(_ platform: IncomesPlatformEnvironment) {
@@ -98,7 +102,7 @@ final class IncomesLocalMCPAccess {
             disconnect(socket)
         }
         var updated = permissions
-        updated.clients.removeAll { $0 == client }
+        updated.grants.removeAll { $0.client == client }
         reducePermissions(to: updated)
     }
 
@@ -173,15 +177,12 @@ final class IncomesLocalMCPAccess {
               client == IncomesMCPClient.identify(socket) else {
             throw CancellationError()
         }
-        guard !permissions.clients.contains(client) else {
+        let requestDate = now()
+        guard !permissions.grants.contains(where: { $0.client == client && $0.isActive(at: requestDate) }) else {
             return
         }
-        let warning = String(
-            localized: "MCP clients can read all ledgers, add items and rename ledgers without asking again."
-        )
-        let team = String(localized: "Team ID")
-        let details = "\(client.identifier)\n\(team)  \(client.team)\n\n\(warning)"
-        guard await ask(String(localized: "Allow this MCP client?"), details) else {
+        let decision = await ask(.client(client))
+        guard decision != .deny else {
             declined.insert(socket)
             throw CancellationError()
         }
@@ -190,7 +191,10 @@ final class IncomesLocalMCPAccess {
         }
         try Task.checkCancellation()
         var updated = permissions
-        updated.clients.append(client)
+        let day: TimeInterval = 86_400
+        let expiresAt = decision == .allowFor24Hours ? now().addingTimeInterval(day) : nil
+        updated.grants.removeAll { $0.client == client }
+        updated.grants.append(.init(client: client, expiresAt: expiresAt))
         do {
             try update(updated)
         } catch {
@@ -251,10 +255,43 @@ final class IncomesLocalMCPAccess {
     }
 }
 
+private extension IncomesLocalMCPAccess {
+    static func requestApproval(_ prompt: Prompt) -> Decision {
+        NSApp.activate()
+        let alert = NSAlert()
+        switch prompt {
+        case .client(let client):
+            let warning = String(
+                localized: "MCP clients can read all ledgers, add items and rename ledgers without asking again."
+            )
+            let team = String(localized: "Team ID")
+            alert.messageText = String(localized: "Allow this MCP client?")
+            alert.informativeText = "\(client.identifier)\n\(team)  \(client.team)\n\n\(warning)"
+            alert.addButton(withTitle: String(localized: "Don’t Allow"))
+            alert.addButton(withTitle: String(localized: "Allow for 24 Hours"))
+            alert.addButton(withTitle: String(localized: "Always Allow"))
+            switch alert.runModal() {
+            case .alertSecondButtonReturn:
+                return .allowFor24Hours
+            case .alertThirdButtonReturn:
+                return .allow
+            default:
+                return .deny
+            }
+        case .ledger(let details):
+            alert.messageText = String(localized: CreateLedgerIntent.title)
+            alert.informativeText = details
+            alert.addButton(withTitle: String(localized: "Cancel"))
+            alert.addButton(withTitle: String(localized: "Allow"))
+            return alert.runModal() == .alertSecondButtonReturn ? .allow : .deny
+        }
+    }
+}
+
 extension IncomesLocalMCPAccess {
     func confirm(_ details: String) async throws {
         try Task.checkCancellation()
-        guard await ask(String(localized: CreateLedgerIntent.title), details) else {
+        guard await ask(.ledger(details)) == .allow else {
             throw CancellationError()
         }
         try Task.checkCancellation()

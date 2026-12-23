@@ -74,7 +74,7 @@ def check_http(token):
     print("Oldest session expired and deleted sessions rejected")
 
 
-def check_codex(process, home, mode, *, revoke=None):
+def check_codex(process, home, mode, *, change_access=None):
     def timeout(signum, frame):
         raise TimeoutError("Timed out waiting for Codex")
 
@@ -116,7 +116,7 @@ def check_codex(process, home, mode, *, revoke=None):
     if mode != "sample":
         if len(servers) != 1:
             raise RuntimeError("Expected one Incomes server")
-        return check_actions(send, thread_id, servers[0]["tools"], mode, revoke=revoke)
+        return check_actions(send, thread_id, servers[0]["tools"], mode, change_access=change_access)
     if len(servers) != 1 or set(servers[0]["tools"]) != {TOOL}:
         raise RuntimeError("Expected only the sample balance tool")
     print(f"Codex discovered {TOOL}")
@@ -145,7 +145,7 @@ def public_tools():
     return tools
 
 
-def check_actions(send, thread_id, tools, mode, *, revoke=None):
+def check_actions(send, thread_id, tools, mode, *, change_access=None):
     expected = public_tools()
     if set(tools) != expected:
         raise RuntimeError(f"Missing {sorted(expected - set(tools))}, unexpected {sorted(set(tools) - expected)}")
@@ -163,6 +163,14 @@ def check_actions(send, thread_id, tools, mode, *, revoke=None):
                 raise RuntimeError(f"Tool failed: {tool}")
             return json.loads(response["content"][0]["text"])
 
+    if mode == "expire":
+        if call("get_all_items_count") != 3:
+            raise RuntimeError("Timed grant was not usable before expiry")
+        change_access()
+        call("get_all_items_count", error=-32600)
+        call("get_all_items_count", error=-32600)
+        print("24-hour grant survived relaunch and expired on an open connection", flush=True)
+        return
     if mode == "declined":
         call("get_all_items_count", error=-32600)
         call("get_all_items_count", error=-32600)
@@ -192,8 +200,8 @@ def check_actions(send, thread_id, tools, mode, *, revoke=None):
         if call("get_all_items_count") != 3:
             raise RuntimeError("Expected only the three minimal fixtures")
         print("Native in-memory catalog and three sample items verified", flush=True)
-        if revoke:
-            revoke()
+        if change_access:
+            change_access()
             try:
                 call("get_all_items_count")
             except RuntimeError as error:

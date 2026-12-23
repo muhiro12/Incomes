@@ -7,6 +7,28 @@ import SwiftUI
 @main
 @MainActor
 enum StdioSample {
+    private final class Clock {
+        let approvalDelay: TimeInterval = 90
+        var date = Date(timeIntervalSinceReferenceDate: 0)
+
+        init(mode: String) {
+            let day: TimeInterval = 86_400
+            switch mode {
+            case "temporary":
+                date.addTimeInterval(-approvalDelay)
+            case "expire":
+                date.addTimeInterval(day - 1)
+            case "allow":
+                date.addTimeInterval(day)
+            case "resume":
+                let twoDays: TimeInterval = 172_800
+                date.addTimeInterval(twoDays)
+            default:
+                break
+            }
+        }
+    }
+
     static func main() async throws {
         guard Bundle.main.bundleIdentifier == "com.example.IncomesStdioSample",
               ProcessInfo.processInfo.environment["INCOMES_MCP_TOKEN"] == nil else {
@@ -23,14 +45,12 @@ enum StdioSample {
         }
 
         let file = URL.applicationSupportDirectory.appending(path: "sample-\(run.uuidString).plist")
-        let access = IncomesLocalMCPAccess(file: file) { title, _ in
-            if title == String(localized: CreateLedgerIntent.title) {
-                report("ledger")
-                return false
-            }
-            report("prompt")
-            return mode == "allow"
-        }
+        let clock = Clock(mode: mode)
+        let access = IncomesLocalMCPAccess(
+            file: file,
+            now: { clock.date },
+            ask: { decision(for: $0, mode: mode, clock: clock) }
+        )
 
         let container = try ModelContainerFactory.inMemory()
         guard container.configurations.allSatisfy({ configuration in
@@ -57,14 +77,35 @@ enum StdioSample {
             return
         }
         report("ready")
-        try await control(access, file: file)
+        try await control(access, file: file, clock: clock)
     }
 
-    private static func control(_ access: IncomesLocalMCPAccess, file: URL) async throws {
+    private static func decision(
+        for prompt: IncomesLocalMCPAccess.Prompt,
+        mode: String,
+        clock: Clock
+    ) -> IncomesLocalMCPAccess.Decision {
+        switch prompt {
+        case .ledger:
+            report("ledger")
+            return .deny
+        case .client:
+            report("prompt")
+            if mode == "temporary" {
+                clock.date.addTimeInterval(clock.approvalDelay)
+                return .allowFor24Hours
+            }
+            return mode == "allow" ? .allow : .deny
+        }
+    }
+
+    private static func control(_ access: IncomesLocalMCPAccess, file: URL, clock: Clock) async throws {
         for try await command in FileHandle.standardInput.bytes.lines {
             switch command {
+            case "expire":
+                clock.date.addTimeInterval(1)
             case "revoke":
-                guard let client = access.permissions.clients.first else {
+                guard access.permissions.grants.count == 1, let client = access.permissions.grants.first?.client else {
                     return
                 }
                 access.revoke(client)
@@ -85,13 +126,21 @@ enum StdioSample {
 
     private static func verifyFailedRevocation(_ file: URL) throws {
         let client = IncomesMCPClient(identifier: "fixture", team: "SAMPLETEAM")
-        try IncomesMCPPermissions(enabled: true, clients: [client]).save(to: file)
+        let legacy: [String: Any] = [
+            "enabled": true,
+            "clients": [["identifier": client.identifier, "team": client.team]]
+        ]
+        try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0).write(to: file)
         let access = IncomesLocalMCPAccess(file: file)
+        guard access.permissions.enabled,
+              access.permissions.grants == [.init(client: client, expiresAt: nil)] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         try FileManager.default.removeItem(at: file)
         try FileManager.default.createDirectory(at: file, withIntermediateDirectories: false)
         access.revoke(client)
         try FileManager.default.removeItem(at: file)
-        guard access.failed, access.permissions.clients.isEmpty else {
+        guard access.failed, access.permissions.grants.isEmpty else {
             throw CocoaError(.fileWriteUnknown)
         }
     }

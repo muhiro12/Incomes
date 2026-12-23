@@ -38,7 +38,7 @@ struct IncomesMCPSettingsView: View {
             }
             VStack(alignment: .leading) {
                 Text("MCP clients can read all ledgers, add items and rename ledgers without asking again.")
-                if !access.permissions.clients.isEmpty {
+                if !access.permissions.grants.isEmpty {
                     Text("Turning off MCP revokes access for all clients.")
                 }
             }
@@ -50,9 +50,10 @@ struct IncomesMCPSettingsView: View {
     }
 
     @ViewBuilder private var clients: some View {
-        if !access.permissions.clients.isEmpty {
+        if !access.permissions.grants.isEmpty {
             Section("Allowed Clients") {
-                ForEach(access.permissions.clients, id: \.self) { client in
+                ForEach(access.permissions.grants, id: \.client) { grant in
+                    let client = grant.client
                     HStack {
                         VStack(alignment: .leading) {
                             Text(verbatim: client.identifier)
@@ -63,6 +64,10 @@ struct IncomesMCPSettingsView: View {
                             }
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            permissionStatus(grant)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer()
                         Button("Revoke Access", role: .destructive) {
@@ -76,6 +81,21 @@ struct IncomesMCPSettingsView: View {
 
     init(access: IncomesLocalMCPAccess = .shared) {
         self.access = access
+    }
+
+    @ViewBuilder
+    private func permissionStatus(_ grant: IncomesMCPPermissions.Grant) -> some View {
+        if let expiresAt = grant.expiresAt {
+            TimelineView(.explicit([Date.now, expiresAt].sorted())) { context in
+                if grant.isActive(at: context.date) {
+                    Text("Allowed until \(expiresAt.formatted(date: .abbreviated, time: .shortened))")
+                } else {
+                    Text("Expired")
+                }
+            }
+        } else {
+            Text("Always Allowed")
+        }
     }
 
     private func copyCommand(_ path: String) -> some View {

@@ -113,11 +113,11 @@ def check_untrusted(executable, environment):
     print("Direct client identifying as Codex rejected.")
 
 
-def run_codex(home, environment, mode, revoke=None):
+def run_codex(home, environment, mode, change_access=None):
     with subprocess.Popen(["codex", "app-server"], cwd=home, env=environment, text=True,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         try:
-            check_codex(process, home, mode, revoke=revoke)
+            check_codex(process, home, mode, change_access=change_access)
         finally:
             process.stdin.close()
             try:
@@ -134,7 +134,7 @@ def exercise(directory):
         Path(home, "config.toml").write_text(
             f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(executable)}\nargs = ["--mcp"]\n'
         )
-        for mode in ("deny", "allow", "resume"):
+        for mode in ("deny", "temporary", "expire", "allow", "resume"):
             with subprocess.Popen([executable, "--host", run, mode], env=environment,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as host:
                 def expect(event):
@@ -152,12 +152,18 @@ def exercise(directory):
                         run_codex(home, environment, "catalog")
                         run_codex(home, environment, "declined")
                         expect(b"prompt")
+                    elif mode == "temporary":
+                        run_codex(home, environment, "native")
+                        expect(b"prompt")
+                    elif mode == "expire":
+                        run_codex(home, environment, "expire", change_access=lambda: control(b"expire"))
+                        expect(b"prompt")
                     elif mode == "allow":
                         run_codex(home, environment, "approved")
                         expect(b"prompt")
                         expect(b"ledger")
                     else:
-                        run_codex(home, environment, "native", revoke=lambda: control(b"revoke"))
+                        run_codex(home, environment, "native", change_access=lambda: control(b"revoke"))
                         run_codex(home, environment, "declined")
                         expect(b"prompt")
                         control(b"disable")

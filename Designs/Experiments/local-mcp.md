@@ -12,11 +12,17 @@ default. It uses a Unix domain socket in the app sandbox and opens no TCP port.
    moves. Other clients can launch the same executable with that argument.
 3. Keep Incomes running. Start or reconnect the client. Listing tools needs
    no approval. On the first tool call, check the signing identifier and
-   Team ID in Incomes before allowing access. Cancel unexpected requests.
+   Team ID in Incomes. Choose **Allow for 24 Hours**, **Always Allow** or
+   **Don’t Allow**. Declining blocks that connection until it reconnects.
 4. Revoke individual clients in **Settings → MCP**, or turn MCP off to
    disconnect all clients and forget their permissions. Quitting Incomes
    ends connections and keeps the permissions. Clients may need to reconnect
    after relaunch.
+
+The 24 hours start at approval. Reconnecting, restarting or using a tool
+does not extend that time. The first tool call after expiry asks again,
+even over the same connection. Expiry does not interrupt a call already
+authorized. Existing approvals from build 756 remain permanent until revoked.
 
 An approved client can read all ledgers, add items and rename ledgers without
 another prompt. The ledger creation compatibility warning still applies.
@@ -62,7 +68,8 @@ network entitlements or extensions. It checks the signature before launch,
 uses a temporary Codex home and requests no model turn. A fixture answers
 approval prompts. The host seeds three in-memory items on each launch.
 The test exercises discovery, denial, approval, item creation, ledger
-rename, the ledger warning, reconnection after host restart, revocation
+rename, the ledger warning, migration of previous approvals, reconnection
+after host restart, expiry on an open connection using a simulated clock, revocation
 on an active connection and disabling access. It also checks that a direct
 Python client claiming to be Codex cannot connect. Run IDs isolate sample
 permissions. An interrupted run can leave its file in the sample sandbox.
