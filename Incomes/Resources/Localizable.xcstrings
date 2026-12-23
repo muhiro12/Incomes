@@ -2296,13 +2296,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Asignar los elementos seleccionados a este libro y recalcular los saldos afectados?"
+            "value" : "¿Asignar a este libro los elementos seleccionados que no tienen libro y recalcular los saldos afectados?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affecter les éléments sélectionnés à ce registre et recalculer les soldes concernés ?"
+            "value" : "Affecter à ce registre les éléments sélectionnés sans registre et recalculer les soldes concernés ?"
           }
         },
         "zh-Hans" : {

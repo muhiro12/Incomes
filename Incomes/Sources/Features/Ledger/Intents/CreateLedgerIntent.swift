@@ -9,8 +9,7 @@ struct CreateLedgerIntent: AppIntent {
             Before creating an additional ledger, update Incomes to 6.0 or later on every device. \
             Earlier versions combine all ledgers and can remove an item's ledger assignment when editing. \
             If a device cannot be updated, keep using only the default ledger.
-            """,
-        table: "AppIntents"
+            """
     )
 
     static var parameterSummary: some ParameterSummary {

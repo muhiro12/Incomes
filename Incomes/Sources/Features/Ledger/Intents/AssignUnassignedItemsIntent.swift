@@ -10,8 +10,7 @@ struct AssignUnassignedItemsIntent: AppIntent {
     static let warning = LocalizedStringResource(
         """
             Assign the selected unassigned items to this ledger and recalculate its affected balances?
-            """,
-        table: "AppIntents"
+            """
     )
 
     static var parameterSummary: some ParameterSummary {
