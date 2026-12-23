@@ -5,51 +5,61 @@
 //  Created by Hiromu Nakano on 2022/01/17.
 //
 
-import MHDesign
 import MHPlatform
 import SwiftUI
 
-struct AdvertisementSection {
+struct AdvertisementSection: View {
+    private static let houseAdInterval = 10
+
     @Environment(MHAppRuntime.self)
     private var appRuntime
-    @Environment(\.mhDesignMetrics)
-    private var designMetrics
-    @State private var isAdVisible = false
+    @AppStorage(\.isSubscribeOn)
+    private var isSubscribeOn
+
     private let layout: MHNativeAdLayout
+    private let promotion: HouseAd?
 
-    init(_ layout: MHNativeAdLayout) {
-        self.layout = layout
-    }
-}
+    #if os(iOS)
+    @State private var prefersHouseAd = Int.random(in: 0..<Self.houseAdInterval) == 0
+    @State private var requestFailed = false
+    #endif
 
-extension AdvertisementSection: View {
     var body: some View {
-        #if os(iOS)
-        if appRuntime.canDisplayAds {
+        if !isSubscribeOn, appRuntime.premiumStatus == .inactive {
+            #if os(iOS)
+            if appRuntime.canDisplayAds,
+               let unit = appRuntime.configuration.nativeAdUnitID,
+               !requestFailed, !(prefersHouseAd && promotion != nil) {
+                NativeAdvertisementSection(unit: unit, layout: layout) {
+                    requestFailed = true
+                }
+            } else if appRuntime.adsConsentStatus != .pending {
+                houseSection
+            }
+            #else
+            houseSection
+            #endif
+        }
+    }
+
+    @ViewBuilder private var houseSection: some View {
+        if let promotion {
             Section {
-                appRuntime.nativeAdView(layout: layout)
-                    .onGeometryChange(for: Bool.self) { geometry in
-                        geometry.size.height > .zero
-                    } action: { isVisible in
-                        isAdVisible = isVisible
-                    }
-                    .padding(.horizontal, designMetrics.spacing.inline)
-                    .padding(.vertical, isAdVisible ? designMetrics.spacing.inline : .zero)
-                    .listRowInsets(.init())
-                    .listRowBackground(isAdVisible ? Color(uiColor: .secondarySystemGroupedBackground) : .clear)
-                    .listRowSeparator(.hidden)
+                HouseAdView(offer: promotion)
             }
         }
-        #else
-        EmptyView()
-        #endif
+    }
+
+    init(_ layout: MHNativeAdLayout, promotion: HouseAd? = nil) {
+        self.layout = layout
+        self.promotion = promotion
     }
 }
 
 #Preview(traits: .modifier(IncomesSampleData())) {
     List {
-        AdvertisementSection(.media)
-        AdvertisementSection(.compact)
+        AdvertisementSection(.media, promotion: .cookle)
+        AdvertisementSection(.compact, promotion: .incomes)
     }
 }
 

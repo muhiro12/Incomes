@@ -56,8 +56,15 @@ and widgets.
 - Native ad placements choose `MHNativeAdLayout.compact` or `.media`. The ad
   view takes the proposed row width and its natural height; the app owns the
   surrounding list section, padding, and any frame constraints.
-- Native ad placements use `canDisplayAds` so consent eligibility also controls
-  reserved space. Settings offers SDK privacy options when required.
+- iOS requests network ads only when `canDisplayAds` allows it. The iOS
+  adapter uses GoogleMobileAdsWrapper directly to distinguish load failures
+  from loading or a temporarily collapsed row. Settings offers SDK privacy
+  options when required.
+- A list can designate one placement for a bundled promotion. macOS shows
+  only these promotions. On iOS the placement chooses a promotion with a
+  probability of 10% per view identity, or falls back to one when network
+  ads are unavailable or fail. Pending consent leaves the placement empty.
+  Promotions use local assets and do not track impressions or clicks.
 - App and Watch startup run `IncomesPreferenceLifecycle.runSynchronously`
   before preference consumers. Its cleanup allowlist covers every
   app-owned standard-domain key, including both log snapshot slots, plus the

@@ -5,7 +5,6 @@
 //  Created by Hiromu Nakano on 2025/07/09.
 //
 
-import MHPlatform
 import SwiftData
 import SwiftUI
 
@@ -17,9 +16,6 @@ struct YearMonthItemListView {
     private var tag
     @Environment(IncomesTipController.self)
     private var tipController
-
-    @AppStorage(\.isSubscribeOn)
-    private var isSubscribeOn
 }
 
 extension YearMonthItemListView: View {
@@ -78,9 +74,7 @@ private extension YearMonthItemListView {
                     .items(.tagAndYear(tag: tag, yearString: yearString), ledgerIdentifier: ledgerIdentifier),
                     showsItemDetailTip: yearString == firstYearString
                 )
-                if !isSubscribeOn {
-                    AdvertisementSection(.media)
-                }
+                AdvertisementSection(.media, promotion: yearString == firstYearString ? .cookle : nil)
                 ChartSectionGroup(
                     .items(.tagAndYear(tag: tag, yearString: yearString), ledgerIdentifier: ledgerIdentifier)
                 )

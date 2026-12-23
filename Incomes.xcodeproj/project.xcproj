@@ -27,6 +27,12 @@
       },
     }, {
       "kind": "remote",
+      "repository": "https://github.com/muhiro12/GoogleMobileAdsWrapper",
+      "version": {
+        "up-to-next-major-version": "2.1.0",
+      },
+    }, {
+      "kind": "remote",
       "repository": "https://github.com/SimplyDanny/SwiftLintPlugins",
       "version": {
         "up-to-next-major-version": "0.65.1",
@@ -135,6 +141,10 @@
           "package": "MHUI",
           "product-name": "MHDesign",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "GoogleMobileAdsWrapper",
+          "product-name": "GoogleMobileAdsWrapper",
+          "build-phase": { "build-phase": "frameworks", "platforms": [ "ios" ] },
         }, {
           "package": "swift-sdk",
           "product-name": "MCP",
