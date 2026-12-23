@@ -71,6 +71,9 @@ accessibility hierarchy. A collapsed sheet can still report every list row.
   when changing how the ledger list is supplied.
 - Open a sample item, cancel editing, then close the detail. Expand a
   balance chart and close it. Check that only the top sheet closes.
+- With the sidebar visible, select a different month. Compare the initial
+  date from Command-N with the toolbar's create button. Press Command-Comma
+  in the form, cancel, and verify Settings opens only when invoked again.
 
 ## Safety Rules
 

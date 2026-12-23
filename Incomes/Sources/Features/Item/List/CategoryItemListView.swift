@@ -79,8 +79,8 @@ extension CategoryItemListView: View {
                     .ledgerWriteAccess(owner: ledgerIdentifier)
                 }
             }
-            ItemCountStatusToolbarItem(count: items.count)
         }
+        .incomesItemCount(items.count)
         .toolbar {
             CreateItemToolbarContent()
         }

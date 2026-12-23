@@ -28,6 +28,9 @@ struct LedgerContentView: View {
                 Text("Read Only: The Monthly Plan is required to edit this ledger.").font(.footnote).padding()
             }
         }
+        #if os(macOS)
+        .focusedSceneValue(router)
+        #endif
         .environment(\.ledgerIdentifier, ledgerIdentifier)
         .environment(\.ledgerBalances, (try? result.get())?.balances ?? [:])
         .environment(\.ledgerIsAvailable, issue == nil)

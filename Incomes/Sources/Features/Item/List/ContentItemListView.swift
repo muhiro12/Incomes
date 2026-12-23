@@ -79,8 +79,8 @@ extension ContentItemListView: View {
                 .disabled(items.isEmpty)
                 .ledgerWriteAccess(owner: ledgerIdentifier)
             }
-            ItemCountStatusToolbarItem(count: items.count)
         }
+        .incomesItemCount(items.count)
         .toolbar {
             CreateItemToolbarContent()
         }

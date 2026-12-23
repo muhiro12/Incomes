@@ -27,6 +27,10 @@ struct IncomesApp: App {
             standardContent
         }
         #if os(macOS)
+        .keyboardShortcut("n", modifiers: [.command, .shift])
+        .commands {
+            IncomesMacCommands()
+        }
         .defaultSize(width: IncomesLedgerLayout.windowWidth, height: IncomesLedgerLayout.windowHeight)
         #endif
     }

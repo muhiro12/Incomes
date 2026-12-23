@@ -16,3 +16,22 @@ struct ItemCountStatusToolbarItem: ToolbarContent {
         )
     }
 }
+
+extension View {
+    @ViewBuilder
+    func incomesItemCount(_ count: Int?) -> some View {
+        #if os(macOS)
+        if let count {
+            navigationSubtitle(ItemCountStatusToolbarItem.localizedText(count: count))
+        } else {
+            self
+        }
+        #else
+        toolbar {
+            if let count {
+                ItemCountStatusToolbarItem(count: count)
+            }
+        }
+        #endif
+    }
+}

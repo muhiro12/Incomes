@@ -49,6 +49,9 @@ private extension CreateItemButton {
                 .incomesProminentControlStyle()
         case .toolbar:
             createButton
+                #if os(macOS)
+                .keyboardShortcut("n")
+            #endif
         }
     }
 

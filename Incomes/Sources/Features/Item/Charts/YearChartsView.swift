@@ -29,15 +29,13 @@ struct YearChartsView: View {
         .listStyle(.grouped)
         #endif
         .navigationTitle(Text(date, format: .dateTime.year()))
-        .toolbar {
-            if let count = try? ItemQueryOperations.yearItemsCount(
+        .incomesItemCount(
+            try? ItemQueryOperations.yearItemsCount(
                 context: context,
                 date: date,
                 ledgerIdentifier: ledgerIdentifier
-            ) {
-                ItemCountStatusToolbarItem(count: count)
-            }
-        }
+            )
+        )
         .toolbar {
             CreateItemToolbarContent()
         }
