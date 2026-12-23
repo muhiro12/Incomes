@@ -5071,36 +5071,36 @@
         }
       }
     },
-    "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again." : {
+    "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again. Depending on its settings, the client may send your financial data to external services, including AI providers." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again."
+            "value" : "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again. Depending on its settings, the client may send your financial data to external services, including AI providers."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los clientes MCP autorizados pueden leer todos los libros, añadir, editar y eliminar movimientos y cambiar el nombre de los libros sin volver a pedir permiso."
+            "value" : "Los clientes MCP autorizados pueden leer todos los libros, añadir, editar y eliminar movimientos y cambiar el nombre de los libros sin volver a pedir permiso. Según su configuración, el cliente puede enviar tus datos financieros a servicios externos, incluidos proveedores de IA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les clients MCP autorisés peuvent lire tous les registres, ajouter, modifier et supprimer des opérations et renommer les registres sans autre confirmation."
+            "value" : "Les clients MCP autorisés peuvent lire tous les registres, ajouter, modifier et supprimer des opérations et renommer les registres sans autre confirmation. Selon ses réglages, le client peut transmettre vos données financières à des services externes, notamment à des fournisseurs d’IA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "許可したMCPクライアントは、追加の確認なしで全帳簿を読み取り、明細を追加・編集・削除し、帳簿名を変更できます。"
+            "value" : "許可したMCPクライアントは、追加の確認なしで全帳簿を読み取り、明細を追加・編集・削除し、帳簿名を変更できます。クライアントの設定によっては、帳簿の情報が外部のAIサービスなどに送信される場合があります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许的 MCP 客户端无需再次确认即可读取所有账本、添加、编辑和删除明细以及重命名账本。"
+            "value" : "允许的 MCP 客户端无需再次确认即可读取所有账本、添加、编辑和删除明细以及重命名账本。根据客户端的设置，你的财务数据可能会发送给外部服务，包括 AI 服务提供商。"
           }
         }
       }

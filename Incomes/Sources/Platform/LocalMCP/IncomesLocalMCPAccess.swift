@@ -28,7 +28,10 @@ final class IncomesLocalMCPAccess {
     }
 
     static let clientWarning = LocalizedStringResource(
-        "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again."
+        """
+        MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again. \
+        Depending on its settings, the client may send your financial data to external services, including AI providers.
+        """
     )
     private static let planRequired = LocalizedStringResource(
         """
