@@ -30,6 +30,12 @@ and rename ledgers without another prompt. The ledger creation compatibility war
 Revocation cannot undo completed writes or retrieve data sent to the client.
 Only allow clients you trust with all ledger data and their connected services.
 
+Client approval does not grant a subscription. The default ledger stays
+editable without the Monthly Plan. If the plan ends, existing additional
+ledgers remain readable. Attempts to create or change additional ledgers
+or write their items return a localized tool error (`isError: true`).
+Do not retry the write against the default ledger.
+
 ## Access and lifecycle
 
 The client starts a second instance of the same executable in stdio mode.
@@ -79,7 +85,8 @@ network entitlements or extensions. It checks the signature before launch,
 uses a temporary Codex home and requests no model turn. A fixture answers
 approval prompts. The host seeds three in-memory items on each launch.
 The test exercises discovery, denial, approval, item creation, single-item corrections and deletion, stale input, ledger
-rename, the ledger warning, invalidation of previous approvals, reconnection
+rename, the ledger warning, plan expiry on an open connection, invalidation
+of previous approvals, reconnection
 after host restart, expiry on an open connection using a simulated clock, revocation
 on an active connection and disabling access. It also checks that a direct
 Python client claiming to be Codex cannot connect. Run IDs isolate sample

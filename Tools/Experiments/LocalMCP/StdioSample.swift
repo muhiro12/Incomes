@@ -61,6 +61,9 @@ enum StdioSample {
         }
         UserDefaults.standard.register(defaults: [IncomesUserDefaultsKeys.Standard.isSubscribeOn.rawValue: true])
         try SampleDataOperations.seedAndSave(context: container.mainContext, profile: .minimal)
+        if mode == "lapse" {
+            _ = try LedgerOperations.create(context: container.mainContext, name: "Extra")
+        }
         let platform = IncomesPlatformEnvironmentFactory.make(
             modelContainer: container,
             platformMode: .preview,
@@ -106,6 +109,9 @@ enum StdioSample {
             switch command {
             case "expire":
                 clock.date.addTimeInterval(1)
+            case "lapse":
+                let key = IncomesUserDefaultsKeys.Standard.isSubscribeOn.rawValue
+                UserDefaults.standard.register(defaults: [key: false])
             case "revoke":
                 guard access.permissions.grants.count == 1, let client = access.permissions.grants.first?.client else {
                     return

@@ -134,7 +134,7 @@ def exercise(directory):
         Path(home, "config.toml").write_text(
             f'[mcp_servers.{SERVER}]\ncommand = {json.dumps(executable)}\nargs = ["--mcp"]\n'
         )
-        for mode in ("deny", "temporary", "expire", "allow", "resume"):
+        for mode in ("deny", "temporary", "expire", "allow", "lapse", "resume"):
             with subprocess.Popen([executable, "--host", run, mode], env=environment,
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as host:
                 def expect(event):
@@ -162,6 +162,8 @@ def exercise(directory):
                         run_codex(home, environment, "approved")
                         expect(b"prompt")
                         expect(b"ledger")
+                    elif mode == "lapse":
+                        run_codex(home, environment, "lapse", change_access=lambda: control(b"lapse"))
                     else:
                         run_codex(home, environment, "native", change_access=lambda: control(b"revoke"))
                         run_codex(home, environment, "declined")

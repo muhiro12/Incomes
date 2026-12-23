@@ -4799,6 +4799,40 @@
         }
       }
     },
+    "Creating or editing additional ledgers and their items requires the Monthly Plan. Check your subscription in Incomes settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating or editing additional ledgers and their items requires the Monthly Plan. Check your subscription in Incomes settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para crear o modificar libros adicionales y sus movimientos, necesitas el Monthly Plan. Consulta tu suscripción en los ajustes de Incomes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Monthly Plan est nécessaire pour créer ou modifier des registres supplémentaires et leurs écritures. Vérifiez votre abonnement dans les réglages d’Incomes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加の帳簿の作成や名前の変更、その帳簿での明細の追加・編集・削除には月間プランが必要です。Incomesの設定でサブスクリプションをご確認ください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建或修改额外账簿及其中的明细需要订阅 Monthly Plan。请在 Incomes 设置中查看订阅状态。"
+          }
+        }
+      }
+    },
     "Currency" : {
       "localizations" : {
         "en" : {

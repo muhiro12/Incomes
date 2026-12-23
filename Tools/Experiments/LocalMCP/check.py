@@ -154,15 +154,42 @@ def check_actions(send, thread_id, tools, mode, *, change_access=None):
         return
     ids = iter(range(4, 100))
 
-    def call(tool, args=None, error=None):
+    def call(tool, args=None, error=None, *, requires_plan=False):
         response = send("mcpServer/tool/call", {
             "threadId": thread_id, "server": SERVER, "tool": tool, "arguments": args or {},
         }, next(ids), expected_error=error)
+        if requires_plan:
+            message = ("Creating or editing additional ledgers and their items requires the Monthly Plan. "
+                       "Check your subscription in Incomes settings.")
+            if response.get("isError") is not True or response["content"] != [{"type": "text", "text": message}]:
+                raise RuntimeError(f"Missing subscription error for {tool}")
+            return
         if error is None:
             if response.get("isError"):
                 raise RuntimeError(f"Tool failed: {tool}")
             return json.loads(response["content"][0]["text"])
 
+    if mode == "lapse":
+        ledgers = call("get_ledgers")
+        extra, = [ledger["id"] for ledger in ledgers if ledger["name"] == "Extra"]
+        call("rename_ledger", {"ledger": "default", "name": "Extra"}, -32603)
+        item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Test"}
+        created = call("create_item", {**item, "ledger": extra})
+        target = {"item": created["id"], "revision": created["revision"]}
+        change_access()
+        call("create_ledger", {"name": "Other"}, requires_plan=True)
+        call("rename_ledger", {"ledger": extra, "name": "Renamed"}, requires_plan=True)
+        for tool in ("create_item", "create_and_show_item"):
+            call(tool, {**item, "ledger": extra}, requires_plan=True)
+        call("update_item", {**target, "income": "2"}, requires_plan=True)
+        call("delete_item", target, requires_plan=True)
+        if (call("get_ledgers") != ledgers or
+                call("get_items", {"date": item["date"], "ledger": extra}) != [created]):
+            raise RuntimeError("A denied write changed the additional ledger")
+        if call("create_item", item)["ledger"] != "default" or call("get_all_items_count") != 4:
+            raise RuntimeError("Subscription lapse blocked the default ledger or redirected a write")
+        print("Plan errors, read-only additional ledger and editable default ledger verified", flush=True)
+        return
     if mode == "expire":
         if call("get_all_items_count") != 3:
             raise RuntimeError("Timed grant was not usable before expiry")

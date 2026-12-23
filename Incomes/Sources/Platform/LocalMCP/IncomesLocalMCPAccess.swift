@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import MCP
+import MHPlatform
 import Observation
 import SwiftData
 import SwiftUI
@@ -28,6 +29,12 @@ final class IncomesLocalMCPAccess {
 
     static let clientWarning = LocalizedStringResource(
         "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again."
+    )
+    private static let planRequired = LocalizedStringResource(
+        """
+        Creating or editing additional ledgers and their items requires the Monthly Plan. \
+        Check your subscription in Incomes settings.
+        """
     )
     static let shared = IncomesLocalMCPAccess()
     private(set) var failed = false
@@ -162,7 +169,7 @@ final class IncomesLocalMCPAccess {
                 guard let self else {
                     throw CancellationError()
                 }
-                return try await .text(call(action, arguments: arguments, socket: socket))
+                return try await call(action, arguments: arguments, socket: socket)
             }
         }
         do {
@@ -210,7 +217,7 @@ final class IncomesLocalMCPAccess {
         _ action: IncomesMCPAction,
         arguments: [String: MCP.Value],
         socket: Int32
-    ) async throws -> String {
+    ) async throws -> CallTool.Result {
         try Task.checkCancellation()
         guard let platform, sessions[socket] != nil else {
             throw MCPError.invalidRequest("Connection closed.")
@@ -244,7 +251,7 @@ final class IncomesLocalMCPAccess {
         }
         do {
             return try await withTaskCancellationHandler {
-                try await task.value
+                try await .text(task.value)
             } onCancel: {
                 task.cancel()
             }
@@ -253,12 +260,25 @@ final class IncomesLocalMCPAccess {
         } catch is CancellationError {
             throw MCPError.invalidRequest("Access expired or the request was declined.")
         } catch {
+            if Self.requiresPlan(error) {
+                return .error(String(localized: Self.planRequired))
+            }
             throw MCPError.internalError("Incomes could not complete the operation. Check before retrying.")
         }
     }
 }
 
 private extension IncomesLocalMCPAccess {
+    static func requiresPlan(_ error: any Error) -> Bool {
+        // The item workflow keeps only the localized description. Match the exact
+        // operation failure, never a post-save step or an arbitrary error's text.
+        if let failure = error as? MHMutationWorkflowError {
+            return failure == .operation(LedgerError.premiumRequired.localizedDescription)
+        }
+        let ledgerError = (error as? IncomesIntentError)?.ledgerError ?? (error as? LedgerError)
+        return ledgerError == .premiumRequired
+    }
+
     static func requestApproval(_ prompt: Prompt) -> Decision {
         NSApp.activate()
         let alert = NSAlert()
