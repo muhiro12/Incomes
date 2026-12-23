@@ -15,9 +15,13 @@ struct IncomesMCPPermissions: Codable {
         }
     }
 
-    private struct Legacy: Decodable {
+    private enum CodingKeys: String, CodingKey {
+        case enabled
+        case grants = "itemEditingGrants"
+    }
+
+    private struct PreviousSettings: Decodable {
         let enabled: Bool
-        let clients: [IncomesMCPClient]
     }
 
     #if DEBUG
@@ -37,11 +41,9 @@ struct IncomesMCPPermissions: Codable {
         if let stored = try? decoder.decode(Self.self, from: data) {
             return stored
         }
-        // Build 756 stored only permanent approvals. Keep timed grants out of its client list.
-        guard let legacy = try? decoder.decode(Legacy.self, from: data), legacy.enabled else {
-            return Self()
-        }
-        return Self(enabled: true, grants: legacy.clients.map { Grant(client: $0, expiresAt: nil) })
+        // Earlier prompts did not authorize editing or deletion. Keep only the switch.
+        let previous = try? decoder.decode(PreviousSettings.self, from: data)
+        return Self(enabled: previous?.enabled == true)
     }
 
     func save(to file: URL) throws {

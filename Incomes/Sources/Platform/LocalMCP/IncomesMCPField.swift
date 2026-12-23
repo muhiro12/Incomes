@@ -7,6 +7,9 @@ struct IncomesMCPField {
     private static let lastYear = 9_999
     private static let minimumGroupSize = 3
 
+    static let item = string("item", "Exact item ID from this store")
+    static let revision = string("revision", "Revision returned with this item. Read it again if it changed.")
+    static let priority = integer("priority", ItemFormInput.priorityRange, optional: true)
     static let date = string("date", "Local calendar day, YYYY-MM-DD")
     static let content = string("content")
     static let income = string("income", "Decimal string in the current currency")
@@ -31,6 +34,10 @@ struct IncomesMCPField {
     let name: String
     let schema: [String: MCP.Value]
     let required: Bool
+
+    var optional: Self {
+        Self(name, schema: schema, optional: true)
+    }
 
     private init(_ name: String, schema: [String: MCP.Value], optional: Bool = false) {
         self.name = name

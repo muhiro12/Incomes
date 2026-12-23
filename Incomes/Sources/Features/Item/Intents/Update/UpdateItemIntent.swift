@@ -1,73 +1,93 @@
 import AppIntents
+import Foundation
 import MHPlatform
 import SwiftData
 
 struct UpdateItemIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Update Item", table: "AppIntents")
-    static let isDiscoverable = false
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Item")
     var item: ItemEntity
     @Parameter(title: "Date", kind: .date)
-    var date: Date
+    var date: Date?
     @Parameter(title: "Content")
-    var content: String
+    var content: String?
     @Parameter(title: "Income")
-    var income: IntentCurrencyAmount
+    var income: IntentCurrencyAmount?
     @Parameter(title: "Outgo")
-    var outgo: IntentCurrencyAmount
+    var outgo: IntentCurrencyAmount?
     @Parameter(title: "Category")
-    var category: String
-    @Parameter(title: "Priority", default: 0, inclusiveRange: (0, 10)) // swiftlint:disable:this no_magic_numbers
-    var priority: Int
-    @Parameter(title: "Scope", default: .thisItem)
-    var scope: ItemMutationScopeIntentValue
+    var category: String?
+    @Parameter(title: "Priority", inclusiveRange: (0, 10)) // swiftlint:disable:this no_magic_numbers
+    var priority: Int?
 
     @Dependency var modelContainer: ModelContainer
     @Dependency var notificationService: NotificationService
     @Dependency var logging: MHLoggingBootstrap
 
-    @MainActor private var formInput: ItemFormInput {
-        ItemIntentFormInputSupport.formInput(
+    @MainActor
+    func perform() async throws -> some ReturnsValue<ItemEntity> {
+        try await perform {
+            let details = try item.confirmationDetails(in: modelContainer.mainContext)
+            try await requestConfirmation(
+                dialog: "Update only this item? It will leave any repeating series. \(details)"
+            )
+        }
+    }
+
+    @MainActor
+    func perform(confirm: (() async throws -> Void)?) async throws -> some ReturnsValue<ItemEntity> {
+        let context = modelContainer.mainContext
+        let target = try item.reviewedItem(in: context)
+        let input = try updatedInput(for: target.model)
+        try await confirm?()
+        try Task.checkCancellation()
+        try validateCurrency()
+        let saved = try await ItemFormSaveCoordinator.save(
+            scope: .thisItem,
+            context: context,
+            item: target.model,
+            formInputData: input,
+            dependencies: mutationDependencies,
+            reviewedScope: target.review
+        )
+        guard let saved else {
+            throw ItemError.entityConversionFailed
+        }
+        return .result(value: saved)
+    }
+
+    @MainActor
+    private func updatedInput(for model: Item) throws -> ItemFormInput {
+        try validateCurrency()
+        let input = ItemFormInput(
+            editing: model,
             date: date,
             content: content,
-            income: income,
-            outgo: outgo,
+            income: income?.amount,
+            outgo: outgo?.amount,
             category: category,
             priority: priority
         )
+        try input.validate()
+        guard !Calendar.current.isDate(input.date, inSameDayAs: item.date)
+                || input.content != item.content || input.income != item.income || input.outgo != item.outgo
+                || input.storedCategory != (item.category ?? "") || input.priority != item.priority else {
+            throw ItemError.noItemChanges
+        }
+        return input
     }
 
     @MainActor
-    func perform() async throws -> some ReturnsValue<ItemEntity> {
-        try await perform(reviewedScope: nil)
-    }
-
-    @MainActor
-    func perform(reviewedScope: ItemEditScopeReview?) async throws -> some ReturnsValue<ItemEntity> {
-        try ItemIntentFormInputSupport.validate(
-            formInput: formInput,
-            income: income,
-            outgo: outgo,
-            parameters: .init(
-                content: $content,
-                income: $income,
-                outgo: $outgo,
-                priority: $priority
-            )
-        )
-
-        let context = modelContainer.mainContext
-        let model = try item.model(in: context)
-        try await ItemFormSaveCoordinator.save(
-            scope: scope.scope,
-            context: context,
-            item: model,
-            formInputData: formInput.assigning(to: model.ledgerIdentifier),
-            dependencies: mutationDependencies,
-            reviewedScope: reviewedScope
-        )
-        return .result(value: try ItemEntity.make(from: model))
+    private func validateCurrency() throws {
+        let code = IncomesCurrencyPreference.preferredCurrencyCode()
+        if let income, income.currencyCode != code {
+            throw $income.needsValueError()
+        }
+        if let outgo, outgo.currencyCode != code {
+            throw $outgo.needsValueError()
+        }
     }
 }
 

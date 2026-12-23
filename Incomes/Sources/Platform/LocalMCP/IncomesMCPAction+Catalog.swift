@@ -1,7 +1,8 @@
 extension IncomesMCPAction {
     static var catalog: [Self] {
         let actions: [Self] = [
-            .openIncomes, .openLedger, .createItem, .getAllItemsCount, .getItems, .getNextItemContent,
+            .openIncomes, .openLedger, .createItem, .updateItem, .deleteItem,
+            .getAllItemsCount, .getItems, .getNextItemContent,
             .getNextItemDate, .getNextItem, .getNextItemNetIncome, .getNextItems, .getPreviousItemContent,
             .getPreviousItemDate, .getPreviousItem, .getPreviousItemNetIncome, .getPreviousItems,
             .getRepeatItemsCount, .getYearItemsCount, .createAndShowItem, .showCharts, .showItems,

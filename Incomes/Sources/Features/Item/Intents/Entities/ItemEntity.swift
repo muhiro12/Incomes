@@ -115,3 +115,26 @@ extension ItemEntity {
         return model
     }
 }
+
+extension ItemEntity {
+    @MainActor
+    func reviewedItem(in context: ModelContext) throws -> (model: Item, review: ItemEditScopeReview) {
+        let model = try model(in: context)
+        guard model.ledgerIdentifier == ledgerIdentifier, model.repeatID == repeatID,
+              model.localDate == date, model.content == content, model.income == income,
+              model.outgo == outgo, model.category?.name == category, model.priority == priority else {
+            throw ItemMutationError.targetsChanged
+        }
+        return (model, try ItemEditScopeReview(context: context, item: model, scope: .thisItem))
+    }
+
+    @MainActor
+    func confirmationDetails(in context: ModelContext) throws -> String {
+        guard let ledger = try LedgerIntentSupport.entities(context: context).first(where: { ledger in
+            ledger.identifier == ledgerIdentifier
+        }) else {
+            throw LedgerError.invalidIdentifier
+        }
+        return "\(ledger.name) · \(date.stringValue(.yyyyMMMd)) · \(content) · \(netIncome.asCurrency)"
+    }
+}

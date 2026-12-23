@@ -152,9 +152,9 @@ class RunnerTests(unittest.TestCase):
     def test_catalog_never_calls_tools(self):
         send = Mock()
         tools = public_tools()
-        self.assertIn("create_item", tools)
+        self.assertTrue({"create_item", "update_item", "delete_item"} <= tools)
         check_actions(send, "client", tools, "catalog")
-        for name in ("update_item", "delete_item", "import_data", "export_data", "search_items", "search_tags"):
+        for name in ("update_items", "delete_items", "import_data", "export_data", "search_items", "search_tags"):
             with self.subTest(name=name), self.assertRaises(RuntimeError):
                 check_actions(send, "client", tools | {name}, "catalog")
         send.assert_not_called()

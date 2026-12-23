@@ -37,7 +37,7 @@ struct IncomesMCPSettingsView: View {
                 Text("Couldn’t update MCP settings. Try again.")
             }
             VStack(alignment: .leading) {
-                Text("MCP clients can read all ledgers, add items and rename ledgers without asking again.")
+                Text(IncomesLocalMCPAccess.clientWarning)
                 if !access.permissions.grants.isEmpty {
                     Text("Turning off MCP revokes access for all clients.")
                 }

@@ -1,4 +1,5 @@
 import AppIntents
+import CryptoKit
 import Foundation
 import MCP
 
@@ -8,7 +9,7 @@ enum IncomesMCPOutput {
     }
 
     static func item(_ item: ItemEntity) -> MCP.Value {
-        [
+        var fields: [String: MCP.Value] = [
             "id": .string(item.id),
             "date": date(item.date),
             "content": .string(item.content),
@@ -20,6 +21,20 @@ enum IncomesMCPOutput {
             "repeatID": .string(item.repeatID.uuidString),
             "ledger": .string(item.ledgerIdentifier.rawValue)
         ]
+        if let revision = revision(of: fields) {
+            fields["revision"] = .string(revision)
+        }
+        return .object(fields)
+    }
+
+    // A comparison token for the values a client read, never an access credential.
+    private static func revision(of fields: [String: MCP.Value]) -> String? {
+        var snapshot = fields
+        snapshot["currency"] = .string(IncomesCurrencyPreference.fileCurrency().effectiveCode)
+        guard let text = try? encode(.object(snapshot)) else {
+            return nil
+        }
+        return Data(SHA256.hash(data: Data(text.utf8))).base64EncodedString()
     }
 
     static func ledger(_ ledger: LedgerEntity) -> MCP.Value {

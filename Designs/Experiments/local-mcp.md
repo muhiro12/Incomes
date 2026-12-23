@@ -22,10 +22,11 @@ default. It uses a Unix domain socket in the app sandbox and opens no TCP port.
 The 24 hours start at approval. Reconnecting, restarting or using a tool
 does not extend that time. The first tool call after expiry asks again,
 even over the same connection. Expiry does not interrupt a call already
-authorized. Existing approvals from build 756 remain permanent until revoked.
+authorized. Upgrading from a version without item editing keeps the MCP
+switch but drops all prior approvals. Each client must be approved again.
 
-An approved client can read all ledgers, add items and rename ledgers without
-another prompt. The ledger creation compatibility warning still applies.
+An approved client can read all ledgers, create, edit and delete items,
+and rename ledgers without another prompt. The ledger creation compatibility warning still applies.
 Revocation cannot undo completed writes or retrieve data sent to the client.
 Only allow clients you trust with all ledger data and their connected services.
 
@@ -48,11 +49,21 @@ driving an approved client can use that client's access. The sandbox does
 not grant general inspection of another process's file descriptors.
 
 Only explicitly registered, discoverable App Intents appear. Hidden
-operations such as deletion, file export and applying an import are excluded.
+operations such as file export and applying an import are excluded.
 Use IDs from the open store, local dates as YYYY-MM-DD and decimal strings
 in the current currency. Omit the optional ledger to use the default.
 Tool annotations inform client approval policies. The app serializes
 operations. Check the resulting state before retrying an interrupted write.
+
+### Editing an individual item
+
+Pass the returned `id` as `item` and its matching `revision` to `update_item`
+or `delete_item`. Read the record again if it changed. Supply only fields
+to change. Editing a repeating entry detaches that occurrence. Deletion
+removes one occurrence. Neither tool accepts a list, a scope or a change
+of ledger. Both are marked destructive. Shortcuts requires system
+authentication and confirmation for these two actions. MCP uses the
+client grant and leaves per-call approval to the client.
 
 ## Test without opening the installed app
 
@@ -67,8 +78,8 @@ The runner builds a separate, sandboxed Mac app without app groups, iCloud,
 network entitlements or extensions. It checks the signature before launch,
 uses a temporary Codex home and requests no model turn. A fixture answers
 approval prompts. The host seeds three in-memory items on each launch.
-The test exercises discovery, denial, approval, item creation, ledger
-rename, the ledger warning, migration of previous approvals, reconnection
+The test exercises discovery, denial, approval, item creation, single-item corrections and deletion, stale input, ledger
+rename, the ledger warning, invalidation of previous approvals, reconnection
 after host restart, expiry on an open connection using a simulated clock, revocation
 on an active connection and disabling access. It also checks that a direct
 Python client claiming to be Codex cannot connect. Run IDs isolate sample

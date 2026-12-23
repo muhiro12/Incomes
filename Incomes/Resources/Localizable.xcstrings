@@ -3266,6 +3266,40 @@
         }
       }
     },
+    "Change at least one item field." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change at least one item field."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia al menos un campo del movimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiez au moins un champ de l’opération."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明細の項目を1つ以上変更してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请至少更改明细中的一个字段。"
+          }
+        }
+      }
+    },
     "Change Filters" : {
       "localizations" : {
         "en" : {
@@ -4867,6 +4901,40 @@
         }
       }
     },
+    "Delete this item? %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this item? %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este movimiento? %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette opération ? %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この明細を削除しますか？ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除此明细吗？%@"
+          }
+        }
+      }
+    },
     "In iOS Settings, go to Notifications > Incomes and turn on Allow Notifications." : {
       "localizations" : {
         "en" : {
@@ -4901,36 +4969,36 @@
         }
       }
     },
-    "MCP clients can read all ledgers, add items and rename ledgers without asking again." : {
+    "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MCP clients can read all ledgers, add items and rename ledgers without asking again."
+            "value" : "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los clientes MCP autorizados pueden leer todos los libros, añadir movimientos y cambiar el nombre de los libros sin volver a pedir permiso."
+            "value" : "Los clientes MCP autorizados pueden leer todos los libros, añadir, editar y eliminar movimientos y cambiar el nombre de los libros sin volver a pedir permiso."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les clients MCP autorisés peuvent lire tous les registres, ajouter des opérations et renommer les registres sans autre confirmation."
+            "value" : "Les clients MCP autorisés peuvent lire tous les registres, ajouter, modifier et supprimer des opérations et renommer les registres sans autre confirmation."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "許可したMCPクライアントは、追加の確認なしで全帳簿の読み取り、明細の追加、帳簿名の変更ができます。"
+            "value" : "許可したMCPクライアントは、追加の確認なしで全帳簿を読み取り、明細を追加・編集・削除し、帳簿名を変更できます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "允许的 MCP 客户端无需再次确认即可读取所有账本、添加明细和重命名账本。"
+            "value" : "允许的 MCP 客户端无需再次确认即可读取所有账本、添加、编辑和删除明细以及重命名账本。"
           }
         }
       }
@@ -19674,6 +19742,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "类型"
+          }
+        }
+      }
+    },
+    "Update only this item? It will leave any repeating series. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update only this item? It will leave any repeating series. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Actualizar solo este movimiento? Si se repite, se separará de la serie. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier uniquement cette opération ? Si elle se répète, elle sera retirée de la série. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この明細のみを更新しますか？ 繰り返しの場合はグループから外れます。%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要仅更新此明细吗？如果该明细属于重复系列，它将从系列中分离。%@"
           }
         }
       }

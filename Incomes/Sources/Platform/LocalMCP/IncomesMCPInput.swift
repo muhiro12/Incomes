@@ -62,6 +62,22 @@ struct IncomesMCPInput {
         }
     }
 
+    var currentItem: ItemEntity {
+        get throws {
+            let identifier = try string(.item)
+            guard let model = try ItemQueryOperations.item(context: context, encodedIdentifier: identifier) else {
+                throw Self.invalid
+            }
+            let entity = try ItemEntity.make(from: model)
+            guard entity.id == identifier,
+                  case .object(let fields) = IncomesMCPOutput.item(entity),
+                  fields["revision"]?.stringValue == (try string(.revision)) else {
+                throw MCPError.invalidParams("Item changed. Read it again before editing.")
+            }
+            return entity
+        }
+    }
+
     var tag: TagEntity {
         get throws {
             let identifier = try string(.tag)

@@ -66,7 +66,9 @@ public enum ItemUpdateOperations {
             scope: scope
         )
 
-        TagMutationOperations.deleteUnused(tags: snapshot.tagsToCleanup)
+        try ItemMutationSupport.removeUnusedTags(
+            snapshot.tagsToCleanup, afterChanging: snapshot.updatedIDs, context: context
+        )
         return updateOutcome(
             snapshot: snapshot,
             affectedItems: affectedItems,

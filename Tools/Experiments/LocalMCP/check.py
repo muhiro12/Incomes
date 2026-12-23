@@ -178,6 +178,7 @@ def check_actions(send, thread_id, tools, mode, *, change_access=None):
     if mode == "approved":
         for name, read_only, destructive in (
             ("get_ledger_balance", True, None), ("create_item", False, False),
+            ("update_item", False, True), ("delete_item", False, True),
             ("rename_ledger", False, True), ("show_items", False, False),
         ):
             hints = tools[name]["annotations"]
@@ -187,10 +188,38 @@ def check_actions(send, thread_id, tools, mode, *, change_access=None):
                 raise RuntimeError(f"Unexpected annotations for {name}")
         call("create_ledger", {"name": "Declined"}, -32600)
         item = {"date": "2026-04-03", "income": "1", "outgo": "0", "category": "Test", "content": "Test"}
-        call("create_item", item)
+        created = call("create_item", item)
         call("rename_ledger", {"ledger": "default", "name": "Sample"})
         if call("get_all_items_count") != 4 or call("get_ledgers")[0]["name"] != "Sample":
             raise RuntimeError("The approved writes did not round-trip")
+        target = {"item": created["id"], "revision": created["revision"]}
+        call("update_item", {**target, "scope": "allItems", "income": "3"}, -32602)
+        call("delete_item", {"item": created["id"]}, -32602)
+        changed = call("update_item", {**target, "priority": 3, "category": "Shared"})
+        edited = {"item": changed["id"], "revision": changed["revision"]}
+        call("update_item", {**target, "income": "7"}, -32602)
+        call("delete_item", target, -32602)
+        corrected = call("update_item", {**edited, "income": "123.45"})
+        if (corrected["id"] != created["id"] or corrected["revision"] == changed["revision"]
+                or corrected["income"] != "123.45" or corrected["priority"] != 3 or corrected["category"] != "Shared"
+                or any(corrected[key] != item[key] for key in ("date", "content", "outgo"))):
+            raise RuntimeError("Single-field correction changed other values")
+        survivor = call("create_item", {**item, "category": "Shared"})
+        if call("delete_item", {"item": corrected["id"], "revision": corrected["revision"]}) is not True:
+            raise RuntimeError("Deletion failed")
+        if call("get_items", {"date": item["date"]}) != [survivor]:
+            raise RuntimeError("Wrong same-day item or relationship changed")
+        series = call("create_item", {**item, "repeatCount": 3})
+        repeat = {"repeatID": series["repeatID"]}
+        selected = {"item": series["id"], "revision": series["revision"]}
+        call("update_item", selected, -32602)
+        call("update_item", {**selected, "income": "1"}, -32602)
+        if call("get_repeat_items_count", repeat) != 3:
+            raise RuntimeError("Unchanged input detached an occurrence")
+        detached = call("update_item", {**selected, "outgo": "2"})
+        if detached["repeatID"] == series["repeatID"] or call("get_repeat_items_count", repeat) != 2:
+            raise RuntimeError("The edit did not detach exactly one occurrence")
+        print("Single-item edits, repeat scope, stale and bulk rejection and shared-tag deletion passed", flush=True)
         return
     balance = call("get_ledger_balance", {"ledger": "default"})
     if not Decimal(balance["amount"]).is_finite() or not balance["currencyCode"]:

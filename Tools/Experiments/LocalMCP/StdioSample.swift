@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import MHPlatform
 import SwiftData
 import SwiftUI
 
@@ -67,6 +68,7 @@ enum StdioSample {
         )
         access.configure(platform)
         if mode == "deny" {
+            try await verifyCancelledIntents(platform)
             try verifyFailedRevocation(file.appendingPathExtension("blocked"))
             guard !access.enabled else {
                 return
@@ -124,16 +126,71 @@ enum StdioSample {
         }
     }
 
+    private static func verifyCancelledIntents(_ platform: IncomesPlatformEnvironment) async throws {
+        let container = platform.modelContainer
+        let context = container.mainContext
+        guard let model = try ItemQueryOperations.items(context: context).first else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        let item = try ItemEntity.make(from: model)
+        let update = UpdateItemIntent()
+        update.modelContainer = container
+        update.notificationService = platform.notificationService
+        update.logging = platform.logging
+        update.item = item
+        update.content = "Cancelled change"
+        do {
+            _ = try await update.perform { throw CancellationError() }
+            throw CocoaError(.fileWriteUnknown)
+        } catch is CancellationError {
+            _ = try item.reviewedItem(in: ModelContext(container))
+        }
+        let deletion = DeleteItemIntent()
+        deletion.modelContainer = container
+        deletion.notificationService = platform.notificationService
+        deletion.logging = platform.logging
+        deletion.item = item
+        do {
+            _ = try await deletion.perform { throw CancellationError() }
+            throw CocoaError(.fileWriteUnknown)
+        } catch is CancellationError {
+            _ = try item.reviewedItem(in: ModelContext(container))
+        }
+        let initialCount = try ItemQueryOperations.allItemsCount(context: context)
+        do {
+            _ = try await deletion.perform {
+                _ = try ItemDeletionOperations.deleteAndSaveWithOutcome(context: context, item: model)
+            }
+            throw CocoaError(.fileWriteUnknown)
+        } catch let error as MHMutationWorkflowError {
+            guard error == .operation(ItemMutationError.targetsChanged.localizedDescription),
+                  try ItemQueryOperations.allItemsCount(context: context) == initialCount - 1 else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        }
+        guard !context.hasChanges else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+    }
+
     private static func verifyFailedRevocation(_ file: URL) throws {
         let client = IncomesMCPClient(identifier: "fixture", team: "SAMPLETEAM")
-        let legacy: [String: Any] = [
-            "enabled": true,
-            "clients": [["identifier": client.identifier, "team": client.team]]
+        let identity = ["identifier": client.identifier, "team": client.team]
+        let previous: [[String: Any]] = [
+            ["enabled": true, "clients": [identity]],
+            ["enabled": true, "grants": [["client": identity], ["client": identity, "expiresAt": Date.distantFuture]]]
         ]
-        try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0).write(to: file)
+        for settings in previous {
+            try PropertyListSerialization.data(fromPropertyList: settings, format: .binary, options: 0).write(to: file)
+            let migrated = IncomesMCPPermissions.load(from: file)
+            guard migrated.enabled, migrated.grants.isEmpty else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+        }
+        let approved = IncomesMCPPermissions(enabled: true, grants: [.init(client: client, expiresAt: nil)])
+        try approved.save(to: file)
         let access = IncomesLocalMCPAccess(file: file)
-        guard access.permissions.enabled,
-              access.permissions.grants == [.init(client: client, expiresAt: nil)] else {
+        guard access.permissions.grants == approved.grants else {
             throw CocoaError(.fileReadCorruptFile)
         }
         try FileManager.default.removeItem(at: file)

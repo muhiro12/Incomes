@@ -26,6 +26,9 @@ final class IncomesLocalMCPAccess {
         case allowFor24Hours
     }
 
+    static let clientWarning = LocalizedStringResource(
+        "MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again."
+    )
     static let shared = IncomesLocalMCPAccess()
     private(set) var failed = false
     private(set) var permissions: IncomesMCPPermissions
@@ -261,9 +264,7 @@ private extension IncomesLocalMCPAccess {
         let alert = NSAlert()
         switch prompt {
         case .client(let client):
-            let warning = String(
-                localized: "MCP clients can read all ledgers, add items and rename ledgers without asking again."
-            )
+            let warning = String(localized: clientWarning)
             let team = String(localized: "Team ID")
             alert.messageText = String(localized: "Allow this MCP client?")
             alert.informativeText = "\(client.identifier)\n\(team)  \(client.team)\n\n\(warning)"

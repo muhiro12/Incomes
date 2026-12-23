@@ -7,13 +7,15 @@ enum ItemDeleteCoordinator {
         context: ModelContext,
         item: Item,
         notificationService: NotificationService,
-        logger: MHLogger
+        logger: MHLogger,
+        reviewedItem: ItemEditScopeReview? = nil
     ) async throws {
         try await delete(
             context: context,
             items: [item],
             notificationService: notificationService,
-            logger: logger
+            logger: logger,
+            reviewedItem: reviewedItem
         )
     }
 
@@ -22,7 +24,8 @@ enum ItemDeleteCoordinator {
         context: ModelContext,
         items: [Item],
         notificationService: NotificationService,
-        logger: MHLogger
+        logger: MHLogger,
+        reviewedItem: ItemEditScopeReview? = nil
     ) async throws {
         guard !items.isEmpty else {
             logSkippedDelete(logger: logger)
@@ -40,7 +43,8 @@ enum ItemDeleteCoordinator {
                 context: context,
                 items: items,
                 notificationService: notificationService,
-                logger: logger
+                logger: logger,
+                reviewedItem: reviewedItem
             )
             logger.notice(
                 "item_delete.completed",
@@ -73,16 +77,19 @@ private extension ItemDeleteCoordinator {
         context: ModelContext,
         items: [Item],
         notificationService: NotificationService,
-        logger: MHLogger
+        logger: MHLogger,
+        reviewedItem: ItemEditScopeReview?
     ) async throws {
         try await IncomesMutationWorkflow.checkUpdateRequirement()
         _ = try await MHMutationWorkflow.runThrowing(
             name: deleteWorkflowName(for: items),
             operation: {
-                try LedgerMutationAccess.requireEditing(Set(items.map(\.ledgerIdentifier)))
+                let owners = reviewedItem?.records.map(\.ledgerIdentifier) ?? items.map(\.ledgerIdentifier)
+                try LedgerMutationAccess.requireEditing(Set(owners))
                 return try ItemDeletionOperations.deleteAndSaveWithOutcome(
                     context: context,
-                    items: items
+                    items: items,
+                    reviewedItem: reviewedItem
                 )
             },
             adapter: ItemMutationAdapterFactory.makeForDelete(

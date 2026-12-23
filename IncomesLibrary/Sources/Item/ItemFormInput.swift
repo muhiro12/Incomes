@@ -36,6 +36,7 @@ public struct ItemFormInput: Equatable {
     /// Priority value entered as text.
     public let priorityText: String
     private let amountLocale: Locale?
+    private var originalCategory: String?
 
     /// True when all form values pass `validate()`.
     public var isValid: Bool {
@@ -59,7 +60,7 @@ public struct ItemFormInput: Equatable {
 
     /// Category value normalized for persistence.
     public var storedCategory: String {
-        CategoryNameSupport.normalizedStoredName(
+        originalCategory ?? CategoryNameSupport.normalizedStoredName(
             forUserInput: category
         )
     }
@@ -108,6 +109,31 @@ public struct ItemFormInput: Equatable {
             ledgerIdentifier: ledgerIdentifier,
             locale: locale
         )
+    }
+
+    /// Applies only supplied fields to one stored entry. Preserve legacy category names
+    /// verbatim when omitted, even if they match a localized label for uncategorized items.
+    public init(
+        editing item: Item,
+        date: Date?,
+        content: String?,
+        income: Decimal?,
+        outgo: Decimal?,
+        category: String?,
+        priority: Int?
+    ) {
+        self.init(
+            date: date ?? item.localDate,
+            content: content ?? item.content,
+            income: income ?? item.income,
+            outgo: outgo ?? item.outgo,
+            category: category ?? item.category?.name ?? "",
+            priority: priority ?? item.priority,
+            ledgerIdentifier: item.ledgerIdentifier
+        )
+        if category == nil {
+            originalCategory = item.category?.name
+        }
     }
 
     /// Creates an item form input snapshot from a draft.

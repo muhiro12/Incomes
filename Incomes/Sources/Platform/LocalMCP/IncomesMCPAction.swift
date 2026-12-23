@@ -23,6 +23,7 @@ struct IncomesMCPAction {
     let isDiscoverable: Bool
     let name: String
     let title: LocalizedStringResource
+    let detail: String?
     let fields: [IncomesMCPField]
     let access: Access
     let execute: @MainActor (IncomesMCPInput) async throws -> MCP.Value
@@ -32,7 +33,7 @@ struct IncomesMCPAction {
         let required = fields.filter(\.required).map { MCP.Value.string($0.name) }
         return .init(
             name: name,
-            description: String(localized: title),
+            description: [String(localized: title), detail].compactMap(\.self).joined(separator: ". "),
             inputSchema: [
                 "type": "object",
                 "properties": .object(properties),
@@ -48,9 +49,11 @@ struct IncomesMCPAction {
         _ intent: Intent.Type,
         _ fields: [IncomesMCPField],
         _ access: Access,
+        detail: String? = nil,
         execute: @escaping @MainActor (IncomesMCPInput) async throws -> MCP.Value
     ) {
         self.name = name
+        self.detail = detail
         isDiscoverable = intent.isDiscoverable
         title = intent.title
         self.fields = fields
