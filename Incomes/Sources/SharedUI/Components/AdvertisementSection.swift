@@ -21,38 +21,35 @@ struct AdvertisementSection: View {
 
     #if os(iOS)
     @State private var prefersHouseAd = Int.random(in: 0..<Self.houseAdInterval) == 0
-    @State private var requestFailed = false
     #endif
 
     var body: some View {
         if !isSubscribeOn, appRuntime.premiumStatus == .inactive {
             #if os(iOS)
-            if appRuntime.canDisplayAds,
-               let unit = appRuntime.configuration.nativeAdUnitID,
-               !requestFailed, !(prefersHouseAd && promotion != nil) {
-                NativeAdvertisementSection(unit: unit, layout: layout) {
-                    requestFailed = true
+            if appRuntime.canDisplayAds {
+                if prefersHouseAd, let promotion {
+                    houseSection(promotion)
+                } else {
+                    NativeAdvertisementSection(layout: layout)
                 }
-            } else if appRuntime.adsConsentStatus != .pending {
-                houseSection
             }
             #else
-            houseSection
-            #endif
-        }
-    }
-
-    @ViewBuilder private var houseSection: some View {
-        if let promotion {
-            Section {
-                HouseAdView(offer: promotion)
+            if let promotion {
+                houseSection(promotion)
             }
+            #endif
         }
     }
 
     init(_ layout: MHNativeAdLayout, promotion: HouseAd? = nil) {
         self.layout = layout
         self.promotion = promotion
+    }
+
+    private func houseSection(_ promotion: HouseAd) -> some View {
+        Section {
+            HouseAdView(offer: promotion)
+        }
     }
 }
 

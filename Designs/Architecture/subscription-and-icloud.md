@@ -58,8 +58,8 @@ An inactive subscription keeps the default ledger editable and additional
 ledgers readable/exportable under `LedgerAccessOperations`.
 
 `AdvertisementSection` hides all ads until the runtime reports an inactive
-subscription and the saved subscription flag is off. Network ads additionally
-require `canDisplayAds`, which includes consent eligibility. There is no
+subscription and the saved subscription flag is off. On iOS, network ads and
+bundled promotions also require `canDisplayAds`, which checks consent. There is no
 app-owned StoreKit refresh loop or second entitlement verifier.
 
 ## Manual apply feasibility assessment
