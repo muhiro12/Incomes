@@ -9,7 +9,7 @@ struct ItemContentShareView: View {
     @Environment(\.locale)
     private var locale
 
-    // The descriptor shorthand fixes .standard and bypasses scene-injected defaults.
+    // The descriptor shorthand bypasses scene-injected defaults.
     @AppStorage(MHPreferenceDescriptors().currencyCode.storageKey)
     private var currencyCode = ""
 
@@ -31,7 +31,7 @@ struct ItemContentShareView: View {
             }
         }
         .navigationTitle("Item Content")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done", systemImage: "checkmark") {

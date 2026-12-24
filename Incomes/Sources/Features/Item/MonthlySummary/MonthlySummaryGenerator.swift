@@ -10,7 +10,7 @@ import FoundationModels
 import MHPlatform
 import SwiftData
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum MonthlySummaryGenerator {
     private static let maximumNarrativeResponseTokens = 220
 
@@ -113,7 +113,7 @@ enum MonthlySummaryGenerator {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension MonthlySummaryGenerator {
     struct GenerationRuntime {
         let date: Date

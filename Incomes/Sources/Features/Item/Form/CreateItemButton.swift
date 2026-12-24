@@ -37,7 +37,6 @@ extension CreateItemButton: View {
             .sheet(isPresented: $isCreateSheetPresented) {
                 ItemFormNavigationView(mode: .create)
                     .environment(nil as Item?)
-                    .incomesSheetPresentation()
             }
     }
 }
@@ -50,6 +49,9 @@ private extension CreateItemButton {
                 .incomesProminentControlStyle()
         case .toolbar:
             createButton
+                #if os(macOS)
+                .keyboardShortcut("n")
+            #endif
         }
     }
 

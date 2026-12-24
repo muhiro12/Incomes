@@ -84,6 +84,24 @@ enum ItemMutationSupport {
         }
     }
 
+    static func removeUnusedTags(
+        _ candidates: [Tag],
+        afterChanging changedIDs: Set<PersistentIdentifier>,
+        context: ModelContext
+    ) throws {
+        // Cached inverse relationships may omit entries saved by another writer.
+        // The fresh reader still sees our pre-save links, so exclude just the items being changed.
+        let reader = ModelContext(context.container)
+        let unique = Dictionary(grouping: candidates, by: \.id).compactMap(\.value.first)
+        for tag in unique where TagQueryOperations.isOrphan(tag: tag) {
+            if let stored = try TagQueryOperations.getByPersistentID(context: reader, persistentID: tag.id),
+               TagQueryOperations.referencingItems(for: stored).contains(where: { !changedIDs.contains($0.id) }) {
+                continue
+            }
+            TagMutationOperations.delete(tag: tag)
+        }
+    }
+
     static func cleanupCandidateTags(from items: [Item]) -> [Tag] {
         items.flatMap { item in
             (item.tags ?? []).filter { tag in

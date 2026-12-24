@@ -7,6 +7,12 @@ struct AssignUnassignedItemsIntent: AppIntent {
     // Keep recovery choices in the app until the system review experience is defined.
     static let isDiscoverable = false
 
+    static let warning = LocalizedStringResource(
+        """
+            Assign the selected unassigned items to this ledger and recalculate its affected balances?
+            """
+    )
+
     static var parameterSummary: some ParameterSummary {
         Summary {
             \.$items
@@ -15,22 +21,27 @@ struct AssignUnassignedItemsIntent: AppIntent {
     }
 
     @Parameter(title: "Items")
-    private var items: [ItemEntity]
+    var items: [ItemEntity]
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity
+    var ledger: LedgerEntity
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var notificationService: NotificationService
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var notificationService: NotificationService
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        try await perform {
+            try await requestConfirmation(dialog: .init(Self.warning))
+        }
+    }
+
+    @MainActor
+    func perform(confirm: () async throws -> Void) async throws -> some IntentResult {
         let identifiers = try IncomesIntentError.perform {
             try Set(items.map { try PersistentIdentifierCoder.decode($0.id) })
         }
-        try await requestConfirmation(dialog: """
-            Assign the selected unassigned items to this ledger and recalculate its affected balances?
-            """)
+        try await confirm()
         try await LedgerIntentSupport.checkMutationAllowed()
         let outcome = try IncomesIntentError.perform {
             try LedgerMutationAccess.requireEditing([ledger.identifier])

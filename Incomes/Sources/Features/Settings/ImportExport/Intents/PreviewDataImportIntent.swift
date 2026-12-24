@@ -12,11 +12,11 @@ struct PreviewDataImportIntent: AppIntent {
     }
 
     @Parameter(title: "File", supportedContentTypes: [.json])
-    private var file: IntentFile
+    var file: IntentFile
     @Parameter(title: "Import Policy", default: .merge)
-    private var policy: ImportDataPolicyIntentValue
+    var policy: ImportDataPolicyIntentValue
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() async throws -> some ReturnsValue<String> {

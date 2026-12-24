@@ -30,17 +30,23 @@ struct ZoomableChartSection<Preview: View, Detail: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(title))
             .accessibilityHint(Text("Open expanded chart"))
-            .fullScreenCover(isPresented: $isDetailPresented) {
-                ZoomableChartDetailPresentation(
-                    title: title,
-                    transitionID: transitionID,
-                    transitionNamespace: transitionNamespace,
-                    detail: detail
-                )
-            }
+            #if os(macOS)
+            .sheet(isPresented: $isDetailPresented) { expandedChart.incomesSheetPresentation(sizing: .page) }
+            #else
+            .fullScreenCover(isPresented: $isDetailPresented) { expandedChart }
+            #endif
         } else {
             preview()
         }
+    }
+
+    private var expandedChart: some View {
+        ZoomableChartDetailPresentation(
+            title: title,
+            transitionID: transitionID,
+            transitionNamespace: transitionNamespace,
+            detail: detail
+        )
     }
 
     init(

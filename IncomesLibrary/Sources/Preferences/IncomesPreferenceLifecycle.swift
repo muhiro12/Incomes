@@ -3,10 +3,17 @@ import MHPlatformCore
 
 /// Coordinates preference migration and cleanup for Incomes-owned preference descriptors.
 public enum IncomesPreferenceLifecycle {
+    /// Keep the logging toggle in the same domain as its session snapshots.
+    public static let diagnosticMode = MHBoolPreferenceDescriptor(
+        storageKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey,
+        defaultSelection: .incomes,
+        default: MHBoolPreferenceDescriptor.diagnosticMode.defaultValue
+    )
+
     /// Persistent state descriptor used by the shared preference lifecycle service.
     public static let migrationStateDescriptor = MHPreferenceMigrationStateDescriptor(
         storageKey: IncomesUserDefaultsKeys.Standard.preferenceMigrationState.rawValue,
-        defaultSelection: .standard
+        defaultSelection: .incomes
     )
 
     /// Complete current storage allowlist and migration-state slot for app startup.
@@ -54,7 +61,7 @@ private extension IncomesPreferenceLifecycle {
         let appDescriptors: [any MHStorageDescriptorProtocol] = [
             descriptors.isSubscribeOn,
             descriptors.isICloudOn,
-            MHBoolPreferenceDescriptor.diagnosticMode,
+            diagnosticMode,
             descriptors.allowsUnverifiedEditing,
             descriptors.readAnnouncementIDs,
             descriptors.announcementNotifications,
@@ -65,10 +72,13 @@ private extension IncomesPreferenceLifecycle {
             IncomesLogSnapshotStorage.descriptors.current,
             IncomesLogSnapshotStorage.descriptors.previous
         ]
+        guard MHUserDefaultsSelection.incomes == .standard else {
+            return appDescriptors
+        }
         let externalDescriptors = storeKitStorageKeys.map { storageKey in
             MHRawStorageDescriptor(
                 storageKey: storageKey,
-                defaultSelection: .standard
+                defaultSelection: .incomes
             )
         }
         return appDescriptors + externalDescriptors

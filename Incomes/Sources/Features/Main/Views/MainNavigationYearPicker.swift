@@ -45,5 +45,6 @@ struct MainNavigationYearPicker: View {
             }
             .foregroundStyle(Color.primary)
         }
+        .menuIndicator(.hidden)
     }
 }

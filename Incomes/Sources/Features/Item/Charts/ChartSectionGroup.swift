@@ -5,14 +5,10 @@
 //  Created by Hiromu Nakano on 2024/06/03.
 //
 
-import MHPlatform
 import SwiftData
 import SwiftUI
 
 struct ChartSectionGroup {
-    @AppStorage(\.isSubscribeOn)
-    private var isSubscribeOn
-
     private let descriptor: ItemFetchDescriptor
     private let yearScopedDate: Date?
     private let ledgerIdentifier: LedgerIdentifier
@@ -34,9 +30,7 @@ extension ChartSectionGroup: View {
     var body: some View {
         BalanceChartSection(descriptor)
         IncomeAndOutgoChartSection(descriptor)
-        if !isSubscribeOn {
-            AdvertisementSection(.media)
-        }
+        AdvertisementSection(.media, promotion: yearScopedDate == nil ? nil : .cookle)
         if let date = yearScopedDate {
             CategoryChartSection(yearScopedTo: date, ledgerIdentifier: ledgerIdentifier)
         } else {

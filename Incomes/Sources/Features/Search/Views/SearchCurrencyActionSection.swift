@@ -12,7 +12,7 @@ struct SearchCurrencyActionSection: View {
     var body: some View {
         if isVisible {
             Section {
-                if #available(iOS 26.0, *) {
+                if #available(iOS 26.0, macOS 26.0, *) {
                     actionButton
                         .listRowInsets(actionRowInsets)
                         .listRowBackground(Color.clear)

@@ -11,10 +11,8 @@ struct LedgerManagementView: View {
     private var context
     @Environment(\.mhDesignMetrics)
     private var designMetrics
-    @Query(.tags(.ledgerMetadata))
-    private var metadata: [Tag]
-    @Query(.allLedgerItems())
-    private var items: [Item]
+    @Environment(\.workspaceLedgers)
+    private var ledgers
     @Binding var selectedIdentifier: String
     @State private var newName = ""
     @State private var errorMessage: String?
@@ -31,7 +29,7 @@ struct LedgerManagementView: View {
             creationSection
         }
         .navigationTitle("Manage Ledgers")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .sheet(isPresented: $isSubscriptionPresented) {
             SubscriptionSheet()
         }
@@ -127,12 +125,6 @@ struct LedgerManagementView: View {
         }
     }
 
-    private var ledgers: [LedgerRecord] {
-        _ = metadata.map(\.name)
-        _ = items.map(\.ledgerIdentifier)
-        return (try? LedgerOperations.ledgers(context: context)) ?? []
-    }
-
     private func ledgerLabel(_ ledger: LedgerRecord) -> some View {
         VStack(alignment: .leading) {
             Text(selectionTitle(ledger))
@@ -153,7 +145,8 @@ struct LedgerManagementView: View {
     private func prepareCreation() {
         do {
             try LedgerMutationAccess.requireCreation()
-            if ledgers.contains(where: { $0.id != .default }) {
+            let currentLedgers = try LedgerOperations.ledgers(context: context)
+            if currentLedgers.contains(where: { $0.id != .default && $0.isAvailable }) {
                 createLedger()
             } else {
                 isCompatibilityNoticePresented = true

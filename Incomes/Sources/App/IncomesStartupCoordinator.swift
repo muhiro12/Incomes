@@ -107,6 +107,9 @@ private extension IncomesStartupCoordinator {
     }
 
     func registerDependencies(_ platformEnvironment: IncomesPlatformEnvironment) {
+        #if os(macOS)
+        IncomesLocalMCPAccess.shared.configure(platformEnvironment)
+        #endif
         AppDependencyManager.shared.add {
             platformEnvironment.logging
         }

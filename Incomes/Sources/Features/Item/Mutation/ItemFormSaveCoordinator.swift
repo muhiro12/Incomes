@@ -43,6 +43,7 @@ enum ItemFormSaveCoordinator {
     }
 
     @MainActor
+    @discardableResult
     static func save(
         scope: ItemMutationScope,
         context: ModelContext,
@@ -51,7 +52,7 @@ enum ItemFormSaveCoordinator {
         dependencies: ItemMutationWorkflowDependencies,
         review: ItemBalanceProjectionReview? = nil,
         reviewedScope: ItemEditScopeReview? = nil
-    ) async throws {
+    ) async throws -> ItemEntity? {
         let metadata = IncomesLogging.metadata(
             ("mode", "edit"),
             ("scope", scope.logValue),
@@ -67,32 +68,31 @@ enum ItemFormSaveCoordinator {
 
         do {
             try await IncomesMutationWorkflow.checkUpdateRequirement()
-            _ = try await MHMutationWorkflow.runThrowing(
+            let saved: ItemEntity? = try await MHMutationWorkflow.runThrowing(
                 name: mutationName(for: scope),
                 operation: {
-                    try updateOutcome(
+                    let outcome = try updateOutcome(
                         context: context,
                         item: item,
                         formInputData: formInputData,
                         scope: scope,
                         reviews: (review, reviewedScope)
                     )
+                    // Capture the intent result before asynchronous follow-ups can yield to another edit.
+                    return (outcome.followUpHints, reviewedScope == nil ? nil : ItemEntity(item))
                 },
                 adapter: ItemMutationAdapterFactory.makeForSave(
                     notificationService: dependencies.notificationService,
                     reviewLogger: dependencies.reviewLogger
                 ),
                 projection: .closures(
-                    afterSuccess: { outcome in
-                        outcome.followUpHints
-                    },
-                    returning: { _ in
-                        ()
-                    }
+                    afterSuccess: { $0.0 },
+                    returning: { $0.1 }
                 ),
                 onEvent: MHMutationWorkflowLogger(logger: dependencies.logger).onEvent()
             )
             dependencies.logger.notice("item_save.completed", metadata: metadata)
+            return saved
         } catch {
             dependencies.logger.error(
                 "item_save.failed",

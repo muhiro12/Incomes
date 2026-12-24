@@ -31,6 +31,7 @@ extension RepeatCountPicker: View {
             } label: {
                 Text("Repeat")
             }
+            #if os(iOS)
             .pickerStyle(WheelPickerStyle())
             .labelsHidden()
             .frame(
@@ -38,6 +39,9 @@ extension RepeatCountPicker: View {
                 height: Constants.wheelSize
             )
             .clipped()
+            #else
+            .labelsHidden()
+            #endif
         }
     }
 }

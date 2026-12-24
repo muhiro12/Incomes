@@ -14,15 +14,7 @@ public extension ItemUpdateOperations {
         reviewedScope: ItemEditScopeReview? = nil
     ) throws -> MutationOutcome {
         try ItemMutationSupport.performAndSave(context: context) {
-            if let reviewedScope {
-                let stored = try context.fetchFirst(
-                    .items(.idIs(reviewedScope.itemID), ledgerIdentifier: input.ledgerIdentifier)
-                )
-                guard let stored, stored === item,
-                      try ItemEditScopeReview(context: context, item: stored, scope: scope) == reviewedScope else {
-                    throw ItemMutationError.targetsChanged
-                }
-            }
+            try reviewedScope?.validate(context: context, item: item, scope: scope)
             return try updateWithOutcome(context: context, item: item, input: input, scope: scope)
         }
     }

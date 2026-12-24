@@ -118,7 +118,7 @@ struct SettingsMaintenanceList: View {
             Text("This will remove debug sample items and tags. Continue?")
         }
         .navigationTitle("Maintenance")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
     }
 }
 

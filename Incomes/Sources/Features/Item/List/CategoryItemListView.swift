@@ -5,7 +5,6 @@
 //  Created by Hiromu Nakano on 2025/07/09.
 //
 
-import MHPlatform
 import SwiftData
 import SwiftUI
 
@@ -20,9 +19,6 @@ struct CategoryItemListView {
     private var tag
     @Environment(IncomesTipController.self)
     private var tipController
-
-    @AppStorage(\.isSubscribeOn)
-    private var isSubscribeOn
 
     @State private var isRenameSheetPresented = false
     @State private var renamedTag: Tag?
@@ -44,12 +40,12 @@ extension CategoryItemListView: View {
                     yearString: yearString,
                     showsItemDetailTip: yearString == firstYearString
                 )
-                if !isSubscribeOn {
-                    AdvertisementSection(.media)
-                }
+                AdvertisementSection(.media, promotion: yearString == firstYearString ? .cookle : nil)
             }
         }
+        #if os(iOS)
         .listStyle(.grouped)
+        #endif
         .navigationTitle(currentTag.displayName)
         .tagEntityIdentifier(currentTag)
         .task(id: items.count) {
@@ -77,8 +73,8 @@ extension CategoryItemListView: View {
                     .ledgerWriteAccess(owner: ledgerIdentifier)
                 }
             }
-            ItemCountStatusToolbarItem(count: items.count)
         }
+        .incomesItemCount(items.count)
         .toolbar {
             CreateItemToolbarContent()
         }

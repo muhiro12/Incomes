@@ -27,6 +27,8 @@
 	<string>ca-app-pub-2619807738023307~1927328211</string>
 	<key>GADNativeAdValidatorEnabled</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is required to scan receipts.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

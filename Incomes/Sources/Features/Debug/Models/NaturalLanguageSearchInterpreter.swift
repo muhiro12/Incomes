@@ -2,7 +2,7 @@ import Foundation
 import FoundationModels
 import MHPlatform
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum NaturalLanguageSearchInterpreter {
     private static let maximumResponseTokens = 200
 
@@ -43,7 +43,7 @@ enum NaturalLanguageSearchInterpreter {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension NaturalLanguageSearchInterpreter {
     static func model(for locale: Locale) throws -> SystemLanguageModel {
         try FoundationModelAvailabilitySupport.defaultModel(

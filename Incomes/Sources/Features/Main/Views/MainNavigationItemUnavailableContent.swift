@@ -15,5 +15,8 @@ struct MainNavigationItemUnavailableContent: View {
                 }
             }
         }
+        #if os(macOS)
+        .incomesSheetPresentation()
+        #endif
     }
 }

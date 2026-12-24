@@ -5,7 +5,7 @@ struct GetUnassignedItemsIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Get Unassigned Items", table: "AppIntents")
     static let isDiscoverable = false
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<[ItemEntity]> {

@@ -161,6 +161,18 @@ public enum ItemSummaryOperations {
         try SummaryCalculator.monthlyTotals(for: items)
     }
 
+    /// Returns the amounts to present in separate income and outgo columns.
+    /// A zero opposite a nonzero amount is redundant; retain both when both are zero.
+    public static func itemAmountColumns(
+        income: Decimal,
+        outgo: Decimal
+    ) -> (income: Decimal?, outgo: Decimal?) {
+        (
+            income: income == .zero && outgo != .zero ? nil : income,
+            outgo: outgo == .zero && income != .zero ? nil : outgo
+        )
+    }
+
     /// Classifies net income for consistent colors, symbols, and labels.
     public static func netIncomePresentation(
         for netIncome: Decimal

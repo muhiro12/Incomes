@@ -12,8 +12,8 @@ struct DuplicateTagView: View {
     @Environment(\.modelContext)
     private var context
 
-    @Environment(\.horizontalSizeClass)
-    private var horizontalSizeClass
+    @Environment(\.incomesUsesCompactWidth)
+    private var usesCompactWidth
     @Query private var tags: [Tag]
 
     @State private var isMergeDialogPresented = false
@@ -59,7 +59,7 @@ extension DuplicateTagView {
             .scrollTargetLayout()
         }
         .scrollTargetBehavior(.viewAligned)
-        .background(Color(.systemGroupedBackground))
+        .background(Color.incomesGroupedBackground)
         .confirmationDialog(
             Text("Merge"),
             isPresented: $isMergeDialogPresented
@@ -148,7 +148,7 @@ private extension DuplicateTagView {
     }
 
     var visibleColumnCount: Int {
-        horizontalSizeClass == .regular
+        !usesCompactWidth
             ? Constants.regularVisibleColumnCount
             : Constants.compactVisibleColumnCount
     }

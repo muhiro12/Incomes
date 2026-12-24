@@ -13,7 +13,9 @@ struct ItemFormAmountRow: View {
                 TextField(text: $text) {
                     Text("0")
                 }
+                #if os(iOS)
                 .keyboardType(.decimalPad)
+                #endif
                 .focused(focusedField, equals: field)
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(isValid ? Color.primary : Color.red)

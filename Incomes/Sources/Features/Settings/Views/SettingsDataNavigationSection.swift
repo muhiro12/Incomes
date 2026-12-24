@@ -18,7 +18,7 @@ struct SettingsDataNavigationSection: View {
                     SettingsDataManagementSection(duplicateYearItems: duplicateYearItems)
                 }
                 .navigationTitle("Data Management")
-                .navigationBarTitleDisplayMode(.inline)
+                .incomesInlineNavigationTitle()
             } label: {
                 Label("Data Management", systemImage: "externaldrive")
             }

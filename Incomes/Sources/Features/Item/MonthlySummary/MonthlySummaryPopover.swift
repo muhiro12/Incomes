@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummaryPopover: View {
     private enum Constants {
         static let accessibilityPopoverIdealWidth: CGFloat = 360
@@ -60,7 +60,7 @@ struct MonthlySummaryPopover: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension MonthlySummaryPopover {
     var generationNotice: some View {
         VStack(alignment: .leading, spacing: designMetrics.spacing.inline) {

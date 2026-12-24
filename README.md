@@ -27,14 +27,14 @@ subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
 
 ## Targets
 
-- **Incomes** – the iOS app that drives the end-to-end experience with SwiftUI
+- **Incomes** – one SwiftUI app target for iOS, iPadOS and native macOS. It drives the end-to-end experience with SwiftUI
   views, SwiftData, and on-device services such as notifications, ads, and App
   Intents.
 - **Watch** – a watchOS companion that mirrors upcoming payments, settings, and
   read-only diagnostics while staying in sync with the phone via
   WatchConnectivity snapshots.
-- **Widgets** – a WidgetKit bundle that surfaces balances, upcoming
-  transactions, and monthly breakdowns on the Home Screen and StandBy.
+- **Widgets** – one WidgetKit bundle for iOS, iPadOS and macOS that surfaces
+  balances, upcoming transactions, and monthly breakdowns.
 - **IncomesLibrary** – the shared domain layer containing the SwiftData models,
   balance calculator, notification planner, and sync payloads used by every
   target.
@@ -98,8 +98,8 @@ records the platform products used by each target and the app's UI dependencies.
   uses Xcode 27.2 RC (27B48). Match local release verification to the actual
   toolchain used for the release candidate; project-format compatibility alone
   does not qualify a toolchain for release.
-- The app and widgets deploy to iOS 18 or later, and the watchOS companion
-  deploys to watchOS 11 or later.
+- The app and widgets deploy to iOS 18 or later. The watchOS companion
+  deploys to watchOS 11 or later. The native Mac build requires macOS 15 or later.
 - An Apple Developer account configured for App Groups, iCloud, StoreKit 2,
   notifications, and ads.
 - A device or simulator running iOS 26 or later with Foundation Models support
@@ -116,6 +116,8 @@ Follow these steps to run a local build:
 3. If you are shipping a fork with your own identifiers, update
    `IncomesLibrary/Sources/Persistence/AppGroup.swift`,
    `Incomes/Configurations/Incomes.entitlements`,
+   `Incomes/Configurations/IncomesMac.entitlements`,
+   `Incomes/Configurations/IncomesMacDebug.entitlements`,
    `Watch/Configurations/Watch.entitlements`,
    `Widgets/Configurations/Widgets.entitlements`, and
    `Incomes/Sources/Platform/IncomesMonetizationConfiguration.swift`.
@@ -123,6 +125,25 @@ Follow these steps to run a local build:
    an iOS 18 or later simulator or device. Use an iOS 26 or later destination
    when testing Foundation Models features. Enable the **Watch** and
    **Widgets** schemes if you want to test the companion experiences.
+
+### Native Mac development
+
+Choose the **Incomes** scheme, **My Mac** and **Debug**. Debug and Release
+use the same bundle ID and App Group. As on iOS, **Incomes (Debug)** opens
+`Incomes-Development.sqlite` with CloudKit disabled. Widgets read the matching
+file for their build. Sign both targets for the existing App Group.
+Mac Debug keeps app preferences in a dedicated defaults suite. It has no
+iCloud, push, associated domains or product URL registrations. System
+notifications are disabled in this configuration.
+Only the native Mac app includes [local MCP](Designs/Experiments/local-mcp.md).
+The opt-in stdio connection uses the open app. Its separate test host uses
+in-memory fixtures. Both platforms embed Widgets. Only iOS embeds Watch.
+
+The OS still sees the same app identity. Use the Xcode destination and
+configuration to choose the build. A local Release run or profiling
+session can access real data. Do not use it for fixture tests. Signing
+a distribution archive and validating the upgrade from Designed for iPad
+require separate qualification.
 
 ### Remote configuration
 
@@ -282,7 +303,7 @@ active integration's tool inventory:
 - Public library APIs, `*Operations`, shared sync or wire contracts, SwiftData
   schema, or adapter-facing contracts: also build the `Incomes` consumer scheme.
 - App compile checks: build `Incomes` on a discovered iOS Simulator.
-- Widgets changes: build `Widgets` on a discovered iOS Simulator.
+- Widgets changes: build `Widgets` on a discovered iOS Simulator and macOS.
 - Watch changes: build `Watch` on a discovered watchOS Simulator. Product
   linkage changes also need an `Incomes` embedding build; paired-device
   delivery remains separate runtime evidence.

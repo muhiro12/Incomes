@@ -33,6 +33,9 @@ struct IncomesStartupRecoveryView: View {
             NavigationStack {
                 DebugDiagnosticsView()
             }
+            #if os(macOS)
+            .incomesSheetPresentation()
+            #endif
         }
     }
 

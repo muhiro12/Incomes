@@ -12,12 +12,12 @@ struct GetTagYearStringsIntent: AppIntent {
     }
 
     @Parameter(title: "Tag")
-    private var tag: TagEntity
+    var tag: TagEntity
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<[String]> {

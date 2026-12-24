@@ -40,7 +40,7 @@ struct SettingsAdvancedListView: View {
             .accessibilityHint("Opens logs and read-only data inspection.")
         }
         .navigationTitle("Advanced")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
         .task {
             await Task.yield()
             model.loadStatus(context: context)

@@ -3,7 +3,7 @@ import FoundationModels
 // Each condition is an explicit choice, such as notStated or an empty list,
 // rather than an optional property. With optional properties the on-device
 // model filled every field and invented months and bounds.
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 @Generable(description: "Conditions that one request states for finding saved household finance items.")
 struct NaturalLanguageSearchInference: Sendable {
     @Generable
@@ -77,7 +77,7 @@ struct NaturalLanguageSearchInference: Sendable {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension NaturalLanguageSearchInference.AmountCondition {
     var extractionCondition: NaturalLanguageSearchExtraction.AmountCondition {
         .init(
@@ -88,7 +88,7 @@ private extension NaturalLanguageSearchInference.AmountCondition {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension NaturalLanguageSearchInference.Comparison {
     var extractionComparison: NaturalLanguageSearchExtraction.AmountComparison {
         switch self {
@@ -106,7 +106,7 @@ private extension NaturalLanguageSearchInference.Comparison {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension NaturalLanguageSearchInference.Target {
     var extractionTarget: NaturalLanguageSearchExtraction.AmountTarget {
         switch self {

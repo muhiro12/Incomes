@@ -12,7 +12,9 @@ struct SearchCurrencyFilterTextField: View {
         TextField(text: $value) {
             Text(title)
         }
+        #if os(iOS)
         .keyboardType(.numbersAndPunctuation)
+        #endif
         .submitLabel(.search)
         .foregroundStyle(isValid ? Color.primary : Color.red)
         .onSubmit(submitSearch)

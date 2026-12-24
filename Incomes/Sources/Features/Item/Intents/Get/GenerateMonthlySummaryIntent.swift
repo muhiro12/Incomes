@@ -2,7 +2,7 @@ import AppIntents
 import MHPlatform
 import SwiftData
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct GenerateMonthlySummaryIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Generate Monthly Summary", table: "AppIntents")
     static let isDiscoverable = false
@@ -15,13 +15,13 @@ struct GenerateMonthlySummaryIntent: AppIntent {
     }
 
     @Parameter(title: "Date", kind: .date)
-    private var date: Date
+    var date: Date
 
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
-    @Dependency private var logging: MHLoggingBootstrap
+    @Dependency var modelContainer: ModelContainer
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor var intentLogger: MHLogger {
         IncomesIntentLoggingSupport.appIntentLogger(

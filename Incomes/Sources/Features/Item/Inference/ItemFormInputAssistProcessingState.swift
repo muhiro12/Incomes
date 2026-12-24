@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum ItemFormInputAssistProcessingState {
     case applyingSuggestions
     case scanningImage

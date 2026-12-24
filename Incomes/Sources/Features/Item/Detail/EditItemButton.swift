@@ -41,7 +41,6 @@ extension EditItemButton: View {
         .accessibilityHint(Text("Opens the item form for editing."))
         .sheet(isPresented: $isEditSheetPresented) {
             ItemFormNavigationView(mode: .edit)
-                .incomesSheetPresentation()
         }
     }
 }

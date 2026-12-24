@@ -37,39 +37,29 @@ struct ItemEntity: AppEntity {
     let income: Decimal
     let outgo: Decimal
     let netIncome: Decimal
+    let category: String?
+    let priority: Int
+    let repeatID: UUID
+    let ledgerIdentifier: LedgerIdentifier
 
-    private init(
-        id: String,
-        date: Date,
-        content: String,
-        income: Decimal,
-        outgo: Decimal,
-        netIncome: Decimal
-    ) {
-        self.id = id
-        self.date = date
-        self.content = content
-        self.income = income
-        self.outgo = outgo
-        self.netIncome = netIncome
-    }
-}
-
-extension ItemEntity {
     init?(_ model: Item) {
         guard let encodedID = try? PersistentIdentifierCoder.encode(model.id) else {
             return nil
         }
-        self.init(
-            id: encodedID,
-            date: model.localDate,
-            content: model.content,
-            income: model.income,
-            outgo: model.outgo,
-            netIncome: model.netIncome
-        )
+        id = encodedID
+        date = model.localDate
+        content = model.content
+        income = model.income
+        outgo = model.outgo
+        netIncome = model.netIncome
+        category = model.category?.name
+        priority = model.priority
+        repeatID = model.repeatID
+        ledgerIdentifier = model.ledgerIdentifier
     }
+}
 
+extension ItemEntity {
     static func make(from model: Item) throws -> ItemEntity {
         guard let entity = ItemEntity(model) else {
             throw ItemError.entityConversionFailed
@@ -123,5 +113,28 @@ extension ItemEntity {
             throw ItemError.itemNotFound
         }
         return model
+    }
+}
+
+extension ItemEntity {
+    @MainActor
+    func reviewedItem(in context: ModelContext) throws -> (model: Item, review: ItemEditScopeReview) {
+        let model = try model(in: context)
+        guard model.ledgerIdentifier == ledgerIdentifier, model.repeatID == repeatID,
+              model.localDate == date, model.content == content, model.income == income,
+              model.outgo == outgo, model.category?.name == category, model.priority == priority else {
+            throw ItemMutationError.targetsChanged
+        }
+        return (model, try ItemEditScopeReview(context: context, item: model, scope: .thisItem))
+    }
+
+    @MainActor
+    func confirmationDetails(in context: ModelContext) throws -> String {
+        guard let ledger = try LedgerIntentSupport.entities(context: context).first(where: { ledger in
+            ledger.identifier == ledgerIdentifier
+        }) else {
+            throw LedgerError.invalidIdentifier
+        }
+        return "\(ledger.name) · \(date.stringValue(.yyyyMMMd)) · \(content) · \(netIncome.asCurrency)"
     }
 }

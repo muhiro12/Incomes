@@ -50,7 +50,9 @@ enum IncomesMutationWorkflow {
             IncomesWidgetReloader.reloadAllWidgets()
         },
         refreshWatchSnapshot: @escaping WatchSnapshotRefresher = {
+            #if os(iOS)
             PhoneWatchBridge.shared.requestSnapshotRefresh()
+            #endif
         }
     ) -> MHMutationAdapter<Set<MutationOutcome.FollowUpHint>> {
         .build { followUpHints in

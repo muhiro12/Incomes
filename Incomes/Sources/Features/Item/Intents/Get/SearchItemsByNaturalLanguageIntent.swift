@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 import SwiftData
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct SearchItemsByNaturalLanguageIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Search Items with Natural Language", table: "AppIntents")
     // The interpreter remains an experimental feature, including its Intent adapter.
@@ -16,11 +16,11 @@ struct SearchItemsByNaturalLanguageIntent: AppIntent {
     }
 
     @Parameter(title: "Search Request")
-    private var request: String
+    var request: String
     @Parameter(title: "Ledger")
-    private var ledger: LedgerEntity?
+    var ledger: LedgerEntity?
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() async throws -> some ReturnsValue<[ItemEntity]> {

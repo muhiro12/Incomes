@@ -2,14 +2,14 @@ import AppIntents
 import Foundation
 import MHPlatform
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct InferItemFormIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Infer Item Form", table: "AppIntents")
     static let isDiscoverable = false
 
     @Parameter(title: "Text")
-    private var text: String
-    @Dependency private var logging: MHLoggingBootstrap
+    var text: String
+    @Dependency var logging: MHLoggingBootstrap
 
     @MainActor
     func perform() async throws -> some ReturnsValue<ItemFormInference> {
@@ -23,7 +23,7 @@ struct InferItemFormIntent: AppIntent {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension InferItemFormIntent {
     @MainActor var intentLogger: MHLogger {
         IncomesIntentLoggingSupport.appIntentLogger(

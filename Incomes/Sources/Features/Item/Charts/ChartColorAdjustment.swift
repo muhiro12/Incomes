@@ -1,6 +1,5 @@
 import CoreGraphics
 import SwiftUI
-import UIKit
 
 enum ChartColorAdjustment {
     static func adjustedColor(_ color: Color, by percentage: Double) -> Color {
@@ -156,6 +155,17 @@ private extension ChartColorAdjustment {
             return components
         }
 
+        #if os(macOS)
+        guard let converted = NSColor(color).usingColorSpace(.sRGB) else {
+            return nil
+        }
+        return .init(
+            red: converted.redComponent,
+            green: converted.greenComponent,
+            blue: converted.blueComponent,
+            opacity: converted.alphaComponent
+        )
+        #else
         let uiColor = UIColor(color)
         var red: CGFloat = Constants.minimumUnit
         var green: CGFloat = Constants.minimumUnit
@@ -165,6 +175,7 @@ private extension ChartColorAdjustment {
             return nil
         }
         return .init(red: red, green: green, blue: blue, opacity: alpha)
+        #endif
     }
 
     static func srgbComponents(from cgColor: CGColor) -> SRGBComponents? {

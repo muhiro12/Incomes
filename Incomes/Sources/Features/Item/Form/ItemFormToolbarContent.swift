@@ -29,6 +29,7 @@ struct ItemFormToolbarContent: ToolbarContent {
             .disabled(!isValid)
             .accessibilityHint(Text(primaryActionAccessibilityHint))
         }
+        #if os(iOS)
         if focusedField == .content {
             ToolbarItem(placement: .keyboard) {
                 SuggestionButtonGroup(input: $content, type: .content, ledgerIdentifier: ledgerIdentifier)
@@ -39,5 +40,6 @@ struct ItemFormToolbarContent: ToolbarContent {
                 SuggestionButtonGroup(input: $category, type: .category, ledgerIdentifier: ledgerIdentifier)
             }
         }
+        #endif
     }
 }

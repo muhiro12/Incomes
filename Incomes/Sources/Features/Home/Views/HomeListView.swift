@@ -5,16 +5,12 @@
 //  Created by Hiromu Nakano on 2021/12/29.
 //
 
-import MHPlatform
 import SwiftData
 import SwiftUI
 
 struct HomeListView {
     @Environment(Tag.self)
     private var yearTag
-
-    @AppStorage(\.isSubscribeOn)
-    private var isSubscribeOn
 
     private let navigateToRoute: (IncomesRoute) -> Void
 
@@ -34,14 +30,14 @@ extension HomeListView: View {
                 yearName: yearTag.name,
                 navigateToRoute: navigateToRoute
             )
-            if !isSubscribeOn {
-                AdvertisementSection(.compact)
-            }
+            AdvertisementSection(.compact, promotion: .incomes)
             HomeSummarySection(
                 navigateToRoute: navigateToRoute
             )
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
+        #endif
         .navigationTitle(yearTag.displayName)
     }
 }

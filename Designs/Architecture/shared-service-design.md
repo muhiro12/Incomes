@@ -56,8 +56,13 @@ and widgets.
 - Native ad placements choose `MHNativeAdLayout.compact` or `.media`. The ad
   view takes the proposed row width and its natural height; the app owns the
   surrounding list section, padding, and any frame constraints.
-- Native ad placements use `canDisplayAds` so consent eligibility also controls
-  reserved space. Settings offers SDK privacy options when required.
+- iOS displays ads only when the MHPlatform runtime's `canDisplayAds` allows
+  it. Settings offers SDK privacy options when required.
+- A list can designate one placement for a bundled promotion. macOS shows
+  only these promotions. On iOS the placement chooses a promotion with a
+  probability of 10% per view identity. Other requests use the runtime's
+  `nativeAdView`. A failed network request does not change the selection.
+  Promotions use local assets and do not track impressions or clicks.
 - App and Watch startup run `IncomesPreferenceLifecycle.runSynchronously`
   before preference consumers. Its cleanup allowlist covers every
   app-owned standard-domain key, including both log snapshot slots, plus the
@@ -92,9 +97,10 @@ and widgets.
 ## MHDesign Adoption
 
 - `Incomes`, `Watch`, and `Widgets` adopt only the `MHDesign` product from
-  MHUI 2.6 or later.
+  MHUI 2.7 or later.
 - The app keeps native SwiftUI containers and its existing presentation styles.
-  Package updates do not opt the app into the full MHUI theme or chrome.
+  The `mhPresentation(.plain)` option applies to themed MHUI components.
+  Native lists and forms already use system styling without that dependency.
 - Every surface reads `MHDesignMetrics.standard`, the shared eight-point
   baseline, from the environment default. The app does not pin earlier
   package values; review affected layouts when MHDesign changes that baseline.

@@ -37,7 +37,7 @@ extension ContentRenameSheet {
                 affectedItemsSection
             }
             .navigationTitle("Rename")
-            .navigationBarTitleDisplayMode(.inline)
+            .incomesInlineNavigationTitle()
             .toolbar {
                 CategoryRenameToolbarContent(
                     canSave: !request.records.isEmpty && destination?.name == trimmedName,
@@ -127,7 +127,9 @@ extension ContentRenameSheet {
                 didRename(renamed)
                 dismiss()
                 IncomesWidgetReloader.reloadAllWidgets()
+                #if os(iOS)
                 PhoneWatchBridge.shared.requestSnapshotRefresh()
+                #endif
                 await IncomesMutationWorkflow.refreshNotificationSchedule(notificationService: notificationService)
             } catch {
                 loadDestination()

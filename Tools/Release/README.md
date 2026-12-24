@@ -183,9 +183,11 @@ Successful metadata validation does not authorize review submission or release.
    before each candidate and match local release verification to the actual
    Xcode version recorded for that candidate's Cloud build.
 3. Open a pull request from `develop` into `main`, record the exact candidate
-   commit, and share the release diff with the owner. Wait for the owner's review
-   and approval before merging. Do not create a separate candidate branch by
-   default. The PR can remain open while App Store review is pending.
+   commit, and share the release diff and its
+   [compatibility review](#compatibility-review) with the owner. Wait for the
+   owner's review and approval before merging. Do not create a separate
+   candidate branch by default. The PR can remain open while App Store review
+   is pending.
 4. Use Xcode Cloud to build, test, archive, and upload that candidate. Confirm
    the source SHA, required action results, and uploaded build number in the
    Cloud build record. Apogee does not build or upload app binaries.
@@ -222,6 +224,68 @@ Successful metadata validation does not authorize review submission or release.
 9. Once the release is complete, increment the next development version on
    `develop` using the existing version-commit convention. Keep that increment
    out of the completed release tag and `main` baseline.
+
+### Compatibility review
+
+Compare the previous published source tag with the exact candidate SHA, not
+the moving development branch. Use the full release diff for review and start
+the compatibility pass with the following narrower path inventory. Set
+`released` (published tag) and `candidate` (recorded SHA) before running it:
+
+```sh
+git diff --name-status "$released" "$candidate" -- \
+  ':(glob)**/Intents/**' \
+  IncomesLibrary/Sources/Persistence/ \
+  IncomesLibrary/Sources/Preferences/ \
+  IncomesLibrary/Sources/WatchSync/ \
+  IncomesLibrary/Sources/ImportExport/
+```
+
+Paths below are relative to `IncomesLibrary/Sources/` unless stated otherwise.
+
+| Contract | Review first |
+| --- | --- |
+| Saved Shortcuts and App Intents | App and feature `Intents/` directories: action and entity identities, parameters, results, and observable effects. |
+| Existing stores | `Persistence/IncomesSchemaV*.swift`, `IncomesSchemaMigrationPlan.swift` and container/migration code. Check the model changes they represent. |
+| Saved settings | `Preferences/`: stored keys, descriptors, domains, defaults, and lifecycle/migration behavior. |
+| Phone–Watch exchange | `WatchSync/`: request, reply, `ItemWire`, refresh signals, decoding and persistence behavior. |
+| Portable files | `ImportExport/`: review wire and restore decisions separately, as described below. |
+
+For `ImportExport/`, distinguish the roles without moving files:
+
+- **Format and readers:** `IncomesFile*.swift`, in particular the codec,
+  format/version definitions, value coding and older-format adapters. Look for
+  removed readers as well as changed fields and encodings.
+- **Restore semantics:** `ItemImport*.swift`, especially the comparer, match
+  keys, merge decisions, policies, balance planner and operations. Inspect
+  what records are kept, replaced or added, how they are owned, and what
+  happens to saved balances. A changed restore rule can affect compatibility
+  even when the serialized format is unchanged.
+- **Export preparation:** `ItemExport*.swift`, including priority planning.
+  Inspect whether the prepared file preserves the intended financial order;
+  a refactor that leaves the output and restore behavior unchanged needs no
+  separate format decision.
+
+Review related tests under `IncomesLibrary/Tests/Default/` in
+`Persistence/`, `Preferences/`, `WatchSync/`, `ImportExport/` and
+`Navigation/`, and the applicable historical files and stores in
+`Fixtures/`. Use the full diff to find contract changes outside the listed
+paths, such as shared Item ordering, ledger ownership, routes, or dependency
+updates. An unchanged path list alone does not prove compatibility.
+
+For example, the `6.0` to `6.1` diff deletes the old file reader types
+and adds an adapter for the 6.0 format; inspect the version/fixture tests to
+understand the retained compatibility. The `6.2` to `6.3` diff changes the
+import balance planner, export priority preparation, and Watch ordering without
+a new portable-file format version. Review the shared `ItemOrdering` change
+and the new import and Watch ordering tests as part of those contracts.
+
+In the release PR, call out affected contracts, the behavioral effect for
+existing data, saved shortcuts or older clients, applicable verification
+(including the released baseline where relevant), and any remaining gaps.
+Identify unchanged contracts only after reviewing their relevant diff. Keep
+compatibility decisions distinct from ordinary internal refactors and from
+successful compilation.
 
 No operation runs automatically from an app build or Git push in this package.
 Use Apogee's [adoption guide](https://github.com/muhiro12/Apogee/blob/1.8.0/docs/adoption.md)

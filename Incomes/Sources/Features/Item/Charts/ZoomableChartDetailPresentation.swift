@@ -10,19 +10,21 @@ struct ZoomableChartDetailPresentation<Detail: View>: View {
         NavigationStack {
             detail()
                 .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
+                .incomesInlineNavigationTitle()
                 .toolbar {
                     ToolbarItem {
                         CloseButton()
                     }
                 }
         }
+        #if os(iOS)
         .navigationTransition(
             .zoom(
                 sourceID: transitionID,
                 in: transitionNamespace
             )
         )
+        #endif
     }
 
     init(

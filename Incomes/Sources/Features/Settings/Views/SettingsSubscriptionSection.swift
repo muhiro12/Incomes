@@ -32,7 +32,9 @@ struct SettingsSubscriptionSection: View {
                 .popoverTip(subscriptionTip, arrowEdge: .top)
             }
         }
+        #if os(iOS)
         .manageSubscriptionsSheet(isPresented: $isPlanManagementPresented)
+        #endif
 
         #if !DEBUG
         SettingsICloudSection(
@@ -50,12 +52,14 @@ struct SettingsSubscriptionSection: View {
     }
 
     private func managePlan() {
-        if ProcessInfo.processInfo.isiOSAppOnMac {
-            if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-                openURL(url)
-            }
-        } else {
+        #if os(iOS)
+        if !ProcessInfo.processInfo.isiOSAppOnMac {
             isPlanManagementPresented = true
+            return
+        }
+        #endif
+        if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+            openURL(url)
         }
     }
 }

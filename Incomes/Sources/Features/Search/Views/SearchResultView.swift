@@ -61,9 +61,7 @@ extension SearchResultView {
             refineSearch: refineSearch
         )
         .navigationTitle("Results")
-        .toolbar {
-            ItemCountStatusToolbarItem(count: matchingItems.count)
-        }
+        .incomesItemCount(matchingItems.count)
         .toolbar {
             CreateItemToolbarContent()
         }

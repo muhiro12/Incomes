@@ -1,6 +1,6 @@
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct MonthlySummaryToolbarContent: ToolbarContent {
     @Environment(\.locale)
     private var locale
@@ -12,7 +12,7 @@ struct MonthlySummaryToolbarContent: ToolbarContent {
 
     var body: some ToolbarContent {
         if !currentItems.isEmpty, MonthlySummaryGenerator.canGenerate(locale: locale) {
-            ToolbarItem(id: "monthlySummary", placement: .topBarTrailing) {
+            ToolbarItem(id: "monthlySummary", placement: .incomesTrailing) {
                 MonthlySummaryToolbarButton(
                     date: date,
                     currentItems: currentItems,
@@ -21,9 +21,9 @@ struct MonthlySummaryToolbarContent: ToolbarContent {
                 .id(date)
                 .id(ledgerIdentifier)
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarSpacer(.fixed, placement: .incomesTrailing)
         }
-        ToolbarItem(id: "monthlySummaryCreateItem", placement: .topBarTrailing) {
+        ToolbarItem(id: "monthlySummaryCreateItem", placement: .incomesTrailing) {
             CreateItemButton(presentation: .toolbar)
         }
     }

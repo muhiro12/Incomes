@@ -1,3 +1,4 @@
+#if !os(macOS) || !DEBUG
 import Foundation
 import MHPlatform
 
@@ -18,6 +19,7 @@ enum IncomesAppGroupUserDefaultsCleanup {
 
 private extension IncomesAppGroupUserDefaultsCleanup {
     static let knownDescriptors: [MHRawStorageDescriptor] = [
-        IncomesIntentRouteStore.appGroupStorageDescriptor
+        IncomesIntentRouteStore.descriptor
     ]
 }
+#endif

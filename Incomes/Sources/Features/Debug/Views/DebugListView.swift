@@ -32,7 +32,9 @@ struct DebugListView: View {
             #endif
         }
         .navigationTitle("Debug")
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
+        #endif
         .toolbar {
             ToolbarItem {
                 CloseButton()

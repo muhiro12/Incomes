@@ -3,6 +3,7 @@ import Foundation
 
 /// Converts existing localized domain failures into messages delivered by Shortcuts.
 struct IncomesIntentError: Error, CustomLocalizedStringResourceConvertible {
+    let ledgerError: LedgerError?
     private let message: String
 
     var localizedStringResource: LocalizedStringResource {
@@ -10,6 +11,7 @@ struct IncomesIntentError: Error, CustomLocalizedStringResourceConvertible {
     }
 
     init(_ error: any Error) {
+        ledgerError = error as? LedgerError
         message = ErrorMessageOperations.message(from: error)
     }
 

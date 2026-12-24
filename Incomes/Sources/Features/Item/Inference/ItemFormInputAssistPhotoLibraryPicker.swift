@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistPhotoLibraryPicker: View {
     @Binding var selectedItem: PhotosPickerItem?
 
@@ -18,7 +18,7 @@ struct ItemFormInputAssistPhotoLibraryPicker: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistPhotoLibraryPicker {
     var accessibilityHint: Text {
         if isImportDisabled {

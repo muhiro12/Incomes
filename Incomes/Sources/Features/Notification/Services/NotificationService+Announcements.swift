@@ -1,11 +1,19 @@
 import MHPlatform
-import UIKit
+import SwiftUI
 import UserNotifications
 
 extension NotificationService {
     nonisolated static let reminderIdentifier = "incomes.announcement-reminder"
     static let reminderDateKey = "announcementDeliveryDate"
     static let idsKey = "announcementIDs"
+
+    private var isApplicationInBackground: Bool {
+        #if os(macOS)
+        !NSApplication.shared.isActive
+        #else
+        UIApplication.shared.applicationState == .background
+        #endif
+    }
 
     func announcementCandidates(at date: Date) -> [MHAnnouncement] {
         remoteConfiguration.announcements.reminderCandidates(
@@ -15,6 +23,9 @@ extension NotificationService {
     }
 
     func handleReminderTransition(departure: Date?) {
+        guard permitsSystemRequests else {
+            return
+        }
         if departure != nil {
             suppressActivationReview = false
             paymentPermissionTask?.cancel()
@@ -25,12 +36,14 @@ extension NotificationService {
         let previous = reminderTask
         reminderRevision += 1
         let revision = reminderRevision
+        #if os(iOS)
         if departure != nil, backgroundTask == .invalid {
             backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Announcement reminder") {
                 self.reminderTask?.cancel()
                 self.endReminderBackgroundTask()
             }
         }
+        #endif
         reminderTask = Task {
             await previous?.value
             defer {
@@ -47,10 +60,12 @@ extension NotificationService {
     }
 
     private func endReminderBackgroundTask() {
+        #if os(iOS)
         if backgroundTask != .invalid {
             UIApplication.shared.endBackgroundTask(backgroundTask)
             backgroundTask = .invalid
         }
+        #endif
     }
 
     private func replaceReminder(departure: Date?, transition: Date, ids: Set<String>, revision: Int) async {
@@ -69,7 +84,7 @@ extension NotificationService {
         )
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
         guard let departure, authorized, revision == reminderRevision, !Task.isCancelled,
-              UIApplication.shared.applicationState == .background else {
+              isApplicationInBackground else {
             return
         }
         let notices = announcementCandidates(at: departure).filter { ids.contains($0.id) }

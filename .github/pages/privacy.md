@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective December 2, 2026.
+Effective December 24, 2026.
 
 Incomes is a personal budget app provided by Hiromu Nakano. This policy
 describes how Incomes handles your information.
@@ -29,7 +29,41 @@ or generate a monthly summary.
 Incomes does not send receipt images, recognized text, budget records, prompts,
 or generated summaries to a developer-operated AI service.
 
+## Optional connections to other apps
+
+When you run an Incomes action in Shortcuts, the shortcut can use the results
+in later steps. Check the actions in a shortcut before running it with your
+financial records.
+
+Starting with Incomes 6.7, you can connect a Model Context Protocol (MCP)
+client on your Mac. MCP is off by default. While Incomes is open, a local
+client can list the available tools. Before it can use them, Incomes shows
+the client's signing identifier and developer Team ID and asks for permission.
+
+An approved client can read all your ledgers, including dates, descriptions,
+amounts, categories and balances. It can also add, edit or delete entries and
+rename ledgers without another prompt in Incomes, subject to your plan.
+If iCloud sync is on, changes can reach your other devices.
+
+The connection to Incomes is local. Depending on how the client works and
+how you configure it, the client may send financial information to an external
+service, including an AI provider. Check the client's settings and the
+provider's privacy and retention terms before granting access.
+
+You can grant access for 24 hours or until you revoke it. Incomes stores the
+permission and any expiration time locally on your Mac. Quitting Incomes
+ends the connection but keeps the permission. In **Settings → MCP**, remove
+an individual client or turn off MCP to revoke all permissions. Revoking
+access does not erase information a client has already received.
+
 ## Advertising and privacy messaging SDKs
+
+Starting with version 6.7, the free iOS and Mac apps can show promotions
+for the developer's apps. These promotions are bundled with Incomes.
+Incomes does not use your financial records to select them or track views
+or taps on them. The native Mac app shows only these local promotions.
+Opening a link takes you to the App Store or to X for support. Sharing
+an app link shares the App Store URL, without any financial records.
 
 The iOS app integrates the Google Mobile Ads SDK and the Google User Messaging
 Platform (UMP) SDK. When a premium subscription is inactive, the

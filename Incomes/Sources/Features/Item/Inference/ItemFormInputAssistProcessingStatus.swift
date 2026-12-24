@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistProcessingStatus: View {
     private enum Constants {
         static let progressTopPaddingRatio: CGFloat = 0.5
@@ -14,13 +14,21 @@ struct ItemFormInputAssistProcessingStatus: View {
 
     let state: ItemFormInputAssistProcessingState
 
+    private var processingBackground: Color {
+        #if os(macOS)
+        .init(nsColor: .controlBackgroundColor)
+        #else
+        .init(.tertiarySystemGroupedBackground)
+        #endif
+    }
+
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, designMetrics.layout.surface.compactInsetHorizontal)
             .padding(.vertical, designMetrics.layout.surface.compactInsetVertical)
             .background(
-                Color(.tertiarySystemGroupedBackground),
+                processingBackground,
                 in: RoundedRectangle(
                     cornerRadius: designMetrics.cornerRadius.surface,
                     style: .continuous
@@ -30,7 +38,7 @@ struct ItemFormInputAssistProcessingStatus: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistProcessingStatus {
     @ViewBuilder var content: some View {
         if dynamicTypeSize.isAccessibilitySize {

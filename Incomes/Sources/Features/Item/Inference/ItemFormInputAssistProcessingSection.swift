@@ -1,7 +1,7 @@
 import MHDesign
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistProcessingSection: View {
     @Environment(\.mhDesignMetrics)
     private var designMetrics
@@ -16,7 +16,7 @@ struct ItemFormInputAssistProcessingSection: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistProcessingSection {
     var rowInsets: EdgeInsets {
         .init(

@@ -38,7 +38,9 @@ private extension SettingsNotificationAmountThresholdRow {
             value: $thresholdAmount,
             format: .currency(code: currencyCode)
         )
+        #if os(iOS)
         .keyboardType(.decimalPad)
+        #endif
         .multilineTextAlignment(.trailing)
         .accessibilityLabel(Text("Notification amount threshold"))
     }

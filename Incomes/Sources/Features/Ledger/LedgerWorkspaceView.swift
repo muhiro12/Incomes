@@ -4,6 +4,8 @@ import SwiftUI
 
 /// Each window keeps its own book selection; switching never rewrites ownership.
 struct LedgerWorkspaceView: View {
+    private typealias LedgerLists = (inventory: [LedgerRecord], menu: [LedgerRecord])
+
     @Environment(IncomesRouteInbox.self)
     private var routeInbox
 
@@ -13,8 +15,14 @@ struct LedgerWorkspaceView: View {
     private var metadata: [Tag]
     @Query(.allLedgerItems())
     private var items: [Item]
+
+    #if os(macOS) && DEBUG
+    @State private var selectedIdentifier = "default"
+    #else
     @SceneStorage("LedgerWorkspace.selectedIdentifier")
     private var selectedIdentifier = "default"
+    #endif
+
     @State private var isManagementPresented = false
     @State private var showsManagementNotificationSettings = false
     @State private var showsUnassignedNotificationSettings = false
@@ -75,9 +83,10 @@ struct LedgerWorkspaceView: View {
     }
 
     @ViewBuilder
-    private func bookContent(identifier: LedgerIdentifier, result: Result<[LedgerRecord], Error>) -> some View {
+    private func bookContent(identifier: LedgerIdentifier, result: Result<LedgerLists, Error>) -> some View {
         switch result {
-        case .success(let ledgers):
+        case .success(let lists):
+            let ledgers = lists.menu
             let menu = LedgerSelectionMenu(
                 ledgers: ledgers,
                 selectedIdentifier: $selectedIdentifier,
@@ -110,8 +119,12 @@ struct LedgerWorkspaceView: View {
                             }
                         }
                 }
+                #if os(macOS)
+                .incomesSheetPresentation()
+                #endif
                 .notificationSettingsSheet(isPresented: $showsManagementNotificationSettings)
             }
+            .environment(\.workspaceLedgers, lists.inventory)
 
         case .failure(let error):
             ContentUnavailableView(
@@ -126,17 +139,19 @@ struct LedgerWorkspaceView: View {
         isManagementPresented = true
     }
 
-    private func loadLedgers() -> Result<[LedgerRecord], Error> {
+    private func loadLedgers() -> Result<LedgerLists, Error> {
         // Live queries invalidate this inventory when synced records or metadata change.
         _ = metadata.map(\.name)
         _ = items.map(\.ledgerIdentifier)
         return Result {
-            var ledgers = try LedgerOperations.ledgers(context: context)
+            let inventory = try LedgerOperations.ledgers(context: context)
+            // Only the switcher needs a placeholder for a missing selection.
+            var ledgers = inventory
             let selected = LedgerIdentifier(rawValue: selectedIdentifier)
             if !ledgers.contains(where: { $0.id == selected }) {
                 ledgers.append(try LedgerOperations.ledger(selected, context: context))
             }
-            return ledgers
+            return (inventory, ledgers)
         }
     }
 }

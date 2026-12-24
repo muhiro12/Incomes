@@ -167,7 +167,7 @@ extension ItemFormView {
                         .incomesSheetPresentation()
                 }
             case .assist:
-                if #available(iOS 26.0, *) {
+                if #available(iOS 26.0, macOS 26.0, *) {
                     NavigationStack {
                         ItemFormInputAssistView()
                     }
@@ -209,7 +209,7 @@ extension ItemFormView {
     }
 
     @ViewBuilder var inputAssistanceSection: some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             Section {
                 Button("Input Assistance", systemImage: "text.badge.plus", action: presentAssist)
             } footer: {

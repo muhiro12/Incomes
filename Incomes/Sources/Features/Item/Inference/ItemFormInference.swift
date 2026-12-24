@@ -4,7 +4,7 @@
 import AppIntents
 import Foundation
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInference: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation {
         .init(name: "Item Form Inference")

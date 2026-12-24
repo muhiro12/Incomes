@@ -57,7 +57,7 @@ public enum ItemDeletionOperations {
         for item in items {
             item.modelContext?.delete(item)
         }
-        TagMutationOperations.deleteUnused(tags: tagsToCleanup)
+        try ItemMutationSupport.removeUnusedTags(tagsToCleanup, afterChanging: deletedIDs, context: context)
         for (identifier, startDate) in datesByLedger {
             if let startDate {
                 try BalanceCalculator.calculate(in: context, after: startDate, ledgerIdentifier: identifier)

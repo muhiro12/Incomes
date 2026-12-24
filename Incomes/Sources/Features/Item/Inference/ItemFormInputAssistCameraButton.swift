@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistCameraButton: View {
     let isImportDisabled: Bool
     let openCamera: () -> Void
@@ -23,7 +23,7 @@ struct ItemFormInputAssistCameraButton: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemFormInputAssistCameraButton {
     var accessibilityHint: Text {
         if isImportDisabled {

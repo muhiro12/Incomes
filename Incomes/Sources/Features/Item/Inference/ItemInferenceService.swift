@@ -9,7 +9,7 @@ import Foundation
 import FoundationModels
 import MHPlatform
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum ItemInferenceService {
     static func inferForm(
         text: String,
@@ -64,7 +64,7 @@ enum ItemInferenceService {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 private extension ItemInferenceService {
     static func validated(_ result: ItemFormInferenceResult) throws -> ItemFormInferenceResult {
         try ItemFormInferenceOperations.validate(

@@ -122,19 +122,30 @@ private extension ListItemButton {
     }
 
     var accessibilityValueParts: [String] {
+        let amounts = ItemSummaryOperations.itemAmountColumns(
+            income: item.income,
+            outgo: item.outgo
+        )
         var parts = [
             String(
                 localized: "Date: \(accessibilityDateText)",
                 locale: locale
-            ),
-            String(
-                localized: "Income: \(item.income.currencyText(locale: locale))",
+            )
+        ]
+
+        if let income = amounts.income {
+            parts.append(String(
+                localized: "Income: \(income.currencyText(locale: locale))",
                 locale: locale
-            ),
-            String(
-                localized: "Outgo: \(item.outgo.minusCurrencyText(locale: locale))",
+            ))
+        }
+        if let outgo = amounts.outgo {
+            parts.append(String(
+                localized: "Outgo: \(outgo.minusCurrencyText(locale: locale))",
                 locale: locale
-            ),
+            ))
+        }
+        parts.append(contentsOf: [
             String(
                 localized: "Net income: \(item.netIncome.currencyText(locale: locale))",
                 locale: locale
@@ -144,7 +155,7 @@ private extension ListItemButton {
                     "Balance: \(balanceAccessibilityText)",
                 locale: locale
             )
-        ]
+        ])
 
         parts.append(netIncomeAccessibilityText)
 

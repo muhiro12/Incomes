@@ -2,10 +2,18 @@ import Foundation
 import MHPlatform
 
 enum IncomesIntentRouteStore {
-    static let appGroupStorageDescriptor = MHRawStorageDescriptor(
+    static let descriptor = MHRawStorageDescriptor(
         storageKey: IncomesUserDefaultsKeys.AppGroup.pendingDeepLinkURL.rawValue,
-        defaultSelection: .suite(AppGroup.id)
+        defaultSelection: selection
     )
 
-    static let shared = MHDeepLinkStore(key: appGroupStorageDescriptor)
+    static let shared = MHDeepLinkStore(key: descriptor)
+
+    private static var selection: MHUserDefaultsSelection {
+        #if os(macOS) && DEBUG
+        .incomes
+        #else
+        .suite(AppGroup.id)
+        #endif
+    }
 }

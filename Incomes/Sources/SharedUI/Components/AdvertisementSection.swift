@@ -5,47 +5,58 @@
 //  Created by Hiromu Nakano on 2022/01/17.
 //
 
-import MHDesign
 import MHPlatform
 import SwiftUI
 
-struct AdvertisementSection {
+struct AdvertisementSection: View {
+    private static let houseAdInterval = 10
+
     @Environment(MHAppRuntime.self)
     private var appRuntime
-    @Environment(\.mhDesignMetrics)
-    private var designMetrics
-    @State private var isAdVisible = false
+    @AppStorage(\.isSubscribeOn)
+    private var isSubscribeOn
+
     private let layout: MHNativeAdLayout
+    private let promotion: HouseAd?
 
-    init(_ layout: MHNativeAdLayout) {
-        self.layout = layout
-    }
-}
+    #if os(iOS)
+    @State private var prefersHouseAd = Int.random(in: 0..<Self.houseAdInterval) == 0
+    #endif
 
-extension AdvertisementSection: View {
     var body: some View {
-        if appRuntime.canDisplayAds {
-            Section {
-                appRuntime.nativeAdView(layout: layout)
-                    .onGeometryChange(for: Bool.self) { geometry in
-                        geometry.size.height > .zero
-                    } action: { isVisible in
-                        isAdVisible = isVisible
-                    }
-                    .padding(.horizontal, designMetrics.spacing.inline)
-                    .padding(.vertical, isAdVisible ? designMetrics.spacing.inline : .zero)
-                    .listRowInsets(.init())
-                    .listRowBackground(isAdVisible ? Color(uiColor: .secondarySystemGroupedBackground) : .clear)
-                    .listRowSeparator(.hidden)
+        if !isSubscribeOn, appRuntime.premiumStatus == .inactive {
+            #if os(iOS)
+            if appRuntime.canDisplayAds {
+                if prefersHouseAd, let promotion {
+                    houseSection(promotion)
+                } else {
+                    NativeAdvertisementSection(layout: layout)
+                }
             }
+            #else
+            if let promotion {
+                houseSection(promotion)
+            }
+            #endif
+        }
+    }
+
+    init(_ layout: MHNativeAdLayout, promotion: HouseAd? = nil) {
+        self.layout = layout
+        self.promotion = promotion
+    }
+
+    private func houseSection(_ promotion: HouseAd) -> some View {
+        Section {
+            HouseAdView(offer: promotion)
         }
     }
 }
 
 #Preview(traits: .modifier(IncomesSampleData())) {
     List {
-        AdvertisementSection(.media)
-        AdvertisementSection(.compact)
+        AdvertisementSection(.media, promotion: .cookle)
+        AdvertisementSection(.compact, promotion: .incomes)
     }
 }
 

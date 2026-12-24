@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 enum FoundationModelAvailabilitySupport {
     static func defaultModel<Failure: Error>(
         for locale: Locale,

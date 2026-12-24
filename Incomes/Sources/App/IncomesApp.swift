@@ -12,7 +12,9 @@ import SwiftData
 import SwiftUI
 import TipKit
 
+#if !os(macOS)
 @main
+#endif
 struct IncomesApp: App {
     @State private var startupCoordinator: IncomesStartupCoordinator?
 
@@ -22,16 +24,27 @@ struct IncomesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if let screenshotView {
-                screenshotView
-            } else {
-                appContent
-            }
-            #else
-            appContent
-            #endif
+            standardContent
         }
+        #if os(macOS)
+        .keyboardShortcut("n", modifiers: [.command, .shift])
+        .commands {
+            IncomesMacCommands()
+        }
+        .defaultSize(width: IncomesLedgerLayout.windowWidth, height: IncomesLedgerLayout.windowHeight)
+        #endif
+    }
+
+    @ViewBuilder private var standardContent: some View {
+        #if DEBUG
+        if let screenshotView {
+            screenshotView
+        } else {
+            appContent
+        }
+        #else
+        appContent
+        #endif
     }
 
     @ViewBuilder private var appContent: some View {
@@ -53,6 +66,9 @@ struct IncomesApp: App {
     @MainActor
     init() {
         #if DEBUG
+        #if os(macOS)
+        precondition(MHUserDefaultsSelection.incomes == .suite("Incomes.Development"))
+        #endif
         if IncomesScreenshotSupport.isEnabled {
             screenshotView = .init()
             _startupCoordinator = .init(wrappedValue: nil)
@@ -61,10 +77,16 @@ struct IncomesApp: App {
         screenshotView = nil
         #endif
 
+        #if os(macOS) && DEBUG
+        let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously(
+            preserving: [IncomesIntentRouteStore.descriptor]
+        )
+        #else
         let preferenceLifecycleOutcome = IncomesPreferenceLifecycle.runSynchronously(
             preserving: MHAdsConsentStorage.currentDescriptors()
         )
         IncomesAppGroupUserDefaultsCleanup.removeUnknownKeys()
+        #endif
 
         let preferenceStore = MHPreferenceStore()
         IncomesPreferenceLifecycle.initializeAnnouncementNotifications(in: preferenceStore)
@@ -88,7 +110,9 @@ struct IncomesApp: App {
                 startupLogger: startupLogger
             )
         )
+        #if !os(macOS) || !DEBUG
         IncomesShortcuts.updateAppShortcutParameters()
+        #endif
     }
 }
 

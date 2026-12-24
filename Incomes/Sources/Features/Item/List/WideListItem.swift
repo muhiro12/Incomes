@@ -23,6 +23,11 @@ struct WideListItem: View {
     private var item
 
     var body: some View {
+        let amounts = ItemSummaryOperations.itemAmountColumns(
+            income: item.income,
+            outgo: item.outgo
+        )
+
         HStack {
             Text(item.localDate, format: .dateTime.month().day())
                 .font(.subheadline)
@@ -33,17 +38,17 @@ struct WideListItem: View {
             TitleListItem()
             Divider()
             HStack {
-                Text(item.income.asCurrency)
+                Text(amounts.income?.asCurrency ?? "")
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: Constants.incomeColumnWidth, alignment: .trailing)
                 Divider()
-                Text(item.outgo.asMinusCurrency)
+                Text(amounts.outgo?.asMinusCurrency ?? "")
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: Constants.outgoColumnWidth, alignment: .trailing)
             }
-            .font(.footnote)
+            .font(IncomesLedgerLayout.amountFont)
             .lineLimit(1)
             .monospacedDigit()
             .foregroundStyle(.secondary)
@@ -55,6 +60,7 @@ struct WideListItem: View {
                 .frame(minWidth: Constants.balanceColumnWidth, alignment: .trailing)
                 .foregroundStyle((ledgerBalances[item.persistentModelID] ?? .zero) < .zero ? Color.red : Color.primary)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

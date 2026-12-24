@@ -31,7 +31,7 @@ struct SettingsNotificationsView: View {
             }
         }
         .navigationTitle("Push notification settings")
-        .navigationBarTitleDisplayMode(.inline)
+        .incomesInlineNavigationTitle()
     }
 }
 
@@ -57,10 +57,16 @@ private extension SettingsNotificationsView {
     }
 
     func openSystemSettings() {
+        #if os(macOS)
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+        #else
         guard let settingsURL = URL(string: UIApplication.openNotificationSettingsURLString) else {
             return
         }
         UIApplication.shared.open(settingsURL)
+        #endif
     }
 }
 

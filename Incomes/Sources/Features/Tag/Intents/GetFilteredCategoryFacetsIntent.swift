@@ -5,9 +5,9 @@ struct GetFilteredCategoryFacetsIntent: AppIntent {
     static let title: LocalizedStringResource = .init("Get Filtered Category Facets", table: "AppIntents")
 
     @Parameter(title: "Query")
-    private var query: String
+    var query: String
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() throws -> some ReturnsValue<[String]> {

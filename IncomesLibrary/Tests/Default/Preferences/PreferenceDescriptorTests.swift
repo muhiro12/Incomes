@@ -14,8 +14,8 @@ struct PreferenceDescriptorTests {
         #expect(
             descriptors.isICloudOn.storageKey == IncomesUserDefaultsKeys.Standard.isICloudOn.rawValue
         )
-        #expect(descriptors.isSubscribeOn.defaultSelection == .standard)
-        #expect(descriptors.isICloudOn.defaultSelection == .standard)
+        #expect(descriptors.isSubscribeOn.defaultSelection == .incomes)
+        #expect(descriptors.isICloudOn.defaultSelection == .incomes)
     }
 
     @Test("String descriptors preserve legacy storage keys")
@@ -30,8 +30,8 @@ struct PreferenceDescriptorTests {
             descriptors.lastLaunchedAppVersion.storageKey
                 == IncomesUserDefaultsKeys.Standard.lastLaunchedAppVersion.rawValue
         )
-        #expect(descriptors.currencyCode.defaultSelection == .standard)
-        #expect(descriptors.lastLaunchedAppVersion.defaultSelection == .standard)
+        #expect(descriptors.currencyCode.defaultSelection == .incomes)
+        #expect(descriptors.lastLaunchedAppVersion.defaultSelection == .incomes)
     }
 
     @Test("Notification settings descriptor preserves legacy storage key")
@@ -42,6 +42,6 @@ struct PreferenceDescriptorTests {
             descriptors.notificationSettings.storageKey
                 == IncomesUserDefaultsKeys.Standard.notificationSettings.rawValue
         )
-        #expect(descriptors.notificationSettings.defaultSelection == .standard)
+        #expect(descriptors.notificationSettings.defaultSelection == .incomes)
     }
 }

@@ -86,14 +86,22 @@ private extension RepeatMonthButton {
         if isIncluded {
             return Color.accentColor
         }
+        #if os(macOS)
+        return Color(nsColor: .separatorColor)
+        #else
         return Color(.separator)
+        #endif
     }
 
     var fallbackBackgroundColor: Color {
         if isIncluded {
             return Color.accentColor.opacity(Constants.selectedBackgroundOpacity)
         }
+        #if os(macOS)
+        return Color(nsColor: .controlBackgroundColor)
+        #else
         return Color(.secondarySystemBackground)
+        #endif
     }
 
     var glassTint: Color? {

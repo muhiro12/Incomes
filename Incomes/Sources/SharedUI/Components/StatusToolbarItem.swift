@@ -17,7 +17,8 @@ struct StatusToolbarItem<Content: View>: ToolbarContent {
 
 extension StatusToolbarItem {
     @ToolbarContentBuilder var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
+        #if os(iOS)
+        if #available(iOS 26.0, macOS 26.0, *) {
             ToolbarItem(placement: .largeSubtitle) {
                 content
                     .foregroundStyle(.secondary)
@@ -29,6 +30,11 @@ extension StatusToolbarItem {
                     .font(.footnote)
             }
         }
+        #else
+        ToolbarItem(placement: .status) {
+            content
+        }
+        #endif
     }
 }
 

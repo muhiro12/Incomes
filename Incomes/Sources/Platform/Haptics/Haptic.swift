@@ -15,6 +15,7 @@ enum Haptic {
 
 extension Haptic {
     func impact() {
+        #if os(iOS)
         switch self {
         case .success:
             UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -23,5 +24,6 @@ extension Haptic {
         case .selectionChanged:
             UISelectionFeedbackGenerator().selectionChanged()
         }
+        #endif
     }
 }

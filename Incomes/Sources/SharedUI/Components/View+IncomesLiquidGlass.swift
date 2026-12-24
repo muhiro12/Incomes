@@ -3,7 +3,7 @@ import SwiftUI
 extension View {
     @ViewBuilder
     func incomesProminentControlStyle() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             buttonStyle(.glassProminent)
         } else {
             buttonStyle(.borderedProminent)
@@ -13,7 +13,7 @@ extension View {
 
     @ViewBuilder
     func incomesSecondaryControlStyle() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             buttonStyle(.glass)
         } else {
             buttonStyle(.bordered)
@@ -22,7 +22,7 @@ extension View {
 
     @ViewBuilder
     func incomesDismissControlStyle() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             buttonStyle(.glass)
         } else {
             buttonStyle(.borderless)
@@ -50,7 +50,7 @@ extension View {
         isInteractive: Bool,
         fallbackStyle: FallbackStyle
     ) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             incomesGlassEffect(
                 cornerRadius: cornerRadius,
                 tint: tint,
@@ -67,7 +67,7 @@ extension View {
         }
     }
 
-    @available(iOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     func incomesGlassEffect(
         cornerRadius: CGFloat,
         tint: Color? = nil,

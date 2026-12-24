@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInputAssistImportSection: View {
     @Binding private var selectedItem: PhotosPickerItem?
 
@@ -19,7 +19,7 @@ struct ItemFormInputAssistImportSection: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 26.0, macOS 26.0, *)
 extension ItemFormInputAssistImportSection {
     @ViewBuilder var body: some View {
         Section {
@@ -27,10 +27,12 @@ extension ItemFormInputAssistImportSection {
                 selectedItem: $selectedItem,
                 isImportDisabled: isImportDisabled
             )
+            #if os(iOS)
             ItemFormInputAssistCameraButton(
                 isImportDisabled: isImportDisabled,
                 openCamera: openCamera
             )
+            #endif
         } header: {
             Text("Import")
         }

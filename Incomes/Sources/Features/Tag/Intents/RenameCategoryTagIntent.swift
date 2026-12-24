@@ -6,11 +6,11 @@ struct RenameCategoryTagIntent: AppIntent {
     static let isDiscoverable = false
 
     @Parameter(title: "Tag")
-    private var tag: TagEntity
+    var tag: TagEntity
     @Parameter(title: "New Name")
-    private var newName: String
+    var newName: String
 
-    @Dependency private var modelContainer: ModelContainer
+    @Dependency var modelContainer: ModelContainer
 
     @MainActor
     func perform() async throws -> some ReturnsValue<TagEntity> {

@@ -23,6 +23,19 @@ public struct ItemEditScopeReview: Equatable, Sendable {
         )
         coverage = ItemEditMonthCoverage.coverage(records: records, seriesDates: series.map(\.utcDate))
     }
+
+    func validate(context: ModelContext, item: Item, scope: ItemMutationScope) throws {
+        guard item.modelContext === context, !item.isDeleted, self.scope == scope, item.persistentModelID == itemID,
+              try Self(context: context, item: item, scope: scope) == self else {
+            throw ItemMutationError.targetsChanged
+        }
+        // A long-lived context can still hold the pre-edit values after another writer saves.
+        let reader = ModelContext(context.container)
+        guard let stored = try reader.fetchFirst(.items(.idIs(itemID), ledgerIdentifier: item.ledgerIdentifier)),
+              try Self(context: reader, item: stored, scope: scope) == self else {
+            throw ItemMutationError.targetsChanged
+        }
+    }
 }
 
 extension ItemBalanceProjectionReview.RecordSignature {

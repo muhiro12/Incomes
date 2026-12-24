@@ -9,7 +9,7 @@ struct ItemDetailSheetContent: View {
                 [.medium, .large],
                 selection: $selectedDetent
             )
-            .incomesSheetPresentation()
+            .incomesEditorPresentation()
     }
 
     init(selectedDetent: Binding<PresentationDetent>) {

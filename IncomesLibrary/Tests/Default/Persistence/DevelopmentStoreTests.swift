@@ -80,9 +80,24 @@ struct DevelopmentStoreTests {
             try releasedBytes.write(to: releasedURL)
             _ = try open(url)
             #expect(try Data(contentsOf: releasedURL) == releasedBytes)
-            #expect(Database.url.lastPathComponent == "Incomes-Development.sqlite")
             #expect(Database.legacyURL.lastPathComponent == "Incomes.sqlite")
         }
+    }
+
+    @Test
+    func widgetsReadTheDevelopmentStoreWithoutChangingReleasedRecords() throws {
+        let shared = try persistentTestDirectory(fileManager: .default)
+        let url = Database.storeURL(in: shared)
+        #expect(url == shared.appendingPathComponent("Incomes-Development.sqlite"))
+        let development = try open(url)
+        #expect(development.configurations.allSatisfy { $0.cloudKitContainerIdentifier == nil })
+        let widget = try ModelContainerFactory.readOnly(at: Database.storeURL(in: shared))
+        #expect(widget.configurations.allSatisfy { !$0.allowsSave && $0.cloudKitContainerIdentifier == nil })
+        #expect(try ItemQueryOperations.allItemsCount(context: widget.mainContext) == 217)
+        let released = try ModelContainerFactory.make(
+            configuration: .init(url: shared.appendingPathComponent(Database.fileName), cloudKitDatabase: .none)
+        )
+        #expect(try ItemQueryOperations.allItemsCount(context: released.mainContext) == 0)
     }
 
     @Test
@@ -108,7 +123,7 @@ struct DevelopmentStoreTests {
 
     private func withStore(_ body: (URL) throws -> Void) throws {
         let directory = try persistentTestDirectory(fileManager: .default)
-        try body(directory.appendingPathComponent("Incomes-Development.sqlite"))
+        try body(Database.storeURL(in: directory))
     }
 }
 #endif

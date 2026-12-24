@@ -1,3 +1,4 @@
+#if os(iOS)
 import AppIntents
 import SwiftUI
 
@@ -15,3 +16,4 @@ struct ShortcutsLinkSection: View {
 #Preview(traits: .modifier(IncomesSampleData())) {
     ShortcutsLinkSection()
 }
+#endif

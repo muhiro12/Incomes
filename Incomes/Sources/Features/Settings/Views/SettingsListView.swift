@@ -34,7 +34,7 @@ struct SettingsListView {
 
 extension SettingsListView: View {
     var body: some View {
-        List {
+        IncomesSheetForm {
             SettingsSubscriptionSection(
                 isSubscribeOn: isSubscribeOn,
                 isICloudOn: $isICloudOn,
@@ -46,12 +46,25 @@ extension SettingsListView: View {
                 duplicateYearItems: duplicateYearItems
             )
             Section {
+                #if os(macOS)
+                NavigationLink {
+                    IncomesMCPSettingsView()
+                } label: {
+                    Label {
+                        Text(verbatim: "MCP")
+                    } icon: {
+                        Image(systemName: "link")
+                    }
+                }
+                #endif
                 NavigationLink(value: SettingsNavigationDestination.advanced) {
                     Label("Advanced", systemImage: "gearshape.2")
                 }
             }
             aboutSection
+            #if os(iOS)
             ShortcutsLinkSection()
+            #endif
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Settings")
