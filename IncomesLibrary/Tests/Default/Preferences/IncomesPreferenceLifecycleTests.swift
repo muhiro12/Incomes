@@ -48,7 +48,7 @@ struct IncomesPreferenceLifecycleTests {
     @Test
     func startupCleanupOnlyTouchesTheConfiguredPreferences() {
         let registry = IncomesPreferenceLifecycle.registry
-        let expected = MHUserDefaultsSelection.incomes
+        let expected = MHUserDefaultsSelection.standard
         #expect(registry.migrationStateDescriptor.defaultSelection == expected)
         #expect(registry.descriptors.allSatisfy { $0.defaultSelection == expected })
     }

@@ -62,7 +62,7 @@ public extension MainNavigationOperations {
     /// Decodes a restorable route from its canonical deep link. Any other
     /// route, including one saved by a future version, is ignored.
     static func restorableRoute(from url: URL) -> IncomesRoute? {
-        guard let route = IncomesRouteParser.parse(url: url),
+        guard let route = IncomesDeepLinkCodec.app.parse(url),
               isRestorable(route) else {
             return nil
         }

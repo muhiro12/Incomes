@@ -16,10 +16,6 @@ public enum Database {
     static let fileName = "Incomes.sqlite"
 
     static func storeURL(in directory: URL) -> URL {
-        #if DEBUG
-        directory.appendingPathComponent("Incomes-Development.sqlite")
-        #else
         directory.appendingPathComponent(fileName)
-        #endif
     }
 }

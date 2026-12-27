@@ -87,9 +87,7 @@ enum IncomesPlatformEnvironmentFactory {
         for platformMode: IncomesPlatformMode
     ) -> MHAppConfiguration {
         .init(
-            subscriptionProductIDs: [
-                IncomesMonetizationConfiguration.subscriptionProductID
-            ],
+            subscriptionProductIDs: IncomesMonetizationConfiguration.subscriptionProductIDs,
             nativeAdUnitID: nativeAdUnitID(for: platformMode),
             showsLicenses: true,
             adsConsent: IncomesMonetizationConfiguration.adsConsent
@@ -124,7 +122,7 @@ enum IncomesPlatformEnvironmentFactory {
             ) { route, otherRoute in
                 route == otherRoute
             },
-            using: IncomesDeepLinkCodec.shared,
+            using: IncomesDeepLinkCodec.app,
             routeInbox: routeInbox,
             pendingSources: [IncomesIntentRouteStore.shared]
         ) { error in
@@ -186,7 +184,7 @@ enum IncomesPlatformEnvironmentFactory {
         reviewFlow: MHReviewFlow
     ) -> MHAppRuntimeBootstrap {
         .init(
-            configuration: configuration,
+            runtime: IncomesMonetizationConfiguration.makeRuntime(configuration: configuration),
             routePipeline: routePipeline,
             lifecyclePlan: .init(
                 commonTasks: [

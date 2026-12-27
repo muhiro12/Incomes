@@ -9,8 +9,14 @@ import Foundation
 
 /// Shared App Group identifiers and resolved container locations.
 public enum AppGroup {
-    /// App Group identifier shared by the app and its extensions.
+    #if DEBUG
+    /// Shared only by development builds.
+    public static let id = "group.com.muhiro12.Incomes.Debug"
+    #else
+    /// Shared by the released app and its extensions.
     public static let id = "group.com.muhiro12.Incomes"
+    #endif
+
     /// Root container URL for the shared App Group.
     public static let containerURL: URL = {
         guard let url = FileManager.default.containerURL(

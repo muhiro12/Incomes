@@ -15,9 +15,6 @@ struct IncomesAppRootView: View {
     var body: some View {
         ContentView()
             .incomesPlatformEnvironment(platformEnvironment)
-            #if os(macOS) && DEBUG
-            .defaultAppStorage(MHUserDefaultsSelection.incomes.resolveUserDefaults())
-            #endif
             .onReceive(NotificationCenter.default.publisher(for: departure)) { _ in
                 platformEnvironment.notificationService.handleReminderTransition(departure: .now)
             }

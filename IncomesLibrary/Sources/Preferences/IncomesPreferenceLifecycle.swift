@@ -72,9 +72,6 @@ private extension IncomesPreferenceLifecycle {
             IncomesLogSnapshotStorage.descriptors.current,
             IncomesLogSnapshotStorage.descriptors.previous
         ]
-        guard MHUserDefaultsSelection.incomes == .standard else {
-            return appDescriptors
-        }
         let externalDescriptors = storeKitStorageKeys.map { storageKey in
             MHRawStorageDescriptor(
                 storageKey: storageKey,

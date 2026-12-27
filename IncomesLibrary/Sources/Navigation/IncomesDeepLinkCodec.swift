@@ -2,8 +2,24 @@ import MHPlatformCore
 
 /// Builds the shared deep-link codec used by Incomes routes.
 public enum IncomesDeepLinkCodec {
-    /// Shared codec instance for decoding incoming Incomes deep links.
+    /// Codec for the published Incomes URL contract.
     public static let shared = make()
+
+    #if DEBUG
+    /// Development links stay within the separately installed app.
+    public static let app = MHDeepLinkCodec<IncomesRoute>(
+        configuration: .init(
+            customScheme: "incomes-debug",
+            preferredUniversalLinkHost: "",
+            allowedUniversalLinkHosts: [],
+            universalLinkPathPrefix: "",
+            preferredTransport: .customScheme
+        )
+    )
+    #else
+    /// The released app accepts both published transports.
+    public static let app = shared
+    #endif
 
     /// Creates a codec configured for Incomes deep-link transports.
     public static func make(

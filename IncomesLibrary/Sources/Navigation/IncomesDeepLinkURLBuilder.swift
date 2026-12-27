@@ -1,6 +1,6 @@
 import Foundation
 
-/// Builds universal-link deep link URLs used by external entry points.
+/// Builds published universal links and build-specific app links.
 public enum IncomesDeepLinkURLBuilder {
     /// Returns the universal-link URL for `route`.
     nonisolated public static func routeURL(for route: IncomesRoute) -> URL? {
@@ -9,19 +9,15 @@ public enum IncomesDeepLinkURLBuilder {
 
     /// Returns the preferred deep link for `route`, falling back to home when needed.
     nonisolated public static func preferredURL(for route: IncomesRoute) -> URL {
+        let codec = IncomesDeepLinkCodec.app
         if let canonicalRoute = route.canonicalDeepLinkRoute,
-           let preferredURL = IncomesDeepLinkCodec.shared.preferredURL(for: canonicalRoute) {
-            return preferredURL
+           let url = codec.preferredURL(for: canonicalRoute) {
+            return url
         }
-        if let homeURL = IncomesRouteURLBuilder.universalLinkURL(for: .home) {
-            return homeURL
+        guard let homeURL = codec.preferredURL(for: .home) else {
+            preconditionFailure("The home route must produce an app link.")
         }
-        guard let fallbackURL = URL(
-            string: "\(IncomesRouteURLDefaults.customScheme)://home"
-        ) else {
-            preconditionFailure("Failed to build fallback custom scheme URL.")
-        }
-        return fallbackURL
+        return homeURL
     }
 
     /// Returns the universal-link URL for the home route.

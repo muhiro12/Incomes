@@ -24,11 +24,7 @@ struct IncomesMCPPermissions: Codable {
         let enabled: Bool
     }
 
-    #if DEBUG
-    static let file = URL.applicationSupportDirectory.appending(path: "MCP-development.plist")
-    #else
     static let file = URL.applicationSupportDirectory.appending(path: "MCP.plist")
-    #endif
 
     var enabled = false
     var grants = [Grant]()

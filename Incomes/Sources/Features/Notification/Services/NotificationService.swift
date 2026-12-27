@@ -54,12 +54,7 @@ final class NotificationService: NSObject {
         routeDestination: any MHDeepLinkURLDestination,
         logging: MHLoggingBootstrap
     ) {
-        #if os(macOS) && DEBUG
-        // The system notification queue belongs to the shared bundle identifier.
-        self.permitsSystemRequests = false
-        #else
         self.permitsSystemRequests = permitsSystemRequests
-        #endif
         self.remoteConfiguration = remoteConfiguration
         self.modelContainer = modelContainer
         logger = IncomesLogging.logger(

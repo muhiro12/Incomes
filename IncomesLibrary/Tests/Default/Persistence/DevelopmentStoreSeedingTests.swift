@@ -123,7 +123,7 @@ struct DevelopmentStoreSeedingTests {
     }
 
     private func developmentURL() throws -> URL {
-        try persistentTestDirectory(fileManager: .default).appendingPathComponent("Incomes-Development.sqlite")
+        try Database.storeURL(in: persistentTestDirectory(fileManager: .default))
     }
 }
 #endif

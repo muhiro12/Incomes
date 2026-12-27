@@ -7,11 +7,7 @@ nonisolated enum IncomesMCPSocket {
     private static let bufferSize = 16_384
 
     private static var path: String {
-        #if DEBUG
-        NSHomeDirectory() + "/.mcp-debug"
-        #else
         NSHomeDirectory() + "/.mcp"
-        #endif
     }
 
     static func listenForClients() throws -> Int32 {

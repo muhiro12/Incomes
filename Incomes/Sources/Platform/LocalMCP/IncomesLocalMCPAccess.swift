@@ -27,6 +27,12 @@ final class IncomesLocalMCPAccess {
         case allowFor24Hours
     }
 
+    #if DEBUG
+    static let serverName = "incomes-debug"
+    #else
+    static let serverName = "incomes"
+    #endif
+
     static let clientWarning = LocalizedStringResource(
         """
         MCP clients can read all ledgers, add, edit and delete items, and rename ledgers without asking again. \
@@ -166,7 +172,7 @@ final class IncomesLocalMCPAccess {
             sessions[socket] = nil
             close(socket)
         }
-        let server = Server(name: "incomes", version: "0.3.0")
+        let server = Server(name: Self.serverName, version: "0.3.0")
         for action in IncomesMCPAction.catalog {
             await server.addTool(action.tool) { [weak self] arguments, _ in
                 guard let self else {

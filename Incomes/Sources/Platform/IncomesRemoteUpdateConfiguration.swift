@@ -12,6 +12,10 @@ enum IncomesRemoteUpdateConfiguration {
     static let operations: RemoteUpdateOperations = makeOperations()
 
     private static func makeOperations() -> RemoteUpdateOperations {
+        #if DEBUG
+        // The published update and announcement feed validates the Release bundle ID.
+        return .init()
+        #else
         guard Bundle.main.bundleIdentifier?.contains("playgrounds") != true,
               ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1" else {
             return .init()
@@ -39,5 +43,6 @@ enum IncomesRemoteUpdateConfiguration {
         } catch {
             return .init(configurationError: error)
         }
+        #endif
     }
 }

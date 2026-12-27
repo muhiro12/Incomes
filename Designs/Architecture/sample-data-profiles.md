@@ -59,18 +59,18 @@ that already holds records leaves those records untouched.
 Seeding writes into the context it receives. Store selection keeps development
 records separate from released financial records:
 
-- The iOS and Mac apps open `Incomes-Development.sqlite` in the App Group
-  in Debug, with CloudKit disabled. Only the app creates and seeds the file.
-  Debug widgets read it without saving or migrating. App Intents use the
-  host's development container. Watch uses an in-memory snapshot from the phone.
-- Mac Debug has access to the App Group, but no CloudKit entitlement.
-  It leaves earlier local development files in Application Support untouched.
-  App settings, log snapshots and pending intent routes still use the
-  `Incomes.Development` defaults suite. Startup cleans only that suite.
-  Tips use a separate datastore, and Debug leaves system notifications alone.
-- Release continues to use `Incomes.sqlite` and its existing iCloud preference.
-  DEBUG startup never relocates, copies, or opens the released or legacy store.
-  Existing development records previously stored there remain in that file.
+- The iOS and Mac Debug apps open `Incomes.sqlite` in
+  `group.com.muhiro12.Incomes.Debug` with CloudKit disabled. Only the app
+  creates and seeds the file. Debug widgets read it without saving or
+  migrating. App Intents use the host's development container. Watch uses
+  an in-memory snapshot from its matching phone app.
+- The separate bundle identity isolates standard preferences, local
+  notifications, scene restoration, tips and Mac MCP permissions. Pending
+  intent routes use the matching App Group.
+- Release keeps `Incomes.sqlite` in `group.com.muhiro12.Incomes` and its
+  existing iCloud preference. Debug starts fresh and never moves, copies or
+  opens the released store, legacy data or the former
+  `Incomes-Development.sqlite` in that group.
 - SwiftUI previews use `IncomesSampleData.makePreviewContext(profile:)`, which
   seeds an in-memory, CloudKit-disabled container. Watch previews do likewise.
 - Tests use isolated contexts or temporary store directories.

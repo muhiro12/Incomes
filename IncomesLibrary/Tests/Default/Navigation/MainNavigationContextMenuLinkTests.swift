@@ -22,7 +22,7 @@ struct MainNavigationContextMenuLinkTests {
         let url = MainNavigationOperations.preferredURL(for: .settings)
 
         #expect(
-            url?.absoluteString == "https://muhiro12.github.io/Incomes/settings"
+            url?.absoluteString == "\(kExpectedAppLinkPrefix)settings"
         )
     }
 
@@ -31,7 +31,7 @@ struct MainNavigationContextMenuLinkTests {
         let url = MainNavigationOperations.preferredURL(for: .year(2_026))
 
         #expect(
-            url?.absoluteString == "https://muhiro12.github.io/Incomes/year/2026"
+            url?.absoluteString == "\(kExpectedAppLinkPrefix)year/2026"
         )
     }
 
@@ -40,7 +40,7 @@ struct MainNavigationContextMenuLinkTests {
         let url = MainNavigationOperations.preferredRouteURL(for: .year(0))
 
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/home"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)home"
         )
     }
 
@@ -51,7 +51,7 @@ struct MainNavigationContextMenuLinkTests {
         )
 
         #expect(
-            url?.absoluteString == "https://muhiro12.github.io/Incomes/month/2026-04"
+            url?.absoluteString == "\(kExpectedAppLinkPrefix)month/2026-04"
         )
     }
 
@@ -62,7 +62,7 @@ struct MainNavigationContextMenuLinkTests {
         )
 
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/month/2026-04"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)month/2026-04"
         )
     }
 
@@ -71,7 +71,7 @@ struct MainNavigationContextMenuLinkTests {
         let url = MainNavigationOperations.preferredURL(for: .item("item-id"))
 
         #expect(
-            url?.absoluteString == "https://muhiro12.github.io/Incomes/item?id=item-id"
+            url?.absoluteString == "\(kExpectedAppLinkPrefix)item?id=item-id"
         )
     }
 
@@ -94,7 +94,7 @@ struct MainNavigationContextMenuLinkTests {
         let url = MainNavigationOperations.preferredURL(for: item)
 
         #expect(
-            url?.absoluteString == "https://muhiro12.github.io/Incomes/item?id=\(itemID)"
+            url?.absoluteString == "\(kExpectedAppLinkPrefix)item?id=\(itemID)"
         )
     }
 
