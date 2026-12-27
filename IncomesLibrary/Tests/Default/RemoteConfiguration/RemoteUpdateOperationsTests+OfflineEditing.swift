@@ -100,7 +100,7 @@ extension RemoteUpdateOperationsTests {
         let descriptor = MHPreferenceDescriptors().allowsUnverifiedEditing
         let preferences = MHPreferenceStore(userDefaults: defaults)
         #expect(!preferences.bool(for: descriptor))
-        #expect(descriptor.defaultSelection == .incomes)
+        #expect(descriptor.defaultSelection == .standard)
         preferences.set(true, for: descriptor)
         let nextLaunch = try makeFixture {
             MHPreferenceStore(userDefaults: defaults).bool(for: descriptor)

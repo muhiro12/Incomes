@@ -7,11 +7,12 @@ enum IncomesPlatformEnvironmentFactory {
         isICloudEnabled: Bool
     ) throws -> ModelContainer {
         #if DEBUG
-        try DevelopmentStore.makeContainer(
+        try IncomesStartupDebugOptions.failIfRequested(phase: .modelContainer)
+        return try DevelopmentStore.makeContainer(
             automaticallySeedsSampleData: IncomesStartupDebugOptions.automaticallySeedsSampleData
         )
         #else
-        try ModelContainerFactory.make(
+        return try ModelContainerFactory.make(
             configuration: .init(
                 url: Database.url,
                 cloudKitDatabase: isICloudEnabled ? .automatic : .none

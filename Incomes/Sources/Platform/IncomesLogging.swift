@@ -22,7 +22,7 @@ enum IncomesLogging {
     @MainActor
     static func makeBootstrap() -> MHLoggingBootstrap {
         .init(
-            diagnosticModePreference: IncomesPreferenceLifecycle.diagnosticMode,
+            diagnosticModePreference: .diagnosticMode,
             policy: .releaseDefault,
             subsystem: Bundle.main.bundleIdentifier,
             snapshotStorageDescriptors: IncomesLogSnapshotStorage.descriptors

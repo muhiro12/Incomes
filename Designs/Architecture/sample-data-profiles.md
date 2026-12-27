@@ -68,16 +68,17 @@ records separate from released financial records:
   notifications, scene restoration, tips and Mac MCP permissions. Pending
   intent routes use the matching App Group.
 - Release keeps `Incomes.sqlite` in `group.com.muhiro12.Incomes` and its
-  existing iCloud preference. Debug starts fresh and never moves, copies or
-  opens the released store, legacy data or the former
+  existing iCloud preference. Only Release runs legacy store relocation.
+  Debug starts fresh and never moves, copies or opens the released store,
+  legacy data or the former
   `Incomes-Development.sqlite` in that group.
 - SwiftUI previews use `IncomesSampleData.makePreviewContext(profile:)`, which
   seeds an in-memory, CloudKit-disabled container. Watch previews do likewise.
 - Tests use isolated contexts or temporary store directories.
 - Debug "Add Sample Data" is compiled only in DEBUG builds. After
   confirmation, it adds the chosen profile only when the development store has
-  no items. The operation validates the context's actual store URL, writable
-  persistent configuration, and absence of a CloudKit container before mutation.
+  no items. The context must match the single writable, local configuration
+  used to open the development store, including its URL.
   Other stores and populated stores are rejected without changing their records.
   This action works without restarting after disabling automatic seeding or
   deleting samples, independently of the initial-seeding setting.

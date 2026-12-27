@@ -56,12 +56,8 @@ private extension IncomesStartupCoordinator {
 
         var failurePhase = IncomesStartupFailurePhase.databaseMigration
         do {
-            startupLogger.notice("database_migration.begin")
-            try IncomesStartupDebugOptions.failIfRequested(phase: .databaseMigration)
-            try DatabaseMigrator.migrateSQLiteFilesIfNeeded()
-            startupLogger.notice("database_migration.completed")
+            try prepareDatabase()
             failurePhase = .modelContainer
-            try IncomesStartupDebugOptions.failIfRequested(phase: .modelContainer)
             let modelContainer = try IncomesPlatformEnvironmentFactory.makeAppModelContainer(
                 isICloudEnabled: isICloudEnabled
             )
@@ -93,6 +89,16 @@ private extension IncomesStartupCoordinator {
             )
             return .recoveryRequired(failurePhase)
         }
+    }
+
+    func prepareDatabase() throws {
+        #if DEBUG
+        try IncomesStartupDebugOptions.failIfRequested(phase: .databaseMigration)
+        #else
+        startupLogger.notice("database_migration.begin")
+        try DatabaseMigrator.migrateSQLiteFilesIfNeeded()
+        startupLogger.notice("database_migration.completed")
+        #endif
     }
 
     func recordCurrentAppVersion() {

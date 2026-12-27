@@ -81,18 +81,12 @@ struct IncomesPreferenceLifecycleTests {
         userDefaults.set("JPY", forKey: currencyKey)
         userDefaults.set(true, forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey)
         userDefaults.set(true, forKey: editingKey)
-        let route = MHRawStorageDescriptor(
-            storageKey: IncomesUserDefaultsKeys.AppGroup.pendingDeepLinkURL.rawValue,
-            defaultSelection: .incomes
-        )
-        userDefaults.set("pending", forKey: route.storageKey)
+        let routeKey = IncomesUserDefaultsKeys.AppGroup.pendingDeepLinkURL.rawValue
+        userDefaults.set("obsolete", forKey: routeKey)
         userDefaults.set("obsolete", forKey: "unknown-key")
 
         let registry = IncomesPreferenceLifecycle.makeRegistry(
-            preserving: [
-                .init(storageKey: consentKey, defaultSelection: .standard),
-                route
-            ]
+            preserving: [.init(storageKey: consentKey, defaultSelection: .standard)]
         )
         let report = MHUserDefaultsCleanupService.removeUnknownKeys(
             from: userDefaults,
@@ -104,8 +98,8 @@ struct IncomesPreferenceLifecycleTests {
         #expect(userDefaults.string(forKey: currencyKey) == "JPY")
         #expect(userDefaults.bool(forKey: editingKey))
         #expect(userDefaults.bool(forKey: MHBoolPreferenceDescriptor.diagnosticMode.storageKey))
-        #expect(userDefaults.string(forKey: route.storageKey) == "pending")
-        #expect(report.removedStorageKeys == ["unknown-key"])
+        #expect(userDefaults.object(forKey: routeKey) == nil)
+        #expect(Set(report.removedStorageKeys) == [routeKey, "unknown-key"])
     }
 }
 
