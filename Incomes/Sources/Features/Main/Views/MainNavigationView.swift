@@ -11,6 +11,11 @@ import SwiftData
 import SwiftUI
 
 struct MainNavigationView: View {
+    private enum DetailDestination: Equatable {
+        case tag(Tag.ID)
+        case search(ItemPredicate)
+    }
+
     @Environment(\.modelContext)
     private var context
     @Environment(\.incomesUsesCompactWidth)
@@ -48,6 +53,16 @@ struct MainNavigationView: View {
     @State private var router: MainNavigationRouter = .init()
     @State private var settingsCoordinator: MainNavigationSettingsCoordinator = .init()
     @State private var yearDeletionModel: MainNavigationYearDeletionModel = .init()
+    @State private var splitPresentation: IncomesSplitNavigationPresentation = .init()
+
+    private var detailDestination: DetailDestination? {
+        if router.isSearchActive {
+            return router.predicate.map(DetailDestination.search)
+        }
+        return router.selectedTag.map { tag in
+            .tag(tag.persistentModelID)
+        }
+    }
 
     private var selectedYearTag: Tag? {
         guard let yearTagID = router.yearTagID else {
@@ -82,7 +97,10 @@ struct MainNavigationView: View {
     var body: some View {
         @Bindable var router = router
 
-        NavigationSplitView {
+        NavigationSplitView(
+            columnVisibility: $splitPresentation.columnVisibility,
+            preferredCompactColumn: $splitPresentation.preferredCompactColumn
+        ) {
             MainNavigationSidebarColumn(
                 yearTags: yearTags,
                 selectedYearTag: selectedYearTag,
@@ -139,6 +157,20 @@ struct MainNavigationView: View {
         #else
         .fullScreenCover(item: $router.fullScreenRoute, content: cover)
         #endif
+        .onChange(of: detailDestination, initial: true) {
+            if detailDestination == nil {
+                splitPresentation.revealSelectionSource()
+            } else if router.isSearchActive || !router.isCompactSidebarSelectionCleared {
+                splitPresentation.revealDetail()
+            }
+        }
+        .onChange(of: router.isCompactSidebarSelectionCleared) {
+            // A cleared compact highlight records Back, not a lost semantic selection.
+            if !router.isCompactSidebarSelectionCleared,
+               !router.isSearchActive, detailDestination != nil {
+                splitPresentation.revealDetail()
+            }
+        }
         .onChange(of: yearTags) {
             tipController.refreshHasAnyItems(!yearTags.isEmpty)
             if let yearTagID = router.yearTagID,

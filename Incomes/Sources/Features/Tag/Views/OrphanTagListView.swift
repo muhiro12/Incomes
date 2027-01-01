@@ -55,6 +55,12 @@ extension OrphanTagListView {
             ]
         )
 
+        let availableTagIDs = Set([
+            yearOrphanTags, yearMonthOrphanTags, contentOrphanTags, categoryOrphanTags, debugOrphanTags
+        ].flatMap { tags in
+            tags.map(\.persistentModelID)
+        })
+
         List(selection: $selectedTagID) {
             OrphanTagSection(
                 title: "Year",
@@ -81,6 +87,11 @@ extension OrphanTagListView {
                 orphanTags: debugOrphanTags,
                 selectedTagID: $selectedTagID
             )
+        }
+        .onChange(of: availableTagIDs, initial: true) {
+            if let selectedTagID, !availableTagIDs.contains(selectedTagID) {
+                self.selectedTagID = nil
+            }
         }
         .overlay {
             if !hasAnyOrphanTags {

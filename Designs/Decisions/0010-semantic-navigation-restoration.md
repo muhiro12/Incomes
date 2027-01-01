@@ -46,6 +46,13 @@ selection from `@SceneStorage`. A newly created scene has no saved selection.
   route resolves exactly like the same deep link.
 - A stored route that a future version no longer restores is ignored.
 - Compact and regular layouts both restore the same semantic selection.
+- If there is no usable detail selection, request the sidebar as the preferred
+  compact column and reveal it in the regular split view. This is a
+  session-only presentation choice, not a restored view preference. Release
+  that visibility override when the detail becomes usable, unless the native
+  split view has since changed it. Native Back and sidebar toggles retain
+  control of their presentation; a compact Back does not erase the semantic
+  destination.
 - `MainNavigationOperations.restorableRoute(yearTag:selectedTag:)`,
   `restorationURL(for:)`, and `restorableRoute(from:)` convert between the
   scene selection, its restorable route, and its stored URL.
