@@ -10,13 +10,7 @@ final class IncomesTipController {
         guard isConfigured == false else {
             return
         }
-        #if os(macOS) && DEBUG
-        let location = Tips.ConfigurationOption.DatastoreLocation.url(
-            URL.applicationSupportDirectory.appendingPathComponent("Incomes-Development.tips")
-        )
-        #else
         let location = Tips.ConfigurationOption.DatastoreLocation.applicationDefault
-        #endif
         try Tips.configure([.displayFrequency(.immediate), .datastoreLocation(location)])
         if hideAllTipsForTesting {
             Tips.hideAllTipsForTesting()

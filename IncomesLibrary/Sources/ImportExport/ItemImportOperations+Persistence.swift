@@ -13,6 +13,24 @@ public extension ItemImportOperations {
         context reviewContext: ModelContext,
         balancePolicy: ItemImportBalancePolicy = .preserveSavedBalances
     ) throws -> MutationResult<ItemImportResult> {
+        try MutationPersistenceSupport.withWriteAccess(context: reviewContext) {
+            try applyOwnedImport(
+                contents: contents,
+                reviewed: difference,
+                policy: policy,
+                context: reviewContext,
+                balancePolicy: balancePolicy
+            )
+        }
+    }
+
+    private static func applyOwnedImport(
+        contents: IncomesFileContents,
+        reviewed difference: ItemImportDifference,
+        policy: ItemImportPolicy,
+        context reviewContext: ModelContext,
+        balancePolicy: ItemImportBalancePolicy
+    ) throws -> MutationResult<ItemImportResult> {
         guard !reviewContext.hasChanges else {
             throw ItemImportError.storeChangedSinceReview
         }

@@ -266,8 +266,8 @@ covers empty books, unassigned items, and conflicting ownership.
 
 ### Persistence and sharing
 
-- The canonical SwiftData store lives in the shared app group container
-  `group.com.muhiro12.Incomes`.
+- The Release SwiftData store lives in `group.com.muhiro12.Incomes`.
+  Debug uses `group.com.muhiro12.Incomes.Debug` without CloudKit.
 - Legacy SQLite files are migrated from the old Application Support location
   into the shared container on first launch.
 - Production startup enables CloudKit when both the saved iCloud choice and

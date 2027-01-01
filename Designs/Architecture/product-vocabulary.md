@@ -71,7 +71,8 @@ Run this audit at each major release, or after a feature adds many strings:
 4. Check that App Intents titles, widget and Watch strings, notification copy,
    and accessibility labels use the same terms as the app. Store
    descriptions and What's New live in App Store Connect; review them with
-   the release tooling in `Tools/Release` during the same audit.
+   the shared Apogee release tooling described in `AppStore/README.md` during the
+   same audit.
 5. Validate every changed catalog for placeholders and locale coverage, and
    keep each catalog's existing key order so diffs stay reviewable.
 6. Record any new deliberate exception in this document.

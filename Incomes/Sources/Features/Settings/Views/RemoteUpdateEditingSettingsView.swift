@@ -7,6 +7,13 @@ struct RemoteUpdateEditingSettingsView: View {
     private var allowsUnverifiedEditing: Bool
     @State private var isConfirmingEditing = false
 
+    #if os(iOS)
+    @Environment(RemoteConfigurationService.self)
+    private var remoteConfigurationService
+    @State private var isApplyingEditingPolicy = false
+    @State private var editingPolicyError = ""
+    #endif
+
     var body: some View {
         Form {
             Section {
@@ -28,6 +35,9 @@ struct RemoteUpdateEditingSettingsView: View {
             }
             Section {
                 Toggle("Allow editing when updates cannot be checked", isOn: editingBinding)
+                    #if os(iOS)
+                    .disabled(isApplyingEditingPolicy)
+                #endif
             } footer: {
                 Text(
                     """
@@ -44,7 +54,7 @@ struct RemoteUpdateEditingSettingsView: View {
                 // Permission remains off until the explicit confirmation below.
             }
             Button("Allow Editing") {
-                allowsUnverifiedEditing = true
+                applyEditingPolicy(true)
             }
         } message: {
             Text(
@@ -54,6 +64,21 @@ struct RemoteUpdateEditingSettingsView: View {
                 """
             )
         }
+        #if os(iOS)
+        .alert(
+            "Error",
+            isPresented: Binding(
+                get: { !editingPolicyError.isEmpty },
+                set: { if !$0 { editingPolicyError = "" } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                // Keep the original choice.
+            }
+        } message: {
+            Text(verbatim: editingPolicyError)
+        }
+        #endif
     }
 }
 
@@ -65,14 +90,37 @@ private extension RemoteUpdateEditingSettingsView {
                 if isAllowed {
                     isConfirmingEditing = true
                 } else {
-                    allowsUnverifiedEditing = false
+                    applyEditingPolicy(false)
                 }
             }
         )
     }
+
+    func applyEditingPolicy(_ isAllowed: Bool) {
+        #if os(iOS)
+        guard !isApplyingEditingPolicy else {
+            return
+        }
+        isApplyingEditingPolicy = true
+        Task { @MainActor in
+            defer { isApplyingEditingPolicy = false }
+            do {
+                try await remoteConfigurationService.scheduledUpdates.performEditingPolicyChange {
+                    allowsUnverifiedEditing = isAllowed
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                editingPolicyError = error.localizedDescription
+            }
+        }
+        #else
+        allowsUnverifiedEditing = isAllowed
+        #endif
+    }
 }
 
-#Preview {
+#Preview(traits: .modifier(IncomesSampleData())) {
     NavigationStack {
         RemoteUpdateEditingSettingsView()
     }

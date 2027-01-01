@@ -41,12 +41,9 @@ public enum DevelopmentStore {
         _ configurations: Set<ModelConfiguration>,
         at developmentURL: URL
     ) throws {
-        guard configurations.count == 1,
-              let configuration = configurations.first,
-              configuration.url.standardizedFileURL == developmentURL.standardizedFileURL,
-              !configuration.isStoredInMemoryOnly,
-              configuration.allowsSave,
-              configuration.cloudKitContainerIdentifier == nil else {
+        // SwiftData attaches the schema when the container opens.
+        let expected = configuration(at: developmentURL, schema: configurations.first?.schema)
+        guard configurations == [expected] else {
             throw DevelopmentStoreError.invalidSampleDataTarget
         }
     }
@@ -59,9 +56,7 @@ public enum DevelopmentStore {
         locale: Locale = .current
     ) throws -> ModelContainer {
         let storeExists = FileManager.default.fileExists(atPath: url.path)
-        let container = try ModelContainerFactory.make(
-            configuration: .init(url: url, cloudKitDatabase: .none)
-        )
+        let container = try ModelContainerFactory.make(configuration: configuration(at: url))
         // An existing empty database may have been deliberately cleared.
         // Even a failed initial seed must not make future launches refill it.
         if !storeExists, automaticallySeedsSampleData {
@@ -74,6 +69,10 @@ public enum DevelopmentStore {
             )
         }
         return container
+    }
+
+    private static func configuration(at url: URL, schema: Schema? = nil) -> ModelConfiguration {
+        .init(schema: schema, url: url, cloudKitDatabase: .none)
     }
 }
 #endif

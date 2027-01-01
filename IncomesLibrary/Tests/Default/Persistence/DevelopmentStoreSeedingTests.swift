@@ -81,6 +81,20 @@ struct DevelopmentStoreSeedingTests {
     }
 
     @Test
+    func widgetsCannotSeedAnEmptyDevelopmentStore() throws {
+        let url = try developmentURL()
+        let host = try DevelopmentStore.makeContainer(at: url, automaticallySeedsSampleData: false)
+        let widget = try ModelContainerFactory.readOnly(at: url)
+
+        #expect(throws: DevelopmentStoreError.invalidSampleDataTarget) {
+            try DevelopmentStore.seedIfEmpty(context: widget.mainContext, profile: .minimal, at: url)
+        }
+
+        #expect(!widget.mainContext.hasChanges)
+        #expect(try ItemQueryOperations.allItemsCount(context: host.mainContext) == .zero)
+    }
+
+    @Test
     func rejectsSyncedReadOnlyTransientAndAmbiguousConfigurations() throws {
         let url = try developmentURL()
         let local = ModelConfiguration(url: url, cloudKitDatabase: .none)
@@ -123,7 +137,7 @@ struct DevelopmentStoreSeedingTests {
     }
 
     private func developmentURL() throws -> URL {
-        try persistentTestDirectory(fileManager: .default).appendingPathComponent("Incomes-Development.sqlite")
+        try Database.storeURL(in: persistentTestDirectory(fileManager: .default))
     }
 }
 #endif

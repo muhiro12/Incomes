@@ -35,6 +35,9 @@ subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
   WatchConnectivity snapshots.
 - **Widgets** – one WidgetKit bundle for iOS, iPadOS and macOS that surfaces
   balances, upcoming transactions, and monthly breakdowns.
+- **Share Extension** – an iOS and iPadOS text-only entry point for reviewing
+  a new item, choosing its book, and confirming a save through the shared
+  item operations. The host owns store migration and CloudKit sync.
 - **IncomesLibrary** – the shared domain layer containing the SwiftData models,
   balance calculator, notification planner, and sync payloads used by every
   target.
@@ -81,9 +84,9 @@ records the platform products used by each target and the app's UI dependencies.
   publisher-owned; local verification does not confirm live account setup.
   Debug builds accept `INCOMES_ADS_CONSENT_DEBUG_GEOGRAPHY=eea`,
   `regulatedUSState`, or `other` for regional consent checks on test devices.
-  Distribution builds ignore this environment variable. Keep the Incomes app
-  identifier when verifying its published consent message; test ad units do not
-  replace application-specific message configuration.
+  Debug uses Google's sample AdMob app ID and cannot verify the published
+  Incomes consent message. Distribution builds ignore this environment
+  variable and keep the production AdMob app ID.
 - The standard update controller uses `MHRemoteConfig` through the existing
   umbrellas to fetch and validate the shared MHAppConfig document. Update policy
   owns only `features.remoteUpdate`. The same fetch supplies in-app announcements.
@@ -117,7 +120,7 @@ Follow these steps to run a local build:
    `IncomesLibrary/Sources/Persistence/AppGroup.swift`,
    `Incomes/Configurations/Incomes.entitlements`,
    `Incomes/Configurations/IncomesMac.entitlements`,
-   `Incomes/Configurations/IncomesMacDebug.entitlements`,
+   `Incomes/Configurations/IncomesDebug.entitlements`,
    `Watch/Configurations/Watch.entitlements`,
    `Widgets/Configurations/Widgets.entitlements`, and
    `Incomes/Sources/Platform/IncomesMonetizationConfiguration.swift`.
@@ -126,28 +129,37 @@ Follow these steps to run a local build:
    when testing Foundation Models features. Enable the **Watch** and
    **Widgets** schemes if you want to test the companion experiences.
 
-### Native Mac development
+### Debug and Release
 
-Choose the **Incomes** scheme, **My Mac** and **Debug**. Debug and Release
-use the same bundle ID and App Group. As on iOS, **Incomes (Debug)** opens
-`Incomes-Development.sqlite` with CloudKit disabled. Widgets read the matching
-file for their build. Sign both targets for the existing App Group.
-Mac Debug keeps app preferences in a dedicated defaults suite. It has no
-iCloud, push, associated domains or product URL registrations. System
-notifications are disabled in this configuration.
-Only the native Mac app includes [local MCP](Designs/Experiments/local-mcp.md).
-The opt-in stdio connection uses the open app. Its separate test host uses
-in-memory fixtures. Both platforms embed Widgets. Only iOS embeds Watch.
+Choose the **Incomes** scheme and **Debug** for local development. Select
+**My Mac** for the native Mac app. **Incomes Debug** installs alongside
+Incomes. Sign each target for its own bundle ID and the matching App Group.
 
-The OS still sees the same app identity. Use the Xcode destination and
-configuration to choose the build. A local Release run or profiling
-session can access real data. Do not use it for fixture tests. Signing
-a distribution archive and validating the upgrade from Designed for iPad
-require separate qualification.
+| Target | Debug | Release |
+| --- | --- | --- |
+| App | `com.muhiro12.Incomes.Debug` | `com.muhiro12.Incomes` |
+| Widgets | `com.muhiro12.Incomes.Debug.Widgets` | `com.muhiro12.Incomes.Widgets` |
+| Watch | `com.muhiro12.Incomes.Debug.Watch` | `com.muhiro12.Incomes.Watch` |
+| Share Extension | `com.muhiro12.Incomes.Debug.ShareExtension` | `com.muhiro12.Incomes.ShareExtension` |
+| App Group | `group.com.muhiro12.Incomes.Debug` | `group.com.muhiro12.Incomes` |
+
+Debug uses local [sample data](Designs/Architecture/sample-data-profiles.md),
+test ads and `incomes-debug://` links. It has no iCloud, push, associated
+domains or StoreKit purchases. Widgets read only their own group's store.
+Only the iOS target embeds Watch and Share Extension. Only the native Mac app includes
+[local MCP](Designs/Experiments/local-mcp.md). Use the executable inside
+`Incomes Debug.app` to connect to the development sandbox on Mac. The
+setup command registers `incomes-debug` separately from `incomes`.
+
+Reserve TestFlight and App Store Connect for Release. A local Release run
+or profiling session can access real data. Do not use it for fixture tests.
+Signing a distribution archive and validating the upgrade from Designed for
+iPad require separate qualification.
 
 ### Remote configuration
 
-The app fetches the shared
+Debug skips the production update policy and announcement feed.
+Release fetches the shared
 [MHAppConfig document](https://github.com/muhiro12/MHAppConfig/blob/main/incomes/app.json)
 through its HTTPS Raw URL in `IncomesRemoteUpdateConfiguration`. The common
 envelope validates the app identity and selects `features.remoteUpdate`.
@@ -385,17 +397,17 @@ to make those builds quiet.
 
 ## Release operations
 
-Incomes 6.x uses [Apogee release tools](Tools/Release/README.md) in a separate
-macOS SwiftPM package. The package pins Apogee independently of the app and
-supports local metadata validation, read-only release status, metadata, and
-TestFlight feedback inspection, and reviewed version, metadata, screenshot,
-build-attachment, and submission operations.
+Use the shared Apogee CLI or its MCP server for [release operations](AppStore/README.md).
+The root `apogee.json` identifies Incomes; explicitly select iOS or macOS.
+No app target links Apogee. The shared CLI validates metadata, inspects release
+status and TestFlight feedback, and supports reviewed version, metadata, screenshot,
+build-attachment and submission operations.
 
 Xcode Cloud continues to own formal builds, tests, archives, and binary upload.
 The current workflow starts from `develop`. Before each candidate, confirm its
 settings and the source commit, action results, uploaded build, and actual Xcode
 version in the build record. Match that toolchain locally. Follow the
-[release procedure](Tools/Release/README.md#subsequent-6x-releases) to connect the
+[release procedure](AppStore/README.md#subsequent-6x-releases) to connect the
 published App Store build, release tag, GitHub Release, and owner-reviewed
 `develop`-to-`main` PR without including later development.
 Apogee creates App Store versions and changes publication policy only through

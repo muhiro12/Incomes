@@ -26,6 +26,11 @@ public final class RemoteUpdateOperations {
     private let configurationError: (any Error)?
     private let allowsUnverifiedEditing: () -> Bool
 
+    #if os(iOS)
+    @ObservationIgnored private var shareAuthorizationPublisher: ShareItemAuthorizationPublisher?
+    @ObservationIgnored private var shareAuthorizationFailure: ((any Error) -> Void)?
+    #endif
+
     /// Disables networking and update enforcement for previews and isolated environments.
     public init() {
         isEnabled = false
@@ -63,9 +68,11 @@ public final class RemoteUpdateOperations {
         guard let controller else {
             return nil
         }
-        let preparation = try await controller.prepare()
-        evaluation = preparation.evaluation
-        return preparation
+        return try await withShareAuthorizationRefresh {
+            let preparation = try await controller.prepare()
+            evaluation = preparation.evaluation
+            return preparation
+        }
     }
 
     /// Checks update evidence and the current local exception immediately before a data write.
@@ -77,6 +84,12 @@ public final class RemoteUpdateOperations {
         guard let controller else {
             throw RemoteUpdateError.policyUnavailable
         }
+        try await withShareAuthorizationRefresh {
+            try await checkMutationAllowed(controller: controller)
+        }
+    }
+
+    private func checkMutationAllowed(controller: MHRemoteUpdateController) async throws {
         do {
             try await controller.checkOperationAllowed(
                 for: allowsUnverifiedEditing() ? .allowWhenUnavailable : .requireConfirmation
@@ -107,4 +120,79 @@ public final class RemoteUpdateOperations {
         try Task.checkCancellation()
         return try operation()
     }
+}
+
+extension RemoteUpdateOperations {
+    #if os(iOS)
+    /// Connects the production owner to generation publication. The app must
+    /// prepare the database and invalidate prior readiness before installing it.
+    public func installShareAuthorizationPublisher(
+        _ publisher: ShareItemAuthorizationPublisher,
+        onFailure: @escaping (any Error) -> Void
+    ) throws {
+        shareAuthorizationPublisher = publisher
+        shareAuthorizationFailure = onFailure
+        if !isEnabled {
+            let token = try publisher.beginRefresh()
+            try publisher.endRefresh(token, succeeded: true)
+        }
+    }
+    #endif
+
+    /// Serializes effective owner-side preference updates with the share writer.
+    public func performEditingPolicyChange(_ operation: () -> Void) async throws {
+        #if os(iOS)
+        if let publisher = shareAuthorizationPublisher {
+            try await retryBusy {
+                try publisher.performEditingPolicyChange(
+                    onPublicationFailure: { shareAuthorizationFailure?($0) },
+                    operation
+                )
+            }
+            return
+        }
+        #endif
+        try Task.checkCancellation()
+        operation()
+    }
+
+    private func withShareAuthorizationRefresh<Value>(_ operation: () async throws -> Value) async throws -> Value {
+        #if os(iOS)
+        if let publisher = shareAuthorizationPublisher {
+            let token = try await retryBusy { try publisher.beginRefresh() }
+            do {
+                let value = try await operation()
+                finishShareRefresh(publisher, token: token, succeeded: true)
+                return value
+            } catch {
+                finishShareRefresh(publisher, token: token, succeeded: false)
+                throw error
+            }
+        }
+        #endif
+        return try await operation()
+    }
+
+    #if os(iOS)
+    private func finishShareRefresh(_ publisher: ShareItemAuthorizationPublisher, token: UUID, succeeded: Bool) {
+        do {
+            // Invalidation already happened; a publication failure leaves the
+            // extension unavailable without changing the host's policy result.
+            try publisher.endRefresh(token, succeeded: succeeded)
+        } catch {
+            shareAuthorizationFailure?(error)
+        }
+    }
+
+    private func retryBusy<Value>(_ operation: () throws -> Value) async throws -> Value {
+        while true {
+            try Task.checkCancellation()
+            do {
+                return try operation()
+            } catch ShareItemStoreAccess.Failure.busy {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        }
+    }
+    #endif
 }

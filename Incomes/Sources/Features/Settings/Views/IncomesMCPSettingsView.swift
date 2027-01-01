@@ -103,7 +103,8 @@ struct IncomesMCPSettingsView: View {
             let quoted = path.replacingOccurrences(of: "'", with: "'\\''")
             let pasteboard = NSPasteboard.general
             pasteboard.prepareForNewContents(with: .currentHostOnly)
-            copied = pasteboard.setString("codex mcp add incomes -- '\(quoted)' --mcp", forType: .string)
+            let serverName = IncomesLocalMCPAccess.serverName
+            copied = pasteboard.setString("codex mcp add \(serverName) -- '\(quoted)' --mcp", forType: .string)
         } label: {
             if copied {
                 Label("Copied", systemImage: "checkmark")

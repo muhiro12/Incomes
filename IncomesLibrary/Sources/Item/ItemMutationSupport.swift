@@ -13,13 +13,15 @@ enum ItemMutationSupport {
         pendingChangesError: any Error = ItemMutationError.pendingChanges,
         operation: () throws -> Value
     ) throws -> Value {
-        guard !context.hasChanges else {
-            throw pendingChangesError
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            guard !context.hasChanges else {
+                throw pendingChangesError
+            }
+            guard context.container.configurations.allSatisfy(\.allowsSave) else {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            return try MutationPersistenceSupport.commit(context: context, operation: operation)
         }
-        guard context.container.configurations.allSatisfy(\.allowsSave) else {
-            throw CocoaError(.fileWriteNoPermission)
-        }
-        return try MutationPersistenceSupport.commit(context: context, operation: operation)
     }
 
     static func performAndSaveCreatedItems<Value>(

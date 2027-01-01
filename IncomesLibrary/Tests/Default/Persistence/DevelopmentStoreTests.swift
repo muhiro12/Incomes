@@ -75,7 +75,8 @@ struct DevelopmentStoreTests {
     @Test
     func developmentStoreLeavesReleasedStoreFilesUntouched() throws {
         try withStore { url in
-            let releasedURL = url.deletingLastPathComponent().appendingPathComponent(Database.fileName)
+            let releaseGroup = try persistentTestDirectory(fileManager: .default)
+            let releasedURL = Database.storeURL(in: releaseGroup)
             let releasedBytes = Data("released store sentinel".utf8)
             try releasedBytes.write(to: releasedURL)
             _ = try open(url)
@@ -88,14 +89,16 @@ struct DevelopmentStoreTests {
     func widgetsReadTheDevelopmentStoreWithoutChangingReleasedRecords() throws {
         let shared = try persistentTestDirectory(fileManager: .default)
         let url = Database.storeURL(in: shared)
-        #expect(url == shared.appendingPathComponent("Incomes-Development.sqlite"))
+        #expect(AppGroup.id == "group.com.muhiro12.Incomes.Debug")
+        #expect(url == shared.appendingPathComponent("Incomes.sqlite"))
         let development = try open(url)
         #expect(development.configurations.allSatisfy { $0.cloudKitContainerIdentifier == nil })
         let widget = try ModelContainerFactory.readOnly(at: Database.storeURL(in: shared))
         #expect(widget.configurations.allSatisfy { !$0.allowsSave && $0.cloudKitContainerIdentifier == nil })
         #expect(try ItemQueryOperations.allItemsCount(context: widget.mainContext) == 217)
+        let releaseGroup = try persistentTestDirectory(fileManager: .default)
         let released = try ModelContainerFactory.make(
-            configuration: .init(url: shared.appendingPathComponent(Database.fileName), cloudKitDatabase: .none)
+            configuration: .init(url: Database.storeURL(in: releaseGroup), cloudKitDatabase: .none)
         )
         #expect(try ItemQueryOperations.allItemsCount(context: released.mainContext) == 0)
     }

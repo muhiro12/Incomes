@@ -1,30 +1,46 @@
-# Incomes release tools
+# Incomes release operations
 
-This macOS SwiftPM package uses Apogee's command plugin for the Incomes 6.x
-release cycle. It pins Apogee **1.8.0** at
-`1be65f954d3cfe44b3dd4e1e3b7f9718bd2b4ae2`; commit `Package.resolved` with any
-deliberate dependency update. No app target links Apogee.
+Install the [shared Apogee CLI][cli] once with SwiftPM. These instructions
+use Apogee 1.10.0. The app does not pin or build the tool. Run CLI commands
+from the repository root so Apogee loads [apogee.json](../apogee.json).
+Check the target before each operation. Explicitly select `IOS` or `MAC_OS`
+for every version operation; the root configuration keeps the existing iOS default.
+Verify Incomes Mac and iOS distribution independently.
 
-Apogee publishes three-component semantic version tags, so the Git tag, the
-`Package.swift` requirement, and the `Package.resolved` version all read
-`1.8.0`. Check the resolved revision as well as the version when updating.
+[cli]: https://github.com/muhiro12/Apogee/blob/1.10.0/README.md#shared-cli
+[mcp]: https://github.com/muhiro12/Apogee/blob/1.10.0/docs/mcp.md
 
-Match the selected local Xcode to the toolchain used for the intended release
-candidate. The current project-format qualification uses Xcode 27.2 RC
-(27B48); that qualification alone does not establish a Cloud candidate's
-toolchain or release readiness. Run these commands from the repository root:
+Xcode Cloud remains responsible for formal builds, tests, and archives.
+A successful release-tool command does not qualify the app for distribution.
+
+## Setup
+
+Run from the repository root using the selected Xcode toolchain:
 
 ```sh
 xcode-select -p
 xcodebuild -version
 swift --version
-swift package --package-path Tools/Release resolve
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee -- --help
+apogee --version
+apogee doctor
+apogee --help
 ```
 
-The package has no app or wrapper executable. SwiftPM builds the pinned Apogee
-command plugin and its executable when the plugin runs.
+### Shared MCP server
+
+A trusted client can use the same executable via [Apogee MCP][mcp].
+Register it once per client with `apogee mcp`. The shared server ignores
+the working directory. For remote calls, pass only the root configuration's
+`appID` as `app_id`, plus explicit `platform` and `version` for version operations.
+Use absolute file paths. For example, pass the specific
+`AppStore/Metadata/<version>` directory as `metadata_path`.
+
+Check `release-status` and `read-metadata` before planning metadata updates.
+Omit `apply` for a dry run. Remote writes require a server started with
+`--allow-apply` and an explicit `apply: true` after reviewing the plan.
+Read back the changed metadata and repeat its dry run. For a new version,
+verify the release policy with `release-status`. Repeating `create-version`
+fails even in a dry run. Review submission requires separate approval.
 
 For screenshot operations, add `--progress` to show preparation and upload
 stages on standard error while keeping standard output as the final JSON
@@ -65,7 +81,7 @@ server-verified checksum: the new API has no `sourceFileChecksum`. Verification
 checks processing, compatible specifications, byte counts, asset and placement
 identities, readiness, and order. Inspect the entire plan before applying.
 
-See the pinned [screenshot guide](https://github.com/muhiro12/Apogee/blob/1.8.0/docs/screenshots.md)
+See the [screenshot guide](https://github.com/muhiro12/Apogee/blob/1.10.0/docs/screenshots.md)
 for input limits, recovery, and the verification contract.
 
 ## Local metadata
@@ -93,13 +109,12 @@ Prefer an absolute input path for release work:
 
 ```sh
 export RELEASE_METADATA_PATH="/absolute/private/path/to/intended-version"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee validate-metadata \
+apogee validate-metadata \
   --metadata-path "$RELEASE_METADATA_PATH" --release-notes-only
 ```
 
 Validation needs no API credentials and makes no App Store Connect requests.
-SwiftPM may download dependencies. It validates UTF-8 input and safe paths,
+It validates UTF-8 input and safe paths,
 not Apple's locale support, length limits, permissions, or version editability.
 An empty file requests clearing a field; omit files for fields left unchanged.
 
@@ -138,17 +153,18 @@ environment file, source it in the shell running the command. Avoid shell tracin
 
 ## Initial account validation
 
-Read the existing 5.12 version with the app ID stated explicitly:
+Read an existing version with the app ID and platform stated explicitly:
 
 ```sh
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee release-status \
-  --app-id 1584472982 --platform IOS --version 5.12
+export RELEASE_VERSION="ACTUAL_EXISTING_VERSION"
+apogee release-status \
+  --app-id 1584472982 --platform IOS --version "$RELEASE_VERSION"
 ```
 
 Compare the version, attached build, review submissions, release type, and
-earliest release date with App Store Connect. The released 5.12 version provides
-a read-only baseline. Reading status does not validate remote writes.
+earliest release date with App Store Connect. Read the currently released version
+for the baseline, and check macOS separately with `--platform MAC_OS`. Reading
+status does not validate remote writes.
 
 For the first metadata write, use an existing editable version intended for a
 real release. Agree on the version, locales, and complete text, then save the
@@ -156,8 +172,7 @@ current remote values in private storage. Set `RELEASE_VERSION` explicitly:
 
 ```sh
 export RELEASE_VERSION="ACTUAL_EDITABLE_VERSION"
-swift package --package-path Tools/Release plugin \
-  --allow-network-connections all apogee update-release-notes \
+apogee update-release-notes \
   --app-id 1584472982 --platform IOS --version "$RELEASE_VERSION" \
   --metadata-path "$RELEASE_METADATA_PATH" --dry-run
 ```
@@ -213,8 +228,9 @@ Successful metadata validation does not authorize review submission or release.
    `release-status`. Pending review is not publication: leave the release tag,
    published GitHub Release, `main` integration, and next-version increment
    until the release is complete.
-8. Confirm the intended version is available on the App Store, then match its
-   attached App Store Connect build to the Cloud source SHA. Create the version
+8. Confirm the intended version is available on each intended App Store platform,
+   then match each platform's attached App Store Connect build to the Cloud
+   source SHA. Create the version
    tag and GitHub Release for that exact released source commit. After the
    owner's PR approval, merge `develop` into `main` while preserving candidate
    ancestry and excluding later development. If `develop` has advanced beyond
@@ -287,8 +303,8 @@ Identify unchanged contracts only after reviewing their relevant diff. Keep
 compatibility decisions distinct from ordinary internal refactors and from
 successful compilation.
 
-No operation runs automatically from an app build or Git push in this package.
-Use Apogee's [adoption guide](https://github.com/muhiro12/Apogee/blob/1.8.0/docs/adoption.md)
-for command boundaries and failure recovery. After dependency updates, verify
-the published tag and resolved revision, run local metadata validation, and
+No operation runs automatically from an app build or Git push.
+Use Apogee's [adoption guide](https://github.com/muhiro12/Apogee/blob/1.10.0/docs/adoption.md)
+for command boundaries and failure recovery. After a shared CLI update, verify its published tag and installed revision,
+run local metadata validation, and
 check release status and a fresh metadata dry run before the next write.

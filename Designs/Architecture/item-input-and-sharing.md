@@ -20,6 +20,96 @@ the source or draft prevent an older response from replacing current edits.
 The captured destination ledger, normal validation, entitlement checks, and
 update checks remain in the canonical save path.
 
+## Receive selected text — Share Extension qualification
+
+The next candidate includes the native text share-sheet journey selected in
+[#396](https://github.com/muhiro12/Incomes/issues/396), following the Cookle 4.6
+content-sharing design. The work is staged: the existing Share/Copy actions
+above remain unchanged. The isolated candidate includes an iOS-only Share
+Extension target and source group; this is not a release approval.
+
+The foundation `ShareItemStoreAccess` keeps the same containing-app identity,
+version, build, schema, file number, readiness generation, policy digest, and
+nonblocking process lock. It opens only the already prepared App Group database,
+using the current schema and a non-autosaving, local-only fresh writer, without
+the migration plan or a CloudKit entitlement. Missing readiness, replaced files,
+incompatible builds, a stale generation, or an overlapping writer are refused.
+`SharedRemoteUpdateStorage` mirrors only the validated retained policy bytes.
+Unlike Cookle's existing `jp` scope, Incomes already uses the standard
+nil storefront (`default/snapshot.json`); the app and extension must retain that
+existing identity and its observation timestamps. The Release and `.Debug`
+App Groups remain distinct, with the Debug store unsynced.
+
+Synthetic iOS 27.3 Simulator package tests qualify initial readiness refusal,
+stale-generation rejection, competing lock refusal, canonical item creation and
+balance recalculation across two separate books, a subsequent host mutation
+while host models remain alive, invalid draft and denied book refusing a write,
+and the opaque mirrored policy digest. These tests use temporary data and do
+not demonstrate signed extension delivery or two-device CloudKit convergence.
+
+All canonical iOS save operations now share the synchronous lock boundary:
+item creation/update/deletion, book metadata, imports, tag rename and cleanup,
+and reset. Nested Operations reuse ownership only for the exact authorized
+context. Independent save attempts fail without changing the store. Startup
+invalidates readiness before migration and default-book preparation.
+The authorization record additionally carries only the effective premium and
+explicit offline-editing booleans, linked to the same generation and policy
+digest. The proposed extension save path revalidates both immediately before
+the canonical item operation and opens a fresh context. Retained required-update
+evidence cannot be bypassed; malformed evidence refuses writes. These local
+foundation changes support [#456](https://github.com/muhiro12/Incomes/issues/456)
+and [#457](https://github.com/muhiro12/Incomes/issues/457). An owner-side
+publisher has been staged with a token for each asynchronous refresh. It removes
+readiness before work, waits for overlapping refreshes to complete, refuses a
+publication after any failed/cancelled refresh, and mirrors evidence plus the
+effective editing policy under the same synchronous process lock. The iOS host
+startup installs this coordinator after preparing its store. Both existing
+remote policy evaluation entry points and premium/offline-editing preference
+updates invalidate prior readiness. A busy precondition retries asynchronously
+without holding the lock, and a failed publication after a successful preference
+update cannot replay that update. Unresolved premium status preserves the last
+resolved effective access. The candidate still needs signed host/extension
+qualification. No signed runtime, real financial data, or CloudKit account has
+been used.
+
+The isolated system share-sheet implementation and remaining qualification are:
+
+- Accept exactly one ordinary selected text, retaining source text on failure.
+  Reject URL, image, file, multiple items, and input above 262,144 bytes. The
+  iOS 26+ on-device Item inference has been moved into Shared/ItemInput,
+  following Cookle 4.6's Shared/RecipeInput (platform adapter importing its
+  domain library). Existing host Intent/form adapters reuse the same generated
+  fields, source-date/amount fidelity, error handling, and display update;
+  Shared/Platform retains the same availability/locale checks used by the
+  host's other Foundation Models features. IncomesLibrary's prohibition on
+  FoundationModels imports is unchanged, and Watch/widgets do not link Shared.
+  iOS 18–25 uses manual entry. Review displays uncertainty and requires an
+  explicit editable ledger identity rather than assuming the default.
+- Reuse ItemFormInput, LedgerAccessOperations, and the canonical Item creation
+  operation for explicit Create. The review session holds the authorization
+  generation and filtered ledger identities, and the final writer rechecks
+  both generation and digest. Cancelled or failed inference is not approval.
+  Save failure retains the draft; the same-session saving/committed controls
+  prevent replay. Only committed saves reload widgets and complete sharing.
+- Host startup and policy operations publish and invalidate readiness as
+  described above. The owner reuses its existing notification schedule and
+  Watch snapshot request on iOS activation. Synthetic tests verify that the
+  retained host context reads the new committed Item through existing Watch
+  and upcoming-payment operations, without a context reset or a second data
+  owner. Actual cross-process SwiftUI observation and CloudKit convergence
+  remain separate qualification gates.
+- The iOS-only target has the existing Release/Debug App Groups, distinct
+  .ShareExtension/.Debug.ShareExtension bundle IDs, text-only activation, a
+  privacy manifest and five localized resource sets. It does not have CloudKit
+  or its own StoreKit purchase configuration. Native Mac retains only its
+  existing widget embedding. The host's existing disclosure and preference
+  contracts remain unchanged.
+- Signed Release and Debug packaging, real share-sheet preview/edit/cancel/
+  save entry points, update/first-run refusal, activated host refresh,
+  concurrent cross-process edits, and actual local plus CloudKit stores must
+  be qualified independently before release. Synthetic package and unsigned
+  compile evidence does not establish these outcomes.
+
 ## Copy and share content
 
 **Copy Content…** opens a text review from Item details and the list context

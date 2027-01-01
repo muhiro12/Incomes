@@ -15,6 +15,11 @@ struct ContentView {
     private var appRuntime
     @Environment(IncomesRoutePipeline.self)
     private var routePipeline
+
+    #if os(iOS)
+    @State private var subscriptionSyncTask: Task<Void, Never>?
+    @State private var subscriptionSyncError = ""
+    #endif
 }
 
 extension ContentView: View {
@@ -44,6 +49,25 @@ extension ContentView: View {
             .onChange(of: appRuntime.premiumStatus, initial: true) {
                 syncSubscriptionStateIfNeeded()
             }
+            #if os(iOS)
+            .alert(
+                "Error",
+                isPresented: Binding(
+                    get: { !subscriptionSyncError.isEmpty },
+                    set: { if !$0 { subscriptionSyncError = "" } }
+                )
+            ) {
+                Button("Try Again") {
+                    subscriptionSyncError = ""
+                    syncSubscriptionStateIfNeeded()
+                }
+                Button("Cancel", role: .cancel) {
+                    // The local preference is unchanged.
+                }
+            } message: {
+                Text(verbatim: subscriptionSyncError)
+            }
+        #endif
     }
 }
 
@@ -90,10 +114,28 @@ private extension ContentView {
             access = .active
         }
 
+        #if os(iOS)
+        if case .unknown = access {
+            return
+        }
+        subscriptionSyncTask?.cancel()
+        subscriptionSyncTask = Task { @MainActor in
+            do {
+                try await remoteConfigurationService.scheduledUpdates.performEditingPolicyChange {
+                    SubscriptionStateOperations.updateSubscriptionAccess(access, store: appRuntime.preferenceStore)
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                subscriptionSyncError = error.localizedDescription
+            }
+        }
+        #else
         SubscriptionStateOperations.updateSubscriptionAccess(
             access,
             store: appRuntime.preferenceStore
         )
+        #endif
     }
 }
 

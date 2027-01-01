@@ -25,3 +25,9 @@ xcuserdata/
 
 **/*.playground/playground.xcworkspace/xcshareddata/*
 !**/*.playground/playground.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+
+# Release credentials and private plans
+.env
+.env.*
+*.p8
+/Tools/Release/.swiftpm/

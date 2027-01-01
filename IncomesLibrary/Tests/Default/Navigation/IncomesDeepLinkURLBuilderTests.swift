@@ -2,7 +2,26 @@ import Foundation
 @testable import IncomesLibrary
 import Testing
 
+#if DEBUG
+let kExpectedAppLinkPrefix = "incomes-debug://"
+#else
+let kExpectedAppLinkPrefix = "https://muhiro12.github.io/Incomes/"
+#endif
+
 struct IncomesDeepLinkURLBuilderTests {
+    #if DEBUG
+    @Test
+    func debugLinksOnlyRouteToTheDevelopmentApp() throws {
+        let url = IncomesDeepLinkURLBuilder.preferredURL(for: .settings)
+        #expect(IncomesDeepLinkCodec.app.parse(url) == .settings)
+        #expect(IncomesDeepLinkCodec.shared.parse(url) == nil)
+        let custom = try #require(IncomesRouteURLBuilder.customSchemeURL(for: .settings))
+        let universal = try #require(IncomesRouteURLBuilder.universalLinkURL(for: .settings))
+        #expect(IncomesDeepLinkCodec.app.parse(custom) == nil)
+        #expect(IncomesDeepLinkCodec.app.parse(universal) == nil)
+    }
+    #endif
+
     @Test
     func route_url_builds_home_url() {
         let url = IncomesDeepLinkURLBuilder.routeURL(for: .home)
@@ -15,7 +34,7 @@ struct IncomesDeepLinkURLBuilderTests {
     func preferred_url_builds_home_url() {
         let url = IncomesDeepLinkURLBuilder.preferredURL(for: .home)
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/home"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)home"
         )
     }
 
@@ -23,7 +42,7 @@ struct IncomesDeepLinkURLBuilderTests {
     func preferred_url_builds_year_url() {
         let url = IncomesDeepLinkURLBuilder.preferredURL(for: .year(2_026))
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/year/2026"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)year/2026"
         )
     }
 
@@ -31,7 +50,7 @@ struct IncomesDeepLinkURLBuilderTests {
     func preferred_url_builds_year_summary_url() {
         let url = IncomesDeepLinkURLBuilder.preferredURL(for: .yearSummary(2_026))
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/year-summary/2026"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)year-summary/2026"
         )
     }
 
@@ -51,7 +70,7 @@ struct IncomesDeepLinkURLBuilderTests {
         let url = IncomesDeepLinkURLBuilder.preferredURL(for: .year(0))
 
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/home"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)home"
         )
     }
 
@@ -67,7 +86,7 @@ struct IncomesDeepLinkURLBuilderTests {
     func preferred_url_builds_item_url() {
         let url = IncomesDeepLinkURLBuilder.preferredItemURL(for: "item-id")
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/item?id=item-id"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)item?id=item-id"
         )
     }
 
@@ -83,7 +102,7 @@ struct IncomesDeepLinkURLBuilderTests {
         let url = IncomesDeepLinkURLBuilder.preferredItemURL(for: "")
 
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/home"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)home"
         )
     }
 
@@ -147,7 +166,7 @@ struct IncomesDeepLinkURLBuilderTests {
         )
 
         #expect(
-            url.absoluteString == "https://muhiro12.github.io/Incomes/month/2026-07"
+            url.absoluteString == "\(kExpectedAppLinkPrefix)month/2026-07"
         )
     }
 }

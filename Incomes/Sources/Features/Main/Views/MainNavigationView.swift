@@ -38,12 +38,8 @@ struct MainNavigationView: View {
     }
 
     // Keep the scene's last place as a fallback for launches without current-month items.
-    #if os(macOS) && DEBUG
-    @State private var restorableRouteURL: URL?
-    #else
     @SceneStorage("MainNavigation.restorableRoute")
     private var restorableRouteURL: URL?
-    #endif
 
     @State private var router: MainNavigationRouter = .init()
     @State private var settingsCoordinator: MainNavigationSettingsCoordinator = .init()

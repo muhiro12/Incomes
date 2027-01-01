@@ -6,11 +6,11 @@ public enum IncomesLogSnapshotStorage {
     public static let descriptors = MHLogSnapshotStorageDescriptors(
         current: .init(
             storageKey: IncomesUserDefaultsKeys.Standard.currentLogSnapshot.rawValue,
-            defaultSelection: .incomes
+            defaultSelection: .standard
         ),
         previous: .init(
             storageKey: IncomesUserDefaultsKeys.Standard.previousLogSnapshot.rawValue,
-            defaultSelection: .incomes
+            defaultSelection: .standard
         )
     )
 }

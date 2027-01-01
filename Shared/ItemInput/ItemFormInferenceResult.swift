@@ -6,6 +6,9 @@
 //
 
 import Foundation
+#if canImport(IncomesLibrary)
+import IncomesLibrary
+#endif
 
 @available(iOS 26.0, macOS 26.0, *)
 struct ItemFormInferenceResult: Sendable {

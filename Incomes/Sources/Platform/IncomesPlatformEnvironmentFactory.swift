@@ -7,11 +7,12 @@ enum IncomesPlatformEnvironmentFactory {
         isICloudEnabled: Bool
     ) throws -> ModelContainer {
         #if DEBUG
-        try DevelopmentStore.makeContainer(
+        try IncomesStartupDebugOptions.failIfRequested(phase: .modelContainer)
+        return try DevelopmentStore.makeContainer(
             automaticallySeedsSampleData: IncomesStartupDebugOptions.automaticallySeedsSampleData
         )
         #else
-        try ModelContainerFactory.make(
+        return try ModelContainerFactory.make(
             configuration: .init(
                 url: Database.url,
                 cloudKitDatabase: isICloudEnabled ? .automatic : .none
@@ -87,9 +88,7 @@ enum IncomesPlatformEnvironmentFactory {
         for platformMode: IncomesPlatformMode
     ) -> MHAppConfiguration {
         .init(
-            subscriptionProductIDs: [
-                IncomesMonetizationConfiguration.subscriptionProductID
-            ],
+            subscriptionProductIDs: IncomesMonetizationConfiguration.subscriptionProductIDs,
             nativeAdUnitID: nativeAdUnitID(for: platformMode),
             showsLicenses: true,
             adsConsent: IncomesMonetizationConfiguration.adsConsent
@@ -124,7 +123,7 @@ enum IncomesPlatformEnvironmentFactory {
             ) { route, otherRoute in
                 route == otherRoute
             },
-            using: IncomesDeepLinkCodec.shared,
+            using: IncomesDeepLinkCodec.app,
             routeInbox: routeInbox,
             pendingSources: [IncomesIntentRouteStore.shared]
         ) { error in
@@ -186,7 +185,7 @@ enum IncomesPlatformEnvironmentFactory {
         reviewFlow: MHReviewFlow
     ) -> MHAppRuntimeBootstrap {
         .init(
-            configuration: configuration,
+            runtime: IncomesMonetizationConfiguration.makeRuntime(configuration: configuration),
             routePipeline: routePipeline,
             lifecyclePlan: .init(
                 commonTasks: [
