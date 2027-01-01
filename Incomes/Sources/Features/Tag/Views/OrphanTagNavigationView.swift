@@ -10,13 +10,16 @@ struct OrphanTagNavigationView: View {
     @Environment(\.incomesUsesCompactWidth)
     private var usesCompactWidth
 
-    @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
+    @State private var splitPresentation: IncomesSplitNavigationPresentation = .init()
     @State private var selectedTagID: Tag.ID?
 
     var body: some View {
-        NavigationSplitView(preferredCompactColumn: preferredCompactColumnBinding) {
+        NavigationSplitView(
+            columnVisibility: $splitPresentation.columnVisibility,
+            preferredCompactColumn: preferredCompactColumnBinding
+        ) {
             OrphanTagListView(
-                selection: selectedTagIDBinding,
+                selection: $selectedTagID,
                 onCleanupAll: clearSelection,
                 ledgerIdentifier: ledgerIdentifier
             )
@@ -32,6 +35,13 @@ struct OrphanTagNavigationView: View {
                     systemImage: "tag",
                     description: Text("Choose an unused tag from the sidebar to review and clean up.")
                 )
+            }
+        }
+        .onChange(of: selectedTagID, initial: true) {
+            if selectedTagID == nil {
+                splitPresentation.revealSelectionSource()
+            } else {
+                splitPresentation.revealDetail()
             }
         }
     }
@@ -51,10 +61,10 @@ private extension OrphanTagNavigationView {
     var preferredCompactColumnBinding: Binding<NavigationSplitViewColumn> {
         .init(
             get: {
-                preferredCompactColumn
+                splitPresentation.preferredCompactColumn
             },
             set: { preferredCompactColumn in
-                self.preferredCompactColumn = preferredCompactColumn
+                splitPresentation.preferredCompactColumn = preferredCompactColumn
 
                 guard usesCompactWidth else {
                     return
@@ -67,25 +77,8 @@ private extension OrphanTagNavigationView {
         )
     }
 
-    var selectedTagIDBinding: Binding<Tag.ID?> {
-        .init(
-            get: {
-                selectedTagID
-            },
-            set: { selectedTagID in
-                self.selectedTagID = selectedTagID
-                if selectedTagID != nil {
-                    preferredCompactColumn = .detail
-                }
-            }
-        )
-    }
-
     func clearSelection() {
         selectedTagID = nil
-        if usesCompactWidth {
-            preferredCompactColumn = .sidebar
-        }
     }
 }
 

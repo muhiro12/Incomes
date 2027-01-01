@@ -10,13 +10,16 @@ struct DuplicateTagNavigationView: View {
     @Environment(\.incomesUsesCompactWidth)
     private var usesCompactWidth
 
-    @State private var preferredCompactColumn: NavigationSplitViewColumn = .sidebar
+    @State private var splitPresentation: IncomesSplitNavigationPresentation = .init()
     @State private var selectedTagID: Tag.ID?
 
     var body: some View {
-        NavigationSplitView(preferredCompactColumn: preferredCompactColumnBinding) {
+        NavigationSplitView(
+            columnVisibility: $splitPresentation.columnVisibility,
+            preferredCompactColumn: preferredCompactColumnBinding
+        ) {
             DuplicateTagListView(
-                selection: selectedTagIDBinding,
+                selection: $selectedTagID,
                 ledgerIdentifier: ledgerIdentifier
             )
         } detail: {
@@ -28,6 +31,13 @@ struct DuplicateTagNavigationView: View {
                     systemImage: "tag",
                     description: Text("Choose a duplicate tag from the sidebar to review and resolve it.")
                 )
+            }
+        }
+        .onChange(of: selectedTagID, initial: true) {
+            if selectedTagID == nil {
+                splitPresentation.revealSelectionSource()
+            } else {
+                splitPresentation.revealDetail()
             }
         }
     }
@@ -47,10 +57,10 @@ private extension DuplicateTagNavigationView {
     var preferredCompactColumnBinding: Binding<NavigationSplitViewColumn> {
         .init(
             get: {
-                preferredCompactColumn
+                splitPresentation.preferredCompactColumn
             },
             set: { preferredCompactColumn in
-                self.preferredCompactColumn = preferredCompactColumn
+                splitPresentation.preferredCompactColumn = preferredCompactColumn
 
                 guard usesCompactWidth else {
                     return
@@ -58,20 +68,6 @@ private extension DuplicateTagNavigationView {
 
                 if preferredCompactColumn == .sidebar {
                     selectedTagID = nil
-                }
-            }
-        )
-    }
-
-    var selectedTagIDBinding: Binding<Tag.ID?> {
-        .init(
-            get: {
-                selectedTagID
-            },
-            set: { selectedTagID in
-                self.selectedTagID = selectedTagID
-                if selectedTagID != nil {
-                    preferredCompactColumn = .detail
                 }
             }
         )

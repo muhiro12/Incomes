@@ -40,12 +40,23 @@ extension DuplicateTagListView {
         let categoryDuplicateTags = duplicateTags(from: categoryTags)
         let ledgerDuplicateTags = duplicateTags(from: ledgerTags)
 
+        let availableTagIDs = Set([
+            yearDuplicateTags, yearMonthDuplicateTags, contentDuplicateTags, categoryDuplicateTags, ledgerDuplicateTags
+        ].flatMap { tags in
+            tags.map(\.persistentModelID)
+        })
+
         List(selection: $selectedTagID) {
             duplicateSection("Ledger", tags: ledgerDuplicateTags)
             duplicateSection("Year", tags: yearDuplicateTags)
             duplicateSection("YearMonth", tags: yearMonthDuplicateTags)
             duplicateSection("Content", tags: contentDuplicateTags)
             duplicateSection("Category", tags: categoryDuplicateTags)
+        }
+        .onChange(of: availableTagIDs, initial: true) {
+            if let selectedTagID, !availableTagIDs.contains(selectedTagID) {
+                self.selectedTagID = nil
+            }
         }
         .overlay {
             if !hasAnyDuplicateTags(
