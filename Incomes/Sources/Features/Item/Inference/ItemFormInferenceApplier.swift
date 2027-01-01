@@ -22,13 +22,7 @@ enum ItemFormInferenceApplier {
             currentDate: currentDate,
             logger: logger
         )
-        let update = ItemFormInferenceUpdate(
-            dateString: result.date,
-            content: result.content,
-            income: result.hasUnspecifiedAmount ? nil : result.income,
-            outgo: result.hasUnspecifiedAmount ? nil : result.outgo,
-            category: result.category
-        )
+        let update = result.formUpdate
         logger.notice(
             "inference.suggestions_prepared",
             metadata: IncomesLogging.metadata(

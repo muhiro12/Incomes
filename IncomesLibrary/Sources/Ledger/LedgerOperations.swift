@@ -34,61 +34,67 @@ public enum LedgerOperations {
 
     /// Creates and saves one empty book without changing any existing Items.
     public static func create(context: ModelContext, name: String) throws -> LedgerRecord {
-        try requireCleanContext(context)
-        let name = try validatedName(name)
-        try requireUniqueName(name, excluding: nil, context: context)
-        let autosaveEnabled = context.autosaveEnabled
-        context.autosaveEnabled = false
-        defer {
-            context.autosaveEnabled = autosaveEnabled
-        }
-        do {
-            let tag = Tag.createLedger(context: context, name: name)
-            try context.save()
-            guard let identifier = LedgerTagStorage.identifier(for: tag) else {
-                throw LedgerError.invalidIdentifier
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            try requireCleanContext(context)
+            let name = try validatedName(name)
+            try requireUniqueName(name, excluding: nil, context: context)
+            let autosaveEnabled = context.autosaveEnabled
+            context.autosaveEnabled = false
+            defer {
+                context.autosaveEnabled = autosaveEnabled
             }
-            return .init(id: identifier, name: name, isNameCustomized: true)
-        } catch {
-            context.rollback()
-            throw error
+            do {
+                let tag = Tag.createLedger(context: context, name: name)
+                try context.save()
+                guard let identifier = LedgerTagStorage.identifier(for: tag) else {
+                    throw LedgerError.invalidIdentifier
+                }
+                return .init(id: identifier, name: name, isNameCustomized: true)
+            } catch {
+                context.rollback()
+                throw error
+            }
         }
     }
 
     /// Renames book metadata without replacing its relationships or identity.
     public static func rename(_ identifier: LedgerIdentifier, to name: String, context: ModelContext) throws {
-        try requireCleanContext(context)
-        let name = try validatedName(name)
-        if identifier == .default {
-            if name == String(localized: "Default Ledger", bundle: .module)
-                || name == LedgerTagStorage.defaultLedgerStoredName {
-                try resetDefaultName(context: context)
-            } else {
-                try requireUniqueName(name, excluding: identifier, context: context)
-                try saveDefaultName(name, context: context)
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            try requireCleanContext(context)
+            let name = try validatedName(name)
+            if identifier == .default {
+                if name == String(localized: "Default Ledger", bundle: .module)
+                    || name == LedgerTagStorage.defaultLedgerStoredName {
+                    try resetDefaultName(context: context)
+                } else {
+                    try requireUniqueName(name, excluding: identifier, context: context)
+                    try saveDefaultName(name, context: context)
+                }
+                return
             }
-            return
-        }
-        let metadata = try metadataForMutation(identifier, context: context)
-        try requireUniqueName(name, excluding: identifier, context: context)
-        let autosaveEnabled = context.autosaveEnabled
-        context.autosaveEnabled = false
-        defer {
-            context.autosaveEnabled = autosaveEnabled
-        }
-        do {
-            metadata.rename(storedName: name)
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
+            let metadata = try metadataForMutation(identifier, context: context)
+            try requireUniqueName(name, excluding: identifier, context: context)
+            let autosaveEnabled = context.autosaveEnabled
+            context.autosaveEnabled = false
+            defer {
+                context.autosaveEnabled = autosaveEnabled
+            }
+            do {
+                metadata.rename(storedName: name)
+                try context.save()
+            } catch {
+                context.rollback()
+                throw error
+            }
         }
     }
 
     /// Restores the localized system name without changing ownership or financial values.
     public static func resetDefaultName(context: ModelContext) throws {
-        try requireCleanContext(context)
-        try saveDefaultName(LedgerTagStorage.defaultLedgerStoredName, context: context)
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            try requireCleanContext(context)
+            try saveDefaultName(LedgerTagStorage.defaultLedgerStoredName, context: context)
+        }
     }
 
     /// Entitlement remains adapter-owned; missing or conflicting books refuse mutation.

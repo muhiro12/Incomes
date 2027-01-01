@@ -21,13 +21,15 @@ public extension TagMutationOperations {
     /// The tag must belong to the clean calling context; ledger metadata is protected.
     @discardableResult
     static func deleteAndSave(context: ModelContext, tag: Tag) throws -> Bool {
-        guard tag.modelContext === context,
-              tag.type?.isLedgerOwnership != true,
-              TagQueryOperations.isOrphan(tag: tag) else {
-            return false
-        }
-        return try performAndSave(context: context) {
-            delete(tag: tag)
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            guard tag.modelContext === context,
+                  tag.type?.isLedgerOwnership != true,
+                  TagQueryOperations.isOrphan(tag: tag) else {
+                return false
+            }
+            return try performAndSave(context: context) {
+                delete(tag: tag)
+            }
         }
     }
 
@@ -43,13 +45,15 @@ public extension TagMutationOperations {
 
 private extension TagMutationOperations {
     static func performAndSave<Value>(context: ModelContext, operation: () throws -> Value) throws -> Value {
-        guard !context.hasChanges else {
-            throw TagMutationError.pendingChanges
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            guard !context.hasChanges else {
+                throw TagMutationError.pendingChanges
+            }
+            guard context.container.configurations.allSatisfy(\.allowsSave) else {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            return try MutationPersistenceSupport.commit(context: context, operation: operation)
         }
-        guard context.container.configurations.allSatisfy(\.allowsSave) else {
-            throw CocoaError(.fileWriteNoPermission)
-        }
-        return try MutationPersistenceSupport.commit(context: context, operation: operation)
     }
 
     static func validateLedgerMerges(context: ModelContext, tags: [Tag]) throws {

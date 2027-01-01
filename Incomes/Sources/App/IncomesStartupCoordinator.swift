@@ -56,27 +56,18 @@ private extension IncomesStartupCoordinator {
 
         var failurePhase = IncomesStartupFailurePhase.databaseMigration
         do {
-            try prepareDatabase()
-            failurePhase = .modelContainer
-            let modelContainer = try IncomesPlatformEnvironmentFactory.makeAppModelContainer(
-                isICloudEnabled: isICloudEnabled
+            let modelContainer = try prepareOwnerStore(
+                isICloudEnabled: isICloudEnabled,
+                failurePhase: &failurePhase
             )
-            startupLogger.notice("model_container.created")
-            try LedgerOperations.prepareDefaultLedger(
-                context: modelContainer.mainContext,
-                lastLaunchedAppVersion: preferenceStore.string(for: \.lastLaunchedAppVersion) ?? ""
-            )
-            #if DEBUG
-            try IncomesUISmokeLaunchSupport.prepareIfNeeded(
-                modelContainer: modelContainer,
-                logger: startupLogger
-            )
-            #endif
             let platformEnvironment = IncomesPlatformEnvironmentFactory.make(
                 modelContainer: modelContainer,
                 platformMode: .production,
                 logging: logging
             )
+            #if os(iOS)
+            configureShareAuthorization(platformEnvironment)
+            #endif
             registerDependencies(platformEnvironment)
             recordCurrentAppVersion()
             startupLogger.notice("startup.ready")
@@ -89,6 +80,43 @@ private extension IncomesStartupCoordinator {
             )
             return .recoveryRequired(failurePhase)
         }
+    }
+
+    func prepareOwnerStore(
+        isICloudEnabled: Bool,
+        failurePhase: inout IncomesStartupFailurePhase
+    ) throws -> ModelContainer {
+        #if os(iOS)
+        if let access = try? ShareItemStoreAccess.production() {
+            return try access.prepareAppStore {
+                try buildModelContainer(isICloudEnabled: isICloudEnabled, failurePhase: &failurePhase)
+            }
+        }
+        #endif
+        return try buildModelContainer(isICloudEnabled: isICloudEnabled, failurePhase: &failurePhase)
+    }
+
+    func buildModelContainer(
+        isICloudEnabled: Bool,
+        failurePhase: inout IncomesStartupFailurePhase
+    ) throws -> ModelContainer {
+        try prepareDatabase()
+        failurePhase = .modelContainer
+        let modelContainer = try IncomesPlatformEnvironmentFactory.makeAppModelContainer(
+            isICloudEnabled: isICloudEnabled
+        )
+        startupLogger.notice("model_container.created")
+        try LedgerOperations.prepareDefaultLedger(
+            context: modelContainer.mainContext,
+            lastLaunchedAppVersion: preferenceStore.string(for: \.lastLaunchedAppVersion) ?? ""
+        )
+        #if DEBUG
+        try IncomesUISmokeLaunchSupport.prepareIfNeeded(
+            modelContainer: modelContainer,
+            logger: startupLogger
+        )
+        #endif
+        return modelContainer
     }
 
     func prepareDatabase() throws {
@@ -111,6 +139,39 @@ private extension IncomesStartupCoordinator {
             metadata: IncomesLogging.metadata(("app_version", currentAppVersion))
         )
     }
+
+    #if os(iOS)
+    func configureShareAuthorization(_ environment: IncomesPlatformEnvironment) {
+        do {
+            let access = try ShareItemStoreAccess.production()
+            let storage = try SharedRemoteUpdateStorage.production(appBundle: .main)
+            let installation = try ShareItemStoreAccess.installationIdentity(bundle: .main)
+            let publisher = ShareItemAuthorizationPublisher(
+                access: access,
+                storage: storage,
+                installation: installation,
+                container: environment.modelContainer
+            ) { [preferenceStore] in
+                .init(
+                    isPremium: preferenceStore.bool(for: \.isSubscribeOn),
+                    allowsUnverifiedEditing: preferenceStore.bool(for: \.allowsUnverifiedEditing)
+                )
+            }
+            try environment.remoteConfigurationService.scheduledUpdates.installShareAuthorizationPublisher(
+                publisher
+            ) { [startupLogger] error in
+                startupLogger.error(
+                    "share.authorization_publication_failed",
+                    metadata: IncomesLogging.errorMetadata(error)
+                )
+            }
+        } catch {
+            // Store preparation removed previous readiness. Host startup stays
+            // available, while the extension cannot accept stale authorization.
+            startupLogger.error("share.authorization_setup_failed", metadata: IncomesLogging.errorMetadata(error))
+        }
+    }
+    #endif
 
     func registerDependencies(_ platformEnvironment: IncomesPlatformEnvironment) {
         #if os(macOS)

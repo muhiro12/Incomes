@@ -15,7 +15,7 @@ the process environment. The runner is opt-in; normal unit tests never invoke it
 
 ## Production code reuse
 
-The script compiles the app's actual `ItemFormInferenceGeneratedFields`
+The script compiles the shared platform adapter's actual `ItemFormInferenceGeneratedFields`
 (`@Generable`), normalized `ItemFormInferenceResult`, shared source-date resolver,
 prompt builder, resource renderer, JSON-literal and locale helpers
 directly from their source files. It copies the two production prompt resources

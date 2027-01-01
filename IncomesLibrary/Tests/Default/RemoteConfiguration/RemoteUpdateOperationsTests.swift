@@ -283,6 +283,7 @@ extension RemoteUpdateOperationsTests {
     }
 
     struct Fixture {
+        let controller: MHRemoteUpdateController
         let operations: RemoteUpdateOperations
         let provider: Provider
         let clock: Clock
@@ -330,6 +331,7 @@ extension RemoteUpdateOperationsTests {
             }
         )
         return .init(
+            controller: controller,
             operations: .init(controller: controller, allowsUnverifiedEditing: allowsUnverifiedEditing),
             provider: provider,
             clock: clock

@@ -4,8 +4,8 @@ import MHPlatform
 enum IncomesRemoteUpdateConfiguration {
     private typealias AnnouncementResponse = MHRemoteConfigResponse<MHRemoteConfigSection<MHAnnouncementFeed>>
 
-    static let configurationURLString = "https://raw.githubusercontent.com/muhiro12/MHAppConfig/main/incomes/app.json"
-    static let appStoreID = 1_584_472_982
+    static let configurationURLString = SharedRemoteUpdateStorage.configurationURL
+    static let appStoreID = SharedRemoteUpdateStorage.appStoreID
     static let appStoreURL = URL(string: "https://apps.apple.com/app/id1584472982")
 
     static let announcements = IncomesAnnouncements(preferences: .init())
@@ -28,7 +28,8 @@ enum IncomesRemoteUpdateConfiguration {
                 .makeStream()
             let controller = try MHRemoteUpdateController(
                 appStoreID: appStoreID,
-                configurationURL: configurationURL
+                configurationURL: configurationURL,
+                storefront: SharedRemoteUpdateStorage.storefront
             ) { response in
                 continuation.yield(response)
             }

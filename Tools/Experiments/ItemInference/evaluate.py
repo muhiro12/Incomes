@@ -18,8 +18,8 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 DIRECTORY = Path(__file__).resolve().parent
 SOURCES = [
-    "Incomes/Sources/Features/Item/Inference/ItemFormInferenceGeneratedFields.swift",
-    "Incomes/Sources/Features/Item/Inference/ItemFormInferenceResult.swift",
+    "Shared/ItemInput/ItemFormInferenceGeneratedFields.swift",
+    "Shared/ItemInput/ItemFormInferenceResult.swift",
     "IncomesLibrary/Sources/Item/ItemInferenceDateOperations.swift",
     "IncomesLibrary/Sources/Item/ItemInferenceAmountOperations.swift",
     "IncomesLibrary/Sources/Item/ItemInferenceError.swift",
@@ -165,10 +165,15 @@ def evaluate(arguments, cases, report):
         for path in RESOURCES:
             shutil.copy2(ROOT / path, resources / Path(path).name)
         binary = directory / "probe"
+        sdk_platform = Path(subprocess.check_output(
+            ["xcrun", "--sdk", "macosx", "--show-sdk-platform-path"], text=True
+        ).strip())
+        macro_plugins = sdk_platform / "Developer/usr/lib/swift/host/plugins"
+        plugin_arguments = ["-plugin-path", str(macro_plugins)] if macro_plugins.is_dir() else []
         subprocess.run(
             ["xcrun", "swiftc", "-parse-as-library", "-target",
              platform.machine() + "-apple-macos26.0", "-module-cache-path",
-             str(directory / "ModuleCache"), *[str(ROOT / path) for path in SOURCES],
+             str(directory / "ModuleCache"), *plugin_arguments, *[str(ROOT / path) for path in SOURCES],
              "-o", str(binary)], check=True, timeout=120,
         )
         environment = dict(os.environ, TZ="Asia/Tokyo",

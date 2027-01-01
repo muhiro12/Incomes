@@ -49,7 +49,7 @@ and widgets.
   `MHPreferencesUI` products.
 - `Widgets` intentionally stay off direct MHPlatform package adoption.
 - This repository intentionally uses the MHPlatform 1.x semver range
-  `1.25.0..<2.0.0` for consent-managed ads, retained verified purchase
+  `1.26.0..<2.0.0` for consent-managed ads, retained verified purchase
   identifiers, shared announcement retention, and opt-in diagnostic logging.
 - One `MHAnnouncementStore` retains the last feed across app windows for up to
   24 hours. The installed app language takes precedence when choosing a region.

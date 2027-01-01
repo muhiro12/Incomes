@@ -194,26 +194,28 @@ public enum TagRenameOperations {
         to newName: String,
         ledgerIdentifier: LedgerIdentifier = .default
     ) throws -> Tag {
-        guard !context.hasChanges else {
-            throw TagRenameError.pendingChanges
-        }
-        guard context.container.configurations.allSatisfy(\.allowsSave) else {
-            throw CocoaError(.fileWriteNoPermission)
-        }
-        let autosaveEnabled = context.autosaveEnabled
-        context.autosaveEnabled = false
-        defer {
-            context.autosaveEnabled = autosaveEnabled
-        }
-        do {
-            let result = try renameCategory(
-                context: context, tag: tag, to: newName, ledgerIdentifier: ledgerIdentifier
-            )
-            try context.save()
-            return result
-        } catch {
-            context.rollback()
-            throw error
+        try MutationPersistenceSupport.withWriteAccess(context: context) {
+            guard !context.hasChanges else {
+                throw TagRenameError.pendingChanges
+            }
+            guard context.container.configurations.allSatisfy(\.allowsSave) else {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            let autosaveEnabled = context.autosaveEnabled
+            context.autosaveEnabled = false
+            defer {
+                context.autosaveEnabled = autosaveEnabled
+            }
+            do {
+                let result = try renameCategory(
+                    context: context, tag: tag, to: newName, ledgerIdentifier: ledgerIdentifier
+                )
+                try context.save()
+                return result
+            } catch {
+                context.rollback()
+                throw error
+            }
         }
     }
 }
