@@ -35,6 +35,9 @@ subscriptions, Google Mobile Ads, App Intents, and on-device input assistance.
   WatchConnectivity snapshots.
 - **Widgets** – one WidgetKit bundle for iOS, iPadOS and macOS that surfaces
   balances, upcoming transactions, and monthly breakdowns.
+- **Share Extension** – an iOS and iPadOS text-only entry point for reviewing
+  a new item, choosing its book, and confirming a save through the shared
+  item operations. The host owns store migration and CloudKit sync.
 - **IncomesLibrary** – the shared domain layer containing the SwiftData models,
   balance calculator, notification planner, and sync payloads used by every
   target.
@@ -137,12 +140,13 @@ Incomes. Sign each target for its own bundle ID and the matching App Group.
 | App | `com.muhiro12.Incomes.Debug` | `com.muhiro12.Incomes` |
 | Widgets | `com.muhiro12.Incomes.Debug.Widgets` | `com.muhiro12.Incomes.Widgets` |
 | Watch | `com.muhiro12.Incomes.Debug.Watch` | `com.muhiro12.Incomes.Watch` |
+| Share Extension | `com.muhiro12.Incomes.Debug.ShareExtension` | `com.muhiro12.Incomes.ShareExtension` |
 | App Group | `group.com.muhiro12.Incomes.Debug` | `group.com.muhiro12.Incomes` |
 
 Debug uses local [sample data](Designs/Architecture/sample-data-profiles.md),
 test ads and `incomes-debug://` links. It has no iCloud, push, associated
 domains or StoreKit purchases. Widgets read only their own group's store.
-Only iOS embeds Watch. Only the native Mac app includes
+Only the iOS target embeds Watch and Share Extension. Only the native Mac app includes
 [local MCP](Designs/Experiments/local-mcp.md). Use the executable inside
 `Incomes Debug.app` to connect to the development sandbox on Mac. The
 setup command registers `incomes-debug` separately from `incomes`.
