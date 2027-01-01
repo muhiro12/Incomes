@@ -393,17 +393,17 @@ to make those builds quiet.
 
 ## Release operations
 
-Incomes 6.x uses [Apogee release tools](Tools/Release/README.md) in a separate
-macOS SwiftPM package. The package pins Apogee independently of the app and
-supports local metadata validation, read-only release status, metadata, and
-TestFlight feedback inspection, and reviewed version, metadata, screenshot,
-build-attachment, and submission operations.
+Use the shared Apogee CLI or its MCP server for [release operations](AppStore/README.md).
+The root `apogee.json` identifies Incomes; explicitly select iOS or macOS.
+No app target links Apogee. The shared CLI validates metadata, inspects release
+status and TestFlight feedback, and supports reviewed version, metadata, screenshot,
+build-attachment and submission operations.
 
 Xcode Cloud continues to own formal builds, tests, archives, and binary upload.
 The current workflow starts from `develop`. Before each candidate, confirm its
 settings and the source commit, action results, uploaded build, and actual Xcode
 version in the build record. Match that toolchain locally. Follow the
-[release procedure](Tools/Release/README.md#subsequent-6x-releases) to connect the
+[release procedure](AppStore/README.md#subsequent-6x-releases) to connect the
 published App Store build, release tag, GitHub Release, and owner-reviewed
 `develop`-to-`main` PR without including later development.
 Apogee creates App Store versions and changes publication policy only through
